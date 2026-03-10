@@ -1,0 +1,13 @@
+apply plugin: 'java'
+
+sourceCompatibility = targetCompatibility = 8
+compileJava.options.encoding = 'UTF-8'
+
+jar {
+    manifest {
+        attributes 'Main-Class': 'me.ethan.installer.InstallerMain'
+    }
+    // fat-jar: no external deps, but bundle everything in src/main/resources
+    from(sourceSets.main.resources)
+    archiveName = "SCEClient-Installer.jar"
+}

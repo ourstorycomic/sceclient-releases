@@ -1,0 +1,201 @@
+package me.ethan.sceclient;
+
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.*;
+import java.io.*;
+import net.minecraft.client.*;
+import net.minecraft.util.*;
+import me.ethan.sceclient.discord.*;
+import me.ethan.sceclient.cosmetics.*;
+import me.ethan.sceclient.network.ClientConnection;
+import net.minecraft.client.gui.*;
+import me.ethan.sceclient.features.modules.*;
+import me.ethan.sceclient.gui.utils.blur.*;
+import me.ethan.sceclient.gui.settings.*;
+import me.ethan.sceclient.gui.GuiMusicPlayer;
+import me.ethan.sceclient.config.*;
+import me.ethan.sceclient.features.modules.utils.*;
+import me.ethan.sceclient.utils.*;
+import me.ethan.sceclient.features.*;
+import me.ethan.sceclient.gui.utils.*;
+import java.util.regex.*;
+import org.apache.logging.log4j.*;
+
+public class Client
+{
+    public static final Client INSTANCE;
+    public static final Logger LOGGER;
+    public static final String minecraftVersion = "1.8.9";
+    public static final File dir;
+    private final Minecraft mc;
+    public static final ResourceLocation LOGO;
+    public static final ResourceLocation BACKGROUND;
+    public static final ResourceLocation TRANSPARENT;
+    public static CustomFontRenderer titleRenderer;
+    public static CustomFontRenderer titleRenderer2;
+    public static CustomFontRenderer textRenderer;
+    public static CustomFontRenderer menuTitleRenderer;
+    public static CustomFontRenderer menuTextRenderer;
+    public static final CPSUtils left;
+    public static final CPSUtils right;
+    /** WebSocket connection used for cosmetic sync between SCE-Client users. */
+    public static ClientConnection wsConnection;
+    /** Timestamp of the last automatic config save (ms). Saved every 30 s. */
+    private long lastAutoSaveMs = 0L;
+
+    public Client() {
+        this.mc = Minecraft.getMinecraft();
+    }
+    
+    public void onPreInit() {
+        try {
+            DiscordIPC.INSTANCE.init();
+            ModuleManager.INSTANCE.init();
+            ConfigManager.INSTANCE.loadAll();
+            CosmeticConfig.INSTANCE.loadConfig();
+            // first load any embedded API file packaged with the mod
+            GeneralConfig.INSTANCE.loadConfigFromResource("/sceclient.json");
+            // then optionally pull from remote location if you still want
+            GeneralConfig.INSTANCE.loadConfigFromUrl("https://rwstudio.is-local.org/rwpartyz/sceclient.json");
+            // save merged result so keys persist locally
+            ConfigManager.INSTANCE.saveAll();
+            // instantiate voice manager to start its background thread
+            me.ethan.sceclient.voice.VoiceManager.getInstance();
+            new Thread(CosmeticManager::init, "Cosmetic Fetcher").start();
+            // Start WebSocket connection for cosmetic sync
+            try {
+                wsConnection = new ClientConnection(new java.net.URI("wss://rwstudio.is-local.org/sceclient-ws"));
+                wsConnection.connect();
+            } catch (Exception wsEx) {
+                Client.warn("Could not start cosmetic sync WS: {}", wsEx.getMessage());
+            }
+        }
+        catch (Throwable $ex) {
+            throw $ex;
+        }
+    }
+    
+    public void onPostInit() {
+        // General GUI fonts (Lato)
+        Client.titleRenderer = new CustomFontRenderer("Lato Bold", 12.0f);
+        Client.titleRenderer2 = new CustomFontRenderer("Lato Light", 12.0f);
+        Client.textRenderer = new CustomFontRenderer("Lato Light", 10.0f);
+
+        // Main Menu specific fonts (Jovanny)
+        Client.menuTitleRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Bold", 18.0f);
+        Client.menuTextRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Light", 16.0f);
+    }
+    
+    public void onKeyPress(final int keycode) {
+        if (Minecraft.getMinecraft().inGameHasFocus) {
+            // open modules config
+            if (keycode == 54) {
+                Minecraft.getMinecraft().displayGuiScreen((GuiScreen)((SettingsBase.lastWindow == null) ? new GuiModules(null) : SettingsBase.lastWindow));
+                return;
+            }
+            // music player toggle (configurable keybind)
+            if (MusicModule.INSTANCE != null) {
+                Object keyObj = MusicModule.INSTANCE.openKey.getObject();
+                int kc = (keyObj instanceof me.ethan.sceclient.utils.KeyBinding)
+                        ? ((me.ethan.sceclient.utils.KeyBinding) keyObj).getKeyCode()
+                        : 50; // fallback: KEY_M
+                if (keycode == kc && ModuleConfig.INSTANCE.isEnabled(MusicModule.INSTANCE)) {
+                    Minecraft.getMinecraft().displayGuiScreen(new GuiMusicPlayer());
+                }
+            }
+        }
+    }
+    
+    public void onRenderOverlay() {
+        // Autosave every 30 seconds so settings survive crashes / abrupt exits.
+        long now = System.currentTimeMillis();
+        if (now - lastAutoSaveMs >= 30_000L) {
+            lastAutoSaveMs = now;
+            ConfigManager.INSTANCE.saveAll();
+        }
+        if (this.mc.gameSettings.showDebugInfo || this.mc.currentScreen instanceof GuiHUDEditor) {
+            return;
+        }
+        PerspectiveModule.INSTANCE.onTick();
+        HotbarModule.INSTANCE.onTick();
+        BlurShader.INSTANCE.onRenderTick();
+        if (this.mc.currentScreen instanceof GuiModules || this.mc.currentScreen instanceof GuiSettings) {
+            return;
+        }
+        ModuleManager.INSTANCE.modules.stream().filter(module -> ModuleConfig.INSTANCE.isEnabled(module) && module.isRender()).forEach(module -> {
+            int x = BoxUtils.getBoxOffX(module, (int)ModuleConfig.INSTANCE.getActualX(module), ((IModuleRenderer)module).getWidth());
+            int y = BoxUtils.getBoxOffY(module, (int)ModuleConfig.INSTANCE.getActualY(module), ((IModuleRenderer)module).getHeight());
+            Client.debug("render module {} at [{},{}] size [{},{}]", module.displayName, x, y, ((IModuleRenderer)module).getWidth(), ((IModuleRenderer)module).getHeight());
+            ((IModuleRenderer)module).render(x, y);
+        });
+        Client.left.tick();
+        Client.right.tick();
+    }
+    
+    public void onShutdown() {
+        ConfigManager.INSTANCE.saveAll();
+        CosmeticConfig.INSTANCE.saveConfig();
+        if (wsConnection != null) {
+            try { wsConnection.close(); } catch (Exception ignored) {}
+        }
+        DiscordIPC.INSTANCE.shutdown();
+        try {
+            me.ethan.sceclient.music.MusicManager.INSTANCE.shutdown();
+        } catch (Exception ignored) {}
+        try {
+            java.io.File tmpDir = new java.io.File(System.getProperty("java.io.tmpdir"), "ytdlp_mc");
+            if (tmpDir.exists() && tmpDir.isDirectory()) {
+                java.io.File[] files = tmpDir.listFiles();
+                if (files != null) {
+                    for (java.io.File f : files) {
+                        try { deleteRecursive(f); } catch (Exception ignored2) {}
+                    }
+                }
+                tmpDir.delete();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static void deleteRecursive(java.io.File f) {
+        if (f.isDirectory()) {
+            java.io.File[] children = f.listFiles();
+            if (children != null) for (java.io.File c : children) deleteRecursive(c);
+        }
+        f.delete();
+    }
+    
+    public static int getMainColor(final int alpha) {
+        return GuiUtils.getRGB(SettingsManager.INSTANCE.mainColor.getColor(), alpha);
+    }
+    
+    public static void info(final Object msg, final Object... objs) {
+        Client.LOGGER.info("$[SCE Client] " + msg, objs);
+    }
+    
+    public static void debug(final Object msg, final Object... objs) {
+        Client.LOGGER.debug("$[SCE Client] " + msg, objs);
+    }
+    
+    public static void warn(final Object msg, final Object... objs) {
+        Client.LOGGER.warn("$[SCE Client] " + msg, objs);
+    }
+    
+    public static void error(final Object msg, final Object... objs) {
+        Client.LOGGER.error("$[SCE Client] " + msg, objs);
+    }
+    
+    public static Pattern getSearchPattern(final String text) {
+        return Pattern.compile("\\Q" + text.replace("*", "\\E.*\\Q") + "\\E", 2);
+    }
+    
+    static {
+        INSTANCE = new Client();
+        LOGGER = LogManager.getLogger();
+        dir = new File(Minecraft.getMinecraft().mcDataDir, "SCE Client");
+        LOGO = new ResourceLocation("sceclient/icons/logo.png");
+        BACKGROUND = new ResourceLocation("sceclient/bg.png");
+        TRANSPARENT = new ResourceLocation("sceclient/transparent.png");
+        left = new CPSUtils(CPSUtils.Type.LEFT);
+        right = new CPSUtils(CPSUtils.Type.RIGHT);
+    }
+}

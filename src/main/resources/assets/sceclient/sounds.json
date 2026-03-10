@@ -1,0 +1,10 @@
+{
+  "welcome": {
+    "sounds": [
+      {
+        "name": "sceclient:welcome",
+        "stream": false
+      }
+    ]
+  }
+}

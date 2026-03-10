@@ -1,0 +1,405 @@
+
+
+  flamePos: 20, -5, 0;
+  ejectPos: 0, 0, 0;
+  rhPos: -8.999995, 0.72, -2;
+  rhRot: 0, 0, 0;
+  lhPos: 6.499999, 7.119998, 3.420001;
+  lhRot: 0, 0, 0;
+  textureWidth = 128;
+  textureHeight = 128;
+  headModel0 = new BeardieModelRenderer(this, 57, 33);
+  headModel0.addShape(-4F,-5.75F,-4F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 8, 1, 8);
+  headModel0.setRotationPoint(0F, 0F, 0F);
+  headModel0.setRotation(0F, 0F, 0F);
+
+  headModel1 = new BeardieModelRenderer(this, 89, 33);
+  headModel1.addShape(-4F,-5F,-6F, new float[][]{{0.1F, -0.8F, 0F}, {-0.1F, -0.8F, 0F}, {0.1F, 0F, 0F}, {-0.1F, 0F, 0F}, {-0.5F, -0.2F, 0.2F}, {0.5F, -0.2F, 0.2F}, {-0.5F, 0.8F, 0.2F}, {0.5F, 0.8F, 0.2F}}, 8, 1, 2);
+  headModel1.setRotationPoint(0F, 0F, 0F);
+  headModel1.setRotation(0F, 0F, 0F);
+
+  headModel2 = new BeardieModelRenderer(this, 1, 41);
+  headModel2.addShape(-5F,-8.5F,4F, new float[][]{{-5F, -0.25F, -0.8F}, {5F, -0.25F, -0.8F}, {-5F, 0.5F, 0.15F}, {5F, 0.5F, 0.15F}, {-0.9F, -0.25F, 0.1F}, {0.9F, -0.25F, 0.1F}, {0F, 0.47F, 0F}, {0F, 0.47F, 0F}}, 10, 3, 1);
+  headModel2.setRotationPoint(0F, 0F, 0F);
+  headModel2.setRotation(0F, 0F, 0F);
+
+  headModel3 = new BeardieModelRenderer(this, 25, 41);
+  headModel3.addShape(-5F,-8.5F,-5F, new float[][]{{-0.9F, -0.25F, 0F}, {0.9F, -0.25F, 0F}, {0F, 0.15F, 0F}, {0F, 0.15F, 0F}, {-0.9F, -0.25F, 0.9F}, {0.9F, -0.25F, 0.9F}, {-1F, 0.05F, 0F}, {1F, 0.05F, 0F}}, 10, 3, 2);
+  headModel3.setRotationPoint(0F, 0F, 0F);
+  headModel3.setRotation(0F, 0F, 0F);
+
+  headModel4 = new BeardieModelRenderer(this, 89, 41);
+  headModel4.addShape(-4F,-8.5F,-6F, new float[][]{{0.1F, -0.25F, -0.1F}, {-0.1F, -0.25F, -0.1F}, {0F, 0.05F, -1F}, {0F, 0.05F, -1F}, {-4F, -0.25F, 1.8F}, {4F, -0.25F, 1.8F}, {-4F, 0F, 0F}, {4F, 0F, 0F}}, 8, 3, 2);
+  headModel4.setRotationPoint(0F, 0F, 0F);
+  headModel4.setRotation(0F, 0F, 0F);
+
+  headModel5 = new BeardieModelRenderer(this, 1, 49);
+  headModel5.addShape(-5F,-8.5F,-3F, new float[][]{{-0.9F, -0.25F, 0.1F}, {0.9F, -0.25F, 0.1F}, {0F, 0.47F, 0F}, {0F, 0.47F, 0F}, {-0.9F, -0.25F, 0F}, {0.9F, -0.25F, 0F}, {0F, 0.15F, 0F}, {0F, 0.15F, 0F}}, 10, 3, 7);
+  headModel5.setRotationPoint(0F, 0F, 0F);
+  headModel5.setRotation(0F, 0F, 0F);
+
+  headModel6 = new BeardieModelRenderer(this, 113, 33);
+  headModel6.addShape(-1F,-8F,-5.8F, new float[][]{{0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 1.2F}, {0F, 0F, 1.2F}, {0F, 0F, 0F}, {0F, 0F, 0F}}, 2, 2, 2);
+  headModel6.setRotationPoint(0F, 0F, 0F);
+  headModel6.setRotation(0F, 0F, 0F);
+
+  bodyModel0 = new BeardieModelRenderer(this, 89, 17);
+  bodyModel0.addShape(-4F,1.9F,-2F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, -0.5F, 0.1F}, {-0.1F, -0.5F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, -0.5F, -0.1F}, {-0.1F, -0.5F, -0.1F}}, 8, 10, 4);
+  bodyModel0.setRotationPoint(0F, 0F, 0F);
+  bodyModel0.setRotation(0F, 0F, 0F);
+
+  bodyModel1 = new BeardieModelRenderer(this, 25, 25);
+  bodyModel1.addShape(-4F,-0.1F,-2F, new float[][]{{0F, -0.5F, 0.1F}, {-0.1F, -0.5F, 0.1F}, {0F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0F, -0.5F, -0.1F}, {-0.1F, -0.5F, -0.1F}, {-1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 4, 2, 4);
+  bodyModel1.setRotationPoint(0F, 0F, 0F);
+  bodyModel1.setRotation(0F, 0F, 0F);
+
+  bodyModel2 = new BeardieModelRenderer(this, 49, 25);
+  bodyModel2.addShape(0F,-0.1F,-2F, new float[][]{{0.1F, -0.5F, 0.1F}, {0F, -0.5F, 0.1F}, {0.1F, 0F, 0.1F}, {0F, 0F, 0.1F}, {0.1F, -0.5F, -0.1F}, {0F, -0.5F, -0.1F}, {0.1F, 0F, -0.1F}, {1F, 0F, -0.1F}}, 4, 2, 4);
+  bodyModel2.setRotationPoint(0F, 0F, 0F);
+  bodyModel2.setRotation(0F, 0F, 0F);
+
+  bodyModel3 = new BeardieModelRenderer(this, 121, 1);
+  bodyModel3.addShape(-0.5F,1.4F,-2.15F, new float[][]{{0F, 0.4F, 0F}, {0F, 0.4F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0.4F, 0F}, {0F, 0.4F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}}, 1, 10, 1);
+  bodyModel3.setRotationPoint(0F, 0F, 0F);
+  bodyModel3.setRotation(0F, 0F, 0F);
+
+  bodyModel4 = new BeardieModelRenderer(this, 41, 1);
+  bodyModel4.addShape(-0.5F,-0.1F,-2.15F, new float[][]{{-1F, -0.5F, 0F}, {0F, -0.5F, 0F}, {0F, 0F, 0F}, {1.5F, 0F, 0F}, {-1F, -0.5F, 0F}, {0F, -0.5F, 0F}, {0F, 0F, 0F}, {1.5F, 0F, 0F}}, 2, 2, 1);
+  bodyModel4.setRotationPoint(0F, 0F, 0F);
+  bodyModel4.setRotation(0F, 0F, 0F);
+
+  bodyModel5 = new BeardieModelRenderer(this, 65, 1);
+  bodyModel5.addShape(-1.5F,-0.1F,-2.12F, new float[][]{{0F, -0.5F, 0F}, {1F, -0.5F, 0F}, {-1.5F, 0F, 0F}, {0F, 0F, 0F}, {0F, -0.5F, 0F}, {1F, -0.5F, 0F}, {-1.5F, 0F, 0F}, {0F, 0F, 0F}}, 2, 2, 1);
+  bodyModel5.setRotationPoint(0F, 0F, 0F);
+  bodyModel5.setRotation(0F, 0F, 0F);
+
+  bodyModel6 = new BeardieModelRenderer(this, 1, 1);
+  bodyModel6.addShape(-0.5F,1F,-2.2F, new float[][]{{-0.3F, -0.3F, 0F}, {0.3F, -0.3F, 0F}, {-0.3F, 0.3F, 0F}, {0.3F, 0.3F, 0F}, {-0.3F, -0.3F, 0F}, {0.3F, -0.3F, 0F}, {-0.3F, 0.3F, 0F}, {0.3F, 0.3F, 0F}}, 1, 1, 1);
+  bodyModel6.setRotationPoint(0F, 0F, 0F);
+  bodyModel6.setRotation(0F, 0F, 0F);
+
+  bodyModel7 = new BeardieModelRenderer(this, 25, 1);
+  bodyModel7.addShape(-0.5F,4.25F,-2.2F, new float[][]{{-0.3F, -0.3F, 0F}, {0.3F, -0.3F, 0F}, {-0.3F, 0.3F, 0F}, {0.3F, 0.3F, 0F}, {-0.3F, -0.3F, 0F}, {0.3F, -0.3F, 0F}, {-0.3F, 0.3F, 0F}, {0.3F, 0.3F, 0F}}, 1, 1, 1);
+  bodyModel7.setRotationPoint(0F, 0F, 0F);
+  bodyModel7.setRotation(0F, 0F, 0F);
+
+  bodyModel8 = new BeardieModelRenderer(this, 89, 1);
+  bodyModel8.addShape(-0.5F,6F,-2.2F, new float[][]{{-0.3F, -0.3F, 0F}, {0.3F, -0.3F, 0F}, {-0.3F, 0.3F, 0F}, {0.3F, 0.3F, 0F}, {-0.3F, -0.3F, 0F}, {0.3F, -0.3F, 0F}, {-0.3F, 0.3F, 0F}, {0.3F, 0.3F, 0F}}, 1, 1, 1);
+  bodyModel8.setRotationPoint(0F, 0F, 0F);
+  bodyModel8.setRotation(0F, 0F, 0F);
+
+  bodyModel9 = new BeardieModelRenderer(this, 113, 1);
+  bodyModel9.addShape(-0.5F,2.5F,-2.2F, new float[][]{{-0.3F, -0.3F, 0F}, {0.3F, -0.3F, 0F}, {-0.3F, 0.3F, 0F}, {0.3F, 0.3F, 0F}, {-0.3F, -0.3F, 0F}, {0.3F, -0.3F, 0F}, {-0.3F, 0.3F, 0F}, {0.3F, 0.3F, 0F}}, 1, 1, 1);
+  bodyModel9.setRotationPoint(0F, 0F, 0F);
+  bodyModel9.setRotation(0F, 0F, 0F);
+
+  bodyModel10 = new BeardieModelRenderer(this, 33, 49);
+  bodyModel10.addShape(-4.3F,9.05F,-2.55F, new float[][]{{-0.5F, 0.1F, -0.2F}, {0.1F, 0.1F, -0.2F}, {-0.5F, -0.1F, -0.2F}, {0.1F, -0.1F, -0.2F}, {-0.5F, 0.1F, 0.2F}, {0.1F, 0.1F, 0.2F}, {-0.5F, -0.1F, 0.2F}, {0.1F, -0.1F, 0.2F}}, 9, 1, 5);
+  bodyModel10.setRotationPoint(0F, 0F, 0F);
+  bodyModel10.setRotation(0F, 0F, 0F);
+
+  bodyModel11 = new BeardieModelRenderer(this, 113, 41);
+  bodyModel11.addShape(-0.95F,9.05F,-2.6F, new float[][]{{-0.25F, 0.11F, -0.2F}, {0.25F, 0.11F, -0.2F}, {-0.25F, -0.11F, -0.2F}, {0.25F, -0.11F, -0.2F}, {-0.25F, 0.11F, 0.2F}, {0.25F, 0.11F, 0.2F}, {-0.25F, -0.11F, 0.2F}, {0.25F, -0.11F, 0.2F}}, 2, 1, 3);
+  bodyModel11.setRotationPoint(0F, 0F, 0F);
+  bodyModel11.setRotation(0F, 0F, 0F);
+
+  bodyModel12 = new BeardieModelRenderer(this, 57, 9);
+  bodyModel12.addShape(0F,0F,-2.4F, new float[][]{{-1F, 0.5F, 0F}, {0F, 0F, 0F}, {0F, -0.25F, 0F}, {0.75F, -0.25F, 0F}, {-1F, 0.5F, 0F}, {0F, 0F, 0F}, {0F, -0.25F, 0F}, {0.75F, -0.25F, 0F}}, 2, 1, 1);
+  bodyModel12.setRotationPoint(0F, 0F, 0F);
+  bodyModel12.setRotation(0F, 0F, 0F);
+
+  bodyModel13 = new BeardieModelRenderer(this, 17, 17);
+  bodyModel13.addShape(-2F,0F,-2.4F, new float[][]{{0F, 0F, 0F}, {1F, 0.5F, 0F}, {-0.75F, -0.25F, 0F}, {0F, -0.25F, 0F}, {0F, 0F, 0F}, {1F, 0.5F, 0F}, {-0.75F, -0.25F, 0F}, {0F, -0.25F, 0F}}, 2, 1, 1);
+  bodyModel13.setRotationPoint(0F, 0F, 0F);
+  bodyModel13.setRotation(0F, 0F, 0F);
+
+  bodyModel14 = new BeardieModelRenderer(this, 41, 25);
+  bodyModel14.addShape(-1.5F,-0.09F,-2.05F, new float[][]{{0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}}, 3, 2, 1);
+  bodyModel14.setRotationPoint(0F, 0F, 0F);
+  bodyModel14.setRotation(0F, 0F, 0F);
+
+  bodyModel15 = new BeardieModelRenderer(this, 65, 25);
+  bodyModel15.addShape(0.9F,2.5F,-2.25F, new float[][]{{0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}}, 3, 1, 1);
+  bodyModel15.setRotationPoint(0F, 0F, 0F);
+  bodyModel15.setRotation(0F, 0F, 0F);
+
+  bodyModel16 = new BeardieModelRenderer(this, 9, 33);
+  bodyModel16.addShape(-3.9F,2.5F,-2.25F, new float[][]{{0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}}, 3, 1, 1);
+  bodyModel16.setRotationPoint(0F, 0F, 0F);
+  bodyModel16.setRotation(0F, 0F, 0F);
+
+  bodyModel17 = new BeardieModelRenderer(this, 57, 49);
+  bodyModel17.addShape(-3.9F,3.5F,-2.15F, new float[][]{{0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}}, 3, 2, 1);
+  bodyModel17.setRotationPoint(0F, 0F, 0F);
+  bodyModel17.setRotation(0F, 0F, 0F);
+
+  bodyModel18 = new BeardieModelRenderer(this, 73, 49);
+  bodyModel18.addShape(0.9F,3.5F,-2.15F, new float[][]{{0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}}, 3, 2, 1);
+  bodyModel18.setRotationPoint(0F, 0F, 0F);
+  bodyModel18.setRotation(0F, 0F, 0F);
+
+  bodyModel19 = new BeardieModelRenderer(this, 121, 25);
+  bodyModel19.addShape(-2.9F,3.5F,-2.2F, new float[][]{{-0.1F, 0.05F, 0F}, {0.1F, 0.05F, 0F}, {-0.1F, 0F, 0F}, {0.1F, 0F, 0F}, {-0.1F, 0.05F, 0F}, {0.1F, 0.05F, 0F}, {-0.1F, 0F, 0F}, {0.1F, 0F, 0F}}, 1, 2, 1);
+  bodyModel19.setRotationPoint(0F, 0F, 0F);
+  bodyModel19.setRotation(0F, 0F, 0F);
+
+  bodyModel20 = new BeardieModelRenderer(this, 1, 49);
+  bodyModel20.addShape(1.9F,3.5F,-2.2F, new float[][]{{-0.1F, 0.05F, 0F}, {0.1F, 0.05F, 0F}, {-0.1F, 0F, 0F}, {0.1F, 0F, 0F}, {-0.1F, 0.05F, 0F}, {0.1F, 0.05F, 0F}, {-0.1F, 0F, 0F}, {0.1F, 0F, 0F}}, 1, 2, 1);
+  bodyModel20.setRotationPoint(0F, 0F, 0F);
+  bodyModel20.setRotation(0F, 0F, 0F);
+
+  bodyModel21 = new BeardieModelRenderer(this, 89, 49);
+  bodyModel21.addShape(-0.5F,2F,-2.75F, new float[][]{{0.35F, 0.5F, -0.4F}, {-0.35F, 0.5F, -0.4F}, {0F, 0F, -0.4F}, {0F, 0F, -0.4F}, {0.35F, 0.5F, 0.4F}, {-0.35F, 0.5F, 0.4F}, {0F, 0F, 0.4F}, {0F, 0F, 0.4F}}, 1, 5, 1);
+  bodyModel21.setRotationPoint(0F, 0F, 0F);
+  bodyModel21.setRotation(0F, 0F, 0F);
+
+  bodyModel22 = new BeardieModelRenderer(this, 33, 17);
+  bodyModel22.addShape(-0.5F,7.5F,-2.75F, new float[][]{{-0.49F, 0F, -0.4F}, {0.49F, 0F, -0.4F}, {0.35F, 0F, -0.4F}, {-0.35F, 0F, -0.4F}, {-0.49F, 0F, 0.4F}, {0.49F, 0F, 0.4F}, {0.35F, 0F, 0.4F}, {-0.35F, 0F, 0.4F}}, 1, 1, 1);
+  bodyModel22.setRotationPoint(0F, 0F, 0F);
+  bodyModel22.setRotation(0F, 0F, 0F);
+
+  bodyModel23 = new BeardieModelRenderer(this, 81, 25);
+  bodyModel23.addShape(-0.5F,1F,-2.75F, new float[][]{{0F, 0F, -0.4F}, {0F, 0F, -0.4F}, {0.25F, 0F, -0.4F}, {-0.25F, 0F, -0.4F}, {0F, 0F, 0.4F}, {0F, 0F, 0.4F}, {0.25F, 0F, 0.4F}, {-0.25F, 0F, 0.4F}}, 1, 1, 1);
+  bodyModel23.setRotationPoint(0F, 0F, 0F);
+  bodyModel23.setRotation(0F, 0F, 0F);
+
+  bodyModel24 = new BeardieModelRenderer(this, 25, 33);
+  bodyModel24.addShape(-2F,8.55F,-3F, new float[][]{{-0.2F, -0.25F, 0F}, {0F, 0.25F, 0F}, {-0.2F, 0F, 0F}, {0F, 0F, 0F}, {-0.2F, -0.25F, 0F}, {0F, 0.25F, 0F}, {-0.2F, 0F, 0F}, {0F, 0F, 0F}}, 1, 1, 1);
+  bodyModel24.setRotationPoint(0F, 0F, 0F);
+  bodyModel24.setRotation(0F, 0F, 0F);
+
+  bodyModel25 = new BeardieModelRenderer(this, 41, 33);
+  bodyModel25.addShape(-4F,8.55F,-3F, new float[][]{{0F, 0.25F, 0F}, {0.2F, 0.25F, 0F}, {0F, 0F, 0F}, {0.2F, 0F, 0F}, {0F, 0.25F, 0F}, {0.2F, 0.25F, 0F}, {0F, 0F, 0F}, {0.2F, 0F, 0F}}, 2, 1, 1);
+  bodyModel25.setRotationPoint(0F, 0F, 0F);
+  bodyModel25.setRotation(0F, 0F, 0F);
+
+  bodyModel26 = new BeardieModelRenderer(this, 33, 49);
+  bodyModel26.addShape(-2F,9.2F,-2.9F, new float[][]{{-0.25F, 0.1F, -0.1F}, {0F, 0.25F, -0.1F}, {-0.25F, 0F, -0.1F}, {0F, 0F, -0.1F}, {-0.25F, 0.1F, 0.1F}, {0F, 0.25F, 0.1F}, {-0.25F, 0F, 0.1F}, {0F, 0F, 0.1F}}, 1, 3, 1);
+  bodyModel26.setRotationPoint(0F, 0F, 0F);
+  bodyModel26.setRotation(0F, 0F, 0F);
+
+  bodyModel27 = new BeardieModelRenderer(this, 57, 33);
+  bodyModel27.addShape(-4F,9.2F,-2.9F, new float[][]{{0F, 0.25F, -0.1F}, {0.25F, -0.25F, -0.1F}, {0F, 0F, -0.1F}, {0.25F, 0.5F, -0.1F}, {0F, 0.25F, 0.1F}, {0.25F, -0.25F, 0.1F}, {0F, 0F, 0.1F}, {0.25F, 0.5F, 0.1F}}, 1, 1, 1);
+  bodyModel27.setRotationPoint(0F, 0F, 0F);
+  bodyModel27.setRotation(0F, 0F, 0F);
+
+  bodyModel28 = new BeardieModelRenderer(this, 97, 49);
+  bodyModel28.addShape(-3F,9.2F,-2.9F, new float[][]{{0F, 0.25F, -0.1F}, {0F, -1.75F, -0.1F}, {0F, 0F, -0.1F}, {0F, 0.5F, -0.1F}, {0F, 0.25F, 0.1F}, {0F, -1.75F, 0.1F}, {0F, 0F, 0.1F}, {0F, 0.5F, 0.1F}}, 1, 3, 1);
+  bodyModel28.setRotationPoint(0F, 0F, 0F);
+  bodyModel28.setRotation(0F, 0F, 0F);
+
+  bodyModel29 = new BeardieModelRenderer(this, 105, 49);
+  bodyModel29.addShape(-2.4F,9.3F,-2.95F, new float[][]{{-0.1F, 0.2F, 0F}, {0.1F, 0.2F, 0F}, {-0.1F, -0.2F, 0F}, {0.1F, -0.2F, 0F}, {-0.1F, 0.2F, 0F}, {0.1F, 0.2F, 0F}, {-0.1F, -0.2F, 0F}, {0.1F, -0.2F, 0F}}, 1, 2, 1);
+  bodyModel29.setRotationPoint(0F, 0F, 0F);
+  bodyModel29.setRotation(0F, 0F, 0F);
+
+  bodyModel30 = new BeardieModelRenderer(this, 113, 49);
+  bodyModel30.addShape(-2.4F,9.3F,-3.38F, new float[][]{{-0.1F, 0.2F, -0.4F}, {0.1F, 0.2F, -0.4F}, {-0.1F, -0.2F, -0.4F}, {0.1F, -0.2F, -0.4F}, {-0.3F, 0F, 0.4F}, {0.3F, 0F, 0.4F}, {-0.3F, 0F, 0.4F}, {0.3F, 0F, 0.4F}}, 1, 2, 1);
+  bodyModel30.setRotationPoint(0F, 0F, 0F);
+  bodyModel30.setRotation(0F, 0F, 0F);
+
+  bodyModel31 = new BeardieModelRenderer(this, 121, 41);
+  bodyModel31.addShape(-3.6F,8.8F,-3.05F, new float[][]{{-0.37F, -0.37F, 0F}, {0.37F, -0.37F, 0F}, {-0.37F, 0.37F, 0F}, {0.37F, 0.37F, 0F}, {-0.37F, -0.37F, 0F}, {0.37F, -0.37F, 0F}, {-0.37F, 0.37F, 0F}, {0.37F, 0.37F, 0F}}, 1, 1, 1);
+  bodyModel31.setRotationPoint(0F, 0F, 0F);
+  bodyModel31.setRotation(0F, 0F, 0F);
+
+  bodyModel32 = new BeardieModelRenderer(this, 121, 49);
+  bodyModel32.addShape(-3.8F,9.8F,-3.03F, new float[][]{{-0.3F, -0.4F, 0F}, {0.35F, -0.6F, 0F}, {0F, 0F, 0F}, {0.5F, 0F, 0F}, {-0.3F, -0.4F, 0.2F}, {0.35F, -0.6F, 0.2F}, {0F, 0F, 0F}, {0.5F, 0F, 0F}}, 1, 1, 1);
+  bodyModel32.setRotationPoint(0F, 0F, 0F);
+  bodyModel32.setRotation(0F, 0F, 0F);
+
+  bodyModel33 = new BeardieModelRenderer(this, 41, 57);
+  bodyModel33.addShape(-3.8F,8.8F,-3.03F, new float[][]{{0F, 0F, 0F}, {0.5F, 0F, 0F}, {0F, 0.3F, 0F}, {0.5F, 0.3F, 0F}, {0F, 0F, 0F}, {0.5F, 0F, 0F}, {0F, 0.3F, 0F}, {0.5F, 0.3F, 0F}}, 1, 1, 1);
+  bodyModel33.setRotationPoint(0F, 0F, 0F);
+  bodyModel33.setRotation(0F, 0F, 0F);
+
+  bodyModel34 = new BeardieModelRenderer(this, 49, 57);
+  bodyModel34.addShape(0.75F,8.05F,-3F, new float[][]{{-0.2F, 0F, -0.2F}, {0.2F, 0F, -0.2F}, {-0.2F, 0F, -0.2F}, {0.2F, 0F, -0.2F}, {-0.2F, 0F, 0.2F}, {0.2F, 0F, 0.2F}, {-0.2F, 0F, 0.2F}, {0.2F, 0F, 0.2F}}, 1, 4, 1);
+  bodyModel34.setRotationPoint(0F, 0F, 0F);
+  bodyModel34.setRotation(0F, 0F, 0F);
+
+  bodyModel35 = new BeardieModelRenderer(this, 57, 57);
+  bodyModel35.addShape(0.75F,7.75F,-3F, new float[][]{{-0.15F, -0.25F, -0.15F}, {0.15F, -0.25F, -0.15F}, {-0.15F, 0.25F, -0.15F}, {0.15F, 0.25F, -0.15F}, {-0.15F, -0.25F, 0.15F}, {0.15F, -0.25F, 0.15F}, {-0.15F, 0.25F, 0.15F}, {0.15F, 0.25F, 0.15F}}, 1, 1, 1);
+  bodyModel35.setRotationPoint(0F, 0F, 0F);
+  bodyModel35.setRotation(0F, 0F, 0F);
+
+  bodyModel36 = new BeardieModelRenderer(this, 65, 57);
+  bodyModel36.addShape(0.75F,11.35F,-3F, new float[][]{{-0.15F, -0.25F, -0.15F}, {0.15F, -0.25F, -0.15F}, {-0.15F, 0.25F, -0.15F}, {0.15F, 0.25F, -0.15F}, {-0.15F, -0.25F, 0.15F}, {0.15F, -0.25F, 0.15F}, {-0.15F, 0.25F, 0.15F}, {0.15F, 0.25F, 0.15F}}, 1, 1, 1);
+  bodyModel36.setRotationPoint(0F, 0F, 0F);
+  bodyModel36.setRotation(0F, 0F, 0F);
+
+  bodyModel37 = new BeardieModelRenderer(this, 73, 57);
+  bodyModel37.addShape(0.75F,9.05F,-3F, new float[][]{{-0.15F, 0F, -0.15F}, {0.15F, 0F, -0.15F}, {-0.15F, 0F, -0.15F}, {0.15F, 0F, -0.15F}, {-0.15F, 0F, 0.15F}, {0.15F, 0F, 0.15F}, {-0.15F, 0F, 0.15F}, {0.15F, 0F, 0.15F}}, 1, 1, 1);
+  bodyModel37.setRotationPoint(0F, 0F, 0F);
+  bodyModel37.setRotation(0F, 0F, 0F);
+
+  bodyModel38 = new BeardieModelRenderer(this, 81, 57);
+  bodyModel38.addShape(1.75F,8.75F,-3F, new float[][]{{0F, 0.25F, 0F}, {0F, 0.25F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0.25F, 0F}, {0F, 0.25F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}}, 1, 2, 1);
+  bodyModel38.setRotationPoint(0F, 0F, 0F);
+  bodyModel38.setRotation(0F, 0F, 0F);
+
+  bodyModel39 = new BeardieModelRenderer(this, 89, 57);
+  bodyModel39.addShape(1.75F,8.65F,-3.05F, new float[][]{{0.02F, -0.3F, 0F}, {-0.02F, -0.3F, 0F}, {0.02F, 0F, 0F}, {-0.02F, 0F, 0F}, {0.02F, -0.3F, 0F}, {-0.02F, -0.3F, 0F}, {0.02F, 0F, 0F}, {-0.02F, 0F, 0F}}, 1, 1, 2);
+  bodyModel39.setRotationPoint(0F, 0F, 0F);
+  bodyModel39.setRotation(0F, 0F, 0F);
+
+  bodyModel40 = new BeardieModelRenderer(this, 97, 57);
+  bodyModel40.addShape(2.9F,8.75F,-3F, new float[][]{{0F, 0.25F, 0F}, {0F, 0.25F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}, {0F, 0.25F, 0F}, {0F, 0.25F, 0F}, {0F, 0F, 0F}, {0F, 0F, 0F}}, 1, 2, 1);
+  bodyModel40.setRotationPoint(0F, 0F, 0F);
+  bodyModel40.setRotation(0F, 0F, 0F);
+
+  bodyModel41 = new BeardieModelRenderer(this, 105, 57);
+  bodyModel41.addShape(2.9F,8.65F,-3.05F, new float[][]{{0.02F, -0.3F, 0F}, {-0.02F, -0.3F, 0F}, {0.02F, 0F, 0F}, {-0.02F, 0F, 0F}, {0.02F, -0.3F, 0F}, {-0.02F, -0.3F, 0F}, {0.02F, 0F, 0F}, {-0.02F, 0F, 0F}}, 1, 1, 2);
+  bodyModel41.setRotationPoint(0F, 0F, 0F);
+  bodyModel41.setRotation(0F, 0F, 0F);
+
+  bodyModel42 = new BeardieModelRenderer(this, 113, 57);
+  bodyModel42.addShape(2.9F,9.15F,-3.05F, new float[][]{{-0.37F, -0.37F, 0F}, {0.37F, -0.37F, 0F}, {-0.37F, 0.37F, 0F}, {0.37F, 0.37F, 0F}, {-0.37F, -0.37F, 0F}, {0.37F, -0.37F, 0F}, {-0.37F, 0.37F, 0F}, {0.37F, 0.37F, 0F}}, 1, 1, 1);
+  bodyModel42.setRotationPoint(0F, 0F, 0F);
+  bodyModel42.setRotation(0F, 0F, 0F);
+
+  bodyModel43 = new BeardieModelRenderer(this, 121, 57);
+  bodyModel43.addShape(1.75F,9.15F,-3.05F, new float[][]{{-0.37F, -0.37F, 0F}, {0.37F, -0.37F, 0F}, {-0.37F, 0.37F, 0F}, {0.37F, 0.37F, 0F}, {-0.37F, -0.37F, 0F}, {0.37F, -0.37F, 0F}, {-0.37F, 0.37F, 0F}, {0.37F, 0.37F, 0F}}, 1, 1, 1);
+  bodyModel43.setRotationPoint(0F, 0F, 0F);
+  bodyModel43.setRotation(0F, 0F, 0F);
+
+  bodyModel44 = new BeardieModelRenderer(this, 1, 65);
+  bodyModel44.addShape(1.4F,2.5F,-2.3F, new float[][]{{0F, -0.2F, 0F}, {0F, -0.2F, 0F}, {0F, 0.2F, 0F}, {0F, 0.2F, 0F}, {0F, -0.2F, 0F}, {0F, -0.2F, 0F}, {0F, 0.2F, 0F}, {0F, 0.2F, 0F}}, 2, 1, 1);
+  bodyModel44.setRotationPoint(0F, 0F, 0F);
+  bodyModel44.setRotation(0F, 0F, 0F);
+
+  bodyModel45 = new BeardieModelRenderer(this, 9, 65);
+  bodyModel45.addShape(0.25F,0.5F,-2.45F, new float[][]{{-0.35F, -0.35F, 0F}, {0.35F, -0.35F, 0F}, {-0.35F, 0.35F, 0F}, {0.35F, 0.35F, 0F}, {-0.35F, -0.35F, 0F}, {0.35F, -0.35F, 0F}, {-0.35F, 0.35F, 0F}, {0.35F, 0.35F, 0F}}, 1, 1, 1);
+  bodyModel45.setRotationPoint(0F, 0F, 0F);
+  bodyModel45.setRotation(0F, 0F, 0F);
+
+  bodyModel46 = new BeardieModelRenderer(this, 17, 65);
+  bodyModel46.addShape(-1.25F,0.5F,-2.45F, new float[][]{{-0.35F, -0.35F, 0F}, {0.35F, -0.35F, 0F}, {-0.35F, 0.35F, 0F}, {0.35F, 0.35F, 0F}, {-0.35F, -0.35F, 0F}, {0.35F, -0.35F, 0F}, {-0.35F, 0.35F, 0F}, {0.35F, 0.35F, 0F}}, 1, 1, 1);
+  bodyModel46.setRotationPoint(0F, 0F, 0F);
+  bodyModel46.setRotation(0F, 0F, 0F);
+
+  bodyModel47 = new BeardieModelRenderer(this, 34, 64);
+  bodyModel47.addShape(1.5F,8.4F,2.4F, new float[][]{{-0.2F, 0F, 0F}, {0.2F, 0F, 0F}, {-0.2F, 0F, 0F}, {0.2F, 0F, 0F}, {-0.2F, 0F, 0F}, {0.2F, 0F, 0F}, {-0.2F, 0F, 0F}, {0.2F, 0F, 0F}}, 2, 2, 1);
+  bodyModel47.setRotationPoint(0F, 0F, 0F);
+  bodyModel47.setRotation(0F, 0F, 0F);
+
+  bodyModel48 = new BeardieModelRenderer(this, 42, 64);
+  bodyModel48.addShape(2.5F,5.2F,2.2F, new float[][]{{-0.45F, 0F, -0.45F}, {0.45F, 0F, -0.45F}, {-0.45F, 0F, -0.45F}, {0.45F, 0F, -0.45F}, {-0.45F, 0F, 0.45F}, {0.45F, 0F, 0.45F}, {-0.45F, 0F, 0.45F}, {0.45F, 0F, 0.45F}}, 1, 2, 1);
+  bodyModel48.setRotationPoint(0F, 0F, 0F);
+  bodyModel48.setRotation(0F, 0F, 0F);
+
+  bodyModel49 = new BeardieModelRenderer(this, 48, 64);
+  bodyModel49.addShape(2.5F,7.2F,2.2F, new float[][]{{-0.35F, -0.3F, -0.35F}, {0.35F, -0.3F, -0.35F}, {-0.4F, 0F, -0.4F}, {0.4F, 0F, -0.4F}, {-0.35F, -0.3F, 0.35F}, {0.35F, -0.3F, 0.35F}, {-0.4F, 0F, 0.4F}, {0.4F, 0F, 0.4F}}, 1, 1, 1);
+  bodyModel49.setRotationPoint(0F, 0F, 0F);
+  bodyModel49.setRotation(0F, 0F, 0F);
+
+  bodyModel50 = new BeardieModelRenderer(this, 25, 63);
+  bodyModel50.addShape(1.5F,7.8F,2.4F, new float[][]{{-0.3F, -0.5F, -0.1F}, {0.3F, -0.5F, -0.1F}, {-0.3F, 0F, -0.1F}, {0.3F, 0F, -0.1F}, {-0.3F, -0.5F, 0.1F}, {0.3F, -0.5F, 0.1F}, {-0.3F, 0F, 0.1F}, {0.3F, 0F, 0.1F}}, 2, 3, 1);
+  bodyModel50.setRotationPoint(0F, 0F, 0F);
+  bodyModel50.setRotation(0F, 0F, 0F);
+
+  bodyModel51 = new BeardieModelRenderer(this, 54, 64);
+  bodyModel51.addShape(2F,7.4F,2.4F, new float[][]{{-0.2F, 0F, 0F}, {0.2F, 0F, 0F}, {-0.2F, 0.35F, 0F}, {0.2F, 0.35F, 0F}, {-0.2F, 0F, 0F}, {0.2F, 0F, 0F}, {-0.2F, 0.35F, 0F}, {0.2F, 0.35F, 0F}}, 1, 1, 1);
+  bodyModel51.setRotationPoint(0F, 0F, 0F);
+  bodyModel51.setRotation(0F, 0F, 0F);
+
+  leftArmModel0 = new BeardieModelRenderer(this, 73, 1);
+  leftArmModel0.addShape(-1F,6.5F,-2F, new float[][]{{0.15F, -0.5F, 0.15F}, {-0.15F, -0.5F, 0.15F}, {0.15F, 0F, 0.15F}, {-0.15F, 0F, 0.15F}, {0.15F, -0.5F, -0.15F}, {-0.15F, -0.5F, -0.15F}, {0.15F, 0F, -0.15F}, {-0.15F, 0F, -0.15F}}, 4, 2, 4);
+  leftArmModel0.setRotationPoint(0F, 0F, 0F);
+  leftArmModel0.setRotation(0F, 0F, 0F);
+
+  leftArmModel1 = new BeardieModelRenderer(this, 1, 17);
+  leftArmModel1.addShape(-1F,-2.1F,-2F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 4, 10, 4);
+  leftArmModel1.setRotationPoint(0F, 0F, 0F);
+  leftArmModel1.setRotation(0F, 0F, 0F);
+
+  leftArmModel2 = new BeardieModelRenderer(this, 17, 9);
+  leftArmModel2.addShape(2.05F,1F,-1.5F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 1, 2, 3);
+  leftArmModel2.setRotationPoint(0F, 0F, 0F);
+  leftArmModel2.setRotation(0F, 0F, 0F);
+
+  leftArmModel3 = new BeardieModelRenderer(this, 17, 1);
+  leftArmModel3.addShape(2.1F,0F,-1.5F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 1, 1, 3);
+  leftArmModel3.setRotationPoint(0F, 0F, 0F);
+  leftArmModel3.setRotation(0F, 0F, 0F);
+
+  leftArmModel4 = new BeardieModelRenderer(this, 113, 17);
+  leftArmModel4.addShape(-0.95F,-2.3F,-1F, new float[][]{{0F, 0F, -0.1F}, {0F, 0F, -0.1F}, {0F, 0F, -0.1F}, {0F, 0F, -0.1F}, {0F, 0F, 0.1F}, {0F, 0F, 0.1F}, {0F, 0F, 0.1F}, {0F, 0F, 0.1F}}, 4, 1, 2);
+  leftArmModel4.setRotationPoint(0F, 0F, 0F);
+  leftArmModel4.setRotation(0F, 0F, 0F);
+
+  rightArmModel0 = new BeardieModelRenderer(this, 49, 1);
+  rightArmModel0.addShape(-3F,6.5F,-2F, new float[][]{{0.15F, -0.5F, 0.15F}, {-0.15F, -0.5F, 0.15F}, {0.15F, 0F, 0.15F}, {-0.15F, 0F, 0.15F}, {0.15F, -0.5F, -0.15F}, {-0.15F, -0.5F, -0.15F}, {0.15F, 0F, -0.15F}, {-0.15F, 0F, -0.15F}}, 4, 2, 4);
+  rightArmModel0.setRotationPoint(0F, 0F, 0F);
+  rightArmModel0.setRotation(0F, 0F, 0F);
+
+  rightArmModel1 = new BeardieModelRenderer(this, 97, 1);
+  rightArmModel1.addShape(-3F,-2.1F,-2F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 4, 10, 4);
+  rightArmModel1.setRotationPoint(0F, 0F, 0F);
+  rightArmModel1.setRotation(0F, 0F, 0F);
+
+  rightArmModel2 = new BeardieModelRenderer(this, 25, 17);
+  rightArmModel2.addShape(-3.1F,0F,-1.5F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 1, 1, 3);
+  rightArmModel2.setRotationPoint(0F, 0F, 0F);
+  rightArmModel2.setRotation(0F, 0F, 0F);
+
+  rightArmModel3 = new BeardieModelRenderer(this, 73, 25);
+  rightArmModel3.addShape(-3.05F,1F,-1.5F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 1, 2, 3);
+  rightArmModel3.setRotationPoint(0F, 0F, 0F);
+  rightArmModel3.setRotation(0F, 0F, 0F);
+
+  rightArmModel4 = new BeardieModelRenderer(this, 81, 9);
+  rightArmModel4.addShape(-3.05F,-2.3F,-1F, new float[][]{{0F, 0F, -0.1F}, {0F, 0F, -0.1F}, {0F, 0F, -0.1F}, {0F, 0F, -0.1F}, {0F, 0F, 0.1F}, {0F, 0F, 0.1F}, {0F, 0F, 0.1F}, {0F, 0F, 0.1F}}, 4, 1, 2);
+  rightArmModel4.setRotationPoint(0F, 0F, 0F);
+  rightArmModel4.setRotation(0F, 0F, 0F);
+
+  leftBootModel0 = new BeardieModelRenderer(this, 1, 1);
+  leftBootModel0.addShape(-2F,7.05F,-2.3F, new float[][]{{0.4F, 0F, -0.4F}, {-0.4F, 0F, -0.4F}, {0.4F, 0F, -0.4F}, {-0.4F, 0F, -0.4F}, {0.4F, 0F, 0F}, {-0.4F, 0F, 0F}, {0.4F, 0F, 0F}, {-0.4F, 0F, 0F}}, 4, 5, 5);
+  leftBootModel0.setRotationPoint(0F, 0F, 0F);
+  leftBootModel0.setRotation(0F, 0F, 0F);
+
+  leftLegModel1 = new BeardieModelRenderer(this, 65, 9);
+  leftLegModel1.addShape(-2F,-0.0999999999999996F,-2F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 4, 6, 4);
+  leftLegModel1.setRotationPoint(0F, 0F, 0F);
+  leftLegModel1.setRotation(0F, 0F, 0F);
+
+  leftLegModel2 = new BeardieModelRenderer(this, 1, 33);
+  leftLegModel2.addShape(1.1F,0F,-1.5F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 1, 1, 3);
+  leftLegModel2.setRotationPoint(0F, 0F, 0F);
+  leftLegModel2.setRotation(0F, 0F, 0F);
+
+  leftLegModel3 = new BeardieModelRenderer(this, 17, 33);
+  leftLegModel3.addShape(1.05F,1F,-1.5F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 1, 3, 3);
+  leftLegModel3.setRotationPoint(0F, 0F, 0F);
+  leftLegModel3.setRotation(0F, 0F, 0F);
+
+  leftLegModel4 = new BeardieModelRenderer(this, 65, 9);
+  leftLegModel4.addShape(-2F,-0.0999999999999996F,-2F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 4, 4, 4);
+  leftLegModel4.setRotationPoint(0F, 6F, 0F);
+  leftLegModel4.setRotation(0F, 0F, 0F);
+
+  rightBootModel0 = new BeardieModelRenderer(this, 25, 1);
+  rightBootModel0.addShape(-2F,7.05F,-2.3F, new float[][]{{0.4F, 0F, -0.4F}, {-0.4F, 0F, -0.4F}, {0.4F, 0F, -0.4F}, {-0.4F, 0F, -0.4F}, {0.4F, 0F, 0F}, {-0.4F, 0F, 0F}, {0.4F, 0F, 0F}, {-0.4F, 0F, 0F}}, 4, 5, 5);
+  rightBootModel0.setRotationPoint(0F, 0F, 0F);
+  rightBootModel0.setRotation(0F, 0F, 0F);
+
+  rightLegModel1 = new BeardieModelRenderer(this, 41, 9);
+  rightLegModel1.addShape(-2F,-0.0999999999999996F,-2F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 4, 6, 4);
+  rightLegModel1.setRotationPoint(0F, 0F, 0F);
+  rightLegModel1.setRotation(0F, 0F, 0F);
+
+  rightLegModel2 = new BeardieModelRenderer(this, 33, 33);
+  rightLegModel2.addShape(-2.1F,0F,-1.5F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 1, 1, 3);
+  rightLegModel2.setRotationPoint(0F, 0F, 0F);
+  rightLegModel2.setRotation(0F, 0F, 0F);
+
+  rightLegModel3 = new BeardieModelRenderer(this, 49, 33);
+  rightLegModel3.addShape(-2.05F,1F,-1.5F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 1, 3, 3);
+  rightLegModel3.setRotationPoint(0F, 0F, 0F);
+  rightLegModel3.setRotation(0F, 0F, 0F);
+
+  rightLegModel4 = new BeardieModelRenderer(this, 41, 9);
+  rightLegModel4.addShape(-2F,-0.0999999999999996F,-2F, new float[][]{{0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, 0.1F}, {-0.1F, 0F, 0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}, {0.1F, 0F, -0.1F}, {-0.1F, 0F, -0.1F}}, 4, 4, 4);
+  rightLegModel4.setRotationPoint(0F, 6F, 0F);
+  rightLegModel4.setRotation(0F, 0F, 0F);
+

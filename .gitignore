@@ -1,0 +1,61 @@
+# Build output
+build/
+bin/
+out/
+
+# Gradle
+.gradle/
+gradle/wrapper/gradle-wrapper.jar
+local.properties
+
+# IDE - IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# IDE - Eclipse
+.classpath
+.project
+.settings/
+
+# IDE - VS Code
+.vscode/
+
+# Minecraft / ForgeGradle
+run/
+.mcp/
+.forge/
+fg_cache/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Log files
+*.log
+*.txt
+!README.md
+
+# Compiled Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# Crash reports
+crash-reports/
+
+# Secrets / credentials
+*.env
+secrets.properties
+sceclient.json
+mixins.sceclient.json
