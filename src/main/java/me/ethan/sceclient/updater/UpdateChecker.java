@@ -8,12 +8,15 @@ import java.net.*;
 import java.nio.file.*;
 
 /**
- * Kiểm tra phiên bản mới từ GitHub Releases (public repo).
- * Chỉ cần public file JAR, không cần public source code.
+ * Kiểm tra phiên bản mới từ GitHub Releases.
+ * Hỗ trợ cả public và private repository.
  */
 public class UpdateChecker {
-    private static final String GITHUB_API = "https://api.github.com/repos/ourstorycomic/SCEClient/releases/latest";
-    private static final String CURRENT_VERSION = "1.2.0-BETA";
+    // Repository public chỉ chứa releases (mã nguồn vẫn private)
+    private static final String GITHUB_API = "https://api.github.com/repos/ourstorycomic/sceclient-releases/releases/latest";
+    private static final String CURRENT_VERSION = "1.3.1";
+    
+    // Không cần token cho public repo
     
     private String latestVersion;
     private String downloadUrl;
@@ -21,7 +24,7 @@ public class UpdateChecker {
     private boolean updateAvailable = false;
     
     /**
-     * Kiểm tra update từ GitHub API (không cần token cho public releases)
+     * Kiểm tra update từ GitHub API
      */
     public void checkForUpdates() {
         try {
@@ -31,6 +34,9 @@ public class UpdateChecker {
             conn.setConnectTimeout(5000);
             conn.setReadTimeout(5000);
             conn.setRequestProperty("Accept", "application/vnd.github.v3+json");
+            conn.setRequestProperty("User-Agent", "SCEClient-Updater");
+            
+            // Không cần token cho public repo
             
             if (conn.getResponseCode() == 200) {
                 BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
@@ -43,7 +49,9 @@ public class UpdateChecker {
                 
                 parseResponse(response.toString());
             } else {
-                Client.warn("Update check failed: HTTP {}", conn.getResponseCode());
+                Client.warn("Update check failed: HTTP {} - {}", 
+                    conn.getResponseCode(), 
+                    conn.getResponseCode() == 404 ? "Repository private or no releases" : "Unknown error");
             }
             conn.disconnect();
         } catch (Exception e) {
