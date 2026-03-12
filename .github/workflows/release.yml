@@ -33,6 +33,7 @@ jobs:
       env:
         RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
         VERSION: ${{ steps.version.outputs.VERSION }}
+        GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
       run: |
         # Clone public releases repo
         git clone https://$RELEASES_TOKEN@github.com/ourstorycomic/sceclient-releases.git releases
@@ -72,5 +73,3 @@ jobs:
           --title "SCE Client $VERSION" \
           --notes "Auto-generated release for SCE Client $VERSION" \
           --repo ourstorycomic/sceclient-releases
-      env:
-        GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
