@@ -2,86 +2,134 @@ package me.ethan.sceclient.gui;
 
 import me.ethan.sceclient.Client;
 import me.ethan.sceclient.updater.*;
-import me.ethan.sceclient.gui.utils.GuiUtils;
-import net.minecraft.client.gui.*;
-import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
-import java.io.IOException;
 
 /**
- * GUI thông báo update mới
+ * Toast-style update notification – bottom-right corner panel.
+ * Does NOT block the parent screen; draws on top of it instead.
  */
 public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
+
+    // ── layout constants ──────────────────────────────────────────────────
+    private static final int TOAST_W       = 280;
+    private static final int TOAST_H_SMALL = 84;    // idle notification
+    private static final int TOAST_H_BIG   = 110;   // downloading
+    private static final int MARGIN        = 14;     // gap from screen edge
+    private static final int CORNER        = 6;
+    private static final int PAD           = 12;
+
+    // ── colors ────────────────────────────────────────────────────────────
+    private static final int COL_BG        = 0xE8141414;
+    private static final int COL_BORDER    = 0xFF5865F2;
+    private static final int COL_BAR_BG   = 0xFF2A2A2A;
+    private static final int COL_GRAY      = 0xFFAAAAAA;
+    private static final int COL_GREEN     = 0xFF57F287;
+
+    // ── button ids ────────────────────────────────────────────────────────
+    private static final int BTN_UPDATE  = 0;
+    private static final int BTN_SKIP    = 1;
+    private static final int BTN_CANCEL  = 2;
+    private static final int BTN_RESTART = 3;
+
+    // ── state ─────────────────────────────────────────────────────────────
     private final net.minecraft.client.gui.GuiScreen parent;
     private final UpdateChecker checker;
-    private UpdateDownloader downloader;
-    private boolean downloading = false;
-    private boolean downloadComplete = false; // true when file fully downloaded
-    
-    public GuiUpdateNotification(net.minecraft.client.gui.GuiScreen parent, UpdateChecker checker) {
-        this.parent = parent;
-        this.checker = checker;
+    private final UpdateDownloader downloader;
+    private boolean downloading  = false;
+    private boolean downloadDone = false;
+
+    // slide-in – controlled by elapsed ms since open
+    private long spawnTime = -1;
+
+    public GuiUpdateNotification(GuiScreen parent, UpdateChecker checker) {
+        this.parent     = parent;
+        this.checker    = checker;
         this.downloader = new UpdateDownloader();
     }
-    
+
+    // ── helpers ───────────────────────────────────────────────────────────
+
+    private int toastH() { return downloading ? TOAST_H_BIG : TOAST_H_SMALL; }
+
+    /** Final (fully-visible) top-left X */
+    private int finalX() { return width  - TOAST_W - MARGIN; }
+
+    /** Final (fully-visible) top-left Y */
+    private int finalY() { return height - toastH() - MARGIN; }
+
+    /** Animated Y, sliding up from below the screen edge */
+    private int animY() {
+        long elapsed = System.currentTimeMillis() - spawnTime;
+        float t = Math.min(1f, elapsed / 350f);
+        // ease-out cubic
+        float ease = 1f - (1f - t) * (1f - t) * (1f - t);
+        float off = (1f - ease) * (toastH() + MARGIN + 4);
+        return (int)(finalY() + off);
+    }
+
+    // ── initGui ───────────────────────────────────────────────────────────
+
     @Override
     public void initGui() {
         Keyboard.enableRepeatEvents(true);
         buttonList.clear();
-        
-        int centerX = width / 2;
-        int centerY = height / 2;
-        
-        if (downloadComplete) {
-            // show restart button even though downloading flag still true
-            buttonList.add(new GuiButton(3, centerX - 75, centerY + 115, 150, 20, "Restart now"));
+        if (spawnTime < 0) spawnTime = System.currentTimeMillis();
+
+        // Use final (non-animated) positions for button hit boxes
+        int tx = finalX();
+        int ty = finalY();
+        int th = toastH();
+        int bh = 16;
+        int bw = 80;
+
+        if (downloadDone) {
+            buttonList.add(new GuiButton(BTN_RESTART,
+                tx + PAD, ty + th - PAD - bh,
+                TOAST_W - PAD * 2, bh, "\u25B6  Restart Now"));
         } else if (downloading) {
-            // still in-progress
-            buttonList.add(new GuiButton(2, centerX - 50, centerY + 80, 100, 20, "Cancel"));
+            buttonList.add(new GuiButton(BTN_CANCEL,
+                tx + PAD, ty + th - PAD - bh,
+                TOAST_W - PAD * 2, bh, "Cancel"));
         } else {
-            buttonList.add(new GuiButton(0, centerX - 100, centerY + 60, 95, 20, "Update"));
-            buttonList.add(new GuiButton(1, centerX + 5, centerY + 60, 95, 20, "Skip"));
+            buttonList.add(new GuiButton(BTN_UPDATE,
+                tx + PAD, ty + th - PAD - bh,
+                bw, bh, "Update"));
+            buttonList.add(new GuiButton(BTN_SKIP,
+                tx + TOAST_W - PAD - bw, ty + th - PAD - bh,
+                bw, bh, "Skip"));
         }
     }
-    
+
+    // ── actionPerformed ───────────────────────────────────────────────────
+
     @Override
-    protected void actionPerformed(GuiButton button) throws IOException {
+    protected void actionPerformed(GuiButton button) {
         switch (button.id) {
-            case 0: // Cập nhật
-                startDownload();
-                break;
-            case 1: // Bỏ qua
-                mc.displayGuiScreen(parent);
-                break;
-            case 2: // Hủy download
-                downloading = false;
-                downloadComplete = false;
-                mc.displayGuiScreen(parent);
-                break;
+            case BTN_UPDATE:  startDownload(); break;
+            case BTN_SKIP:    mc.displayGuiScreen(parent); break;
+            case BTN_CANCEL:  downloading = false; downloadDone = false;
+                              mc.displayGuiScreen(parent); break;
+            case BTN_RESTART: downloader.applyUpdate();
+                              downloading = false; downloadDone = false; break;
         }
     }
-    
+
+    // ── download ──────────────────────────────────────────────────────────
+
     private void startDownload() {
         downloading = true;
-        // run GUI changes on main thread
-        mc.addScheduledTask(() -> initGui());
-        
+        mc.addScheduledTask(this::initGui);
+
         downloader.downloadUpdate(checker.getDownloadUrl(), new UpdateDownloader.UpdateCallback() {
-            @Override
-            public void onProgress(int percent, String status) {
-                // nothing special; drawScreen reads downloader state directly
-            }
-            
+            @Override public void onProgress(int percent, String status) { /* polled in draw */ }
+
             @Override
             public void onComplete(java.io.File file) {
-                // schedule GUI update on game thread
-                mc.addScheduledTask(() -> {
-                    // keep downloading flag true so progress bar stays visible
-                    downloadComplete = true;
-                    initGui();
-                });
+                mc.addScheduledTask(() -> { downloadDone = true; initGui(); });
             }
-            
+
             @Override
             public void onError(String error) {
                 mc.addScheduledTask(() -> {
@@ -92,107 +140,82 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
             }
         });
     }
-    
+
+    // ── drawScreen ────────────────────────────────────────────────────────
+
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawDefaultBackground();
-        
-        int centerX = width / 2;
-        int centerY = height / 2 - 40;
-        
-        // Title
-        String title = "New version available!";
-        drawCenteredString(fontRendererObj, title, centerX, centerY, 0xFFFFFF);
-        
-        // Version info
-        String versionText = "Latest version: " + checker.getLatestVersion();
-        drawCenteredString(fontRendererObj, versionText, centerX, centerY + 20, 0x00FF00);
-        
+        // Draw parent behind us (no dimmed overlay)
+        if (parent != null) parent.drawScreen(-9999, -9999, partialTicks);
+
+        if (spawnTime < 0) spawnTime = System.currentTimeMillis();
+
+        int tx = finalX();
+        int ty = animY();   // animated Y only for visual; buttons use finalY
+        int tw = TOAST_W;
+        int th = toastH();
+
+        // ── background ────────────────────────────────────────────────────
+        drawRoundRect(tx, ty, tx + tw, ty + th, COL_BG);
+
+        // ── accent border on left ─────────────────────────────────────────
+        drawRect(tx, ty + CORNER, tx + 3, ty + th - CORNER, COL_BORDER);
+
+        // ── title ─────────────────────────────────────────────────────────
+        fontRendererObj.drawStringWithShadow("\u2605 Update Available", tx + PAD + 3, ty + PAD, COL_BORDER);
+
+        // ── version line ──────────────────────────────────────────────────
+        String verLine = UpdateChecker.getCurrentVersion() + "  \u2192  " + checker.getLatestVersion();
+        fontRendererObj.drawStringWithShadow(verLine, tx + PAD + 3, ty + PAD + 13, COL_GREEN);
+
         if (downloading) {
-            // Progress bar
             int progress = downloader.getProgress();
-            String status = downloader.getStatus();
-            
-            drawCenteredString(fontRendererObj, status, centerX, centerY + 40, 0xFFFFFF);
-            
-            int barWidth = 200;
-            int barHeight = 20;
-            int barX = centerX - barWidth / 2;
-            int barY = centerY + 55;
-            
-            // Background
-            drawRect(barX, barY, barX + barWidth, barY + barHeight, 0xFF333333);
-            
-            // Progress
-            int progressWidth = (int) (barWidth * (progress / 100.0));
-            drawRect(barX, barY, barX + progressWidth, barY + barHeight, Client.getMainColor(255));
-            
-            // Text
-            String progressText = progress + "%";
-            int textX = centerX - fontRendererObj.getStringWidth(progressText) / 2;
-            int textY = barY + (barHeight - 8) / 2;
-            fontRendererObj.drawString(progressText, textX, textY, 0xFFFFFF);
-            
-            if (progress >= 100) {
-                drawCenteredString(fontRendererObj, "Click button below to restart", centerX, centerY + 100, 0xFFFF00);
-                // keep downloading flag true, rely on downloadComplete to show restart
-                buttonList.clear();
-                buttonList.add(new GuiButton(3, centerX - 75, centerY + 115, 150, 20, "Restart now"));
-            }
+            String statusTxt = downloadDone
+                ? "Done! Click Restart."
+                : downloader.getStatus() + "  " + progress + "%";
+            fontRendererObj.drawStringWithShadow(statusTxt, tx + PAD + 3, ty + PAD + 27,
+                downloadDone ? COL_GREEN : COL_GRAY);
+
+            // progress bar
+            int barX = tx + PAD;
+            int barY = ty + PAD + 42;
+            int barW = tw - PAD * 2;
+            int barH = 5;
+            drawRect(barX, barY, barX + barW, barY + barH, COL_BAR_BG);
+
+            int filled = Math.min(barW, (int)(barW * (progress / 100.0)));
+            int barColor = downloadDone ? COL_GREEN : COL_BORDER;
+            drawRect(barX, barY, barX + filled, barY + barH, barColor);
+            // shine
+            if (filled > 0) drawRect(barX, barY, barX + filled, barY + 2, 0x22FFFFFF);
         } else {
-            // Changelog preview
-            String[] changelogLines = formatChangelog(checker.getChangelog());
-            int lineY = centerY + 40;
-            for (int i = 0; i < Math.min(changelogLines.length, 3); i++) {
-                drawCenteredString(fontRendererObj, changelogLines[i], centerX, lineY, 0xAAAAAA);
-                lineY += 12;
-            }
+            fontRendererObj.drawStringWithShadow("A new version is ready to install.",
+                tx + PAD + 3, ty + PAD + 27, COL_GRAY);
         }
-        
+
+        // Draw buttons normally (they use finalY for hit boxes, and visual follows)
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
-    
+
+    // ── rounded rect helper ───────────────────────────────────────────────
+
+    private void drawRoundRect(int x1, int y1, int x2, int y2, int color) {
+        int r = CORNER;
+        drawRect(x1 + r, y1,     x2 - r, y2,     color); // center
+        drawRect(x1,     y1 + r, x1 + r, y2 - r, color); // left strip
+        drawRect(x2 - r, y1 + r, x2,     y2 - r, color); // right strip
+        // approximate corners
+        drawRect(x1 + r / 2, y1 + 1, x1 + r, y1 + r, color);
+        drawRect(x2 - r, y1 + 1, x2 - r / 2, y1 + r, color);
+        drawRect(x1 + r / 2, y2 - r, x1 + r, y2 - 1, color);
+        drawRect(x2 - r, y2 - r, x2 - r / 2, y2 - 1, color);
+    }
+
+    // ── misc ─────────────────────────────────────────────────────────────
+
     @Override
-    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
-        if (mouseButton == 0) {
-            for (GuiButton button : buttonList) {
-                if (button.id == 3 && button.mousePressed(mc, mouseX, mouseY)) {
-                    // Restart button
-                    downloader.applyUpdate();
-                    // reset flags so if someone somehow returns this screen it won't loop
-                    downloading = false;
-                    downloadComplete = false;
-                    return;
-                }
-            }
-        }
-        super.mouseClicked(mouseX, mouseY, mouseButton);
-    }
-    
-    private String[] formatChangelog(String changelog) {
-        if (changelog == null || changelog.isEmpty()) {
-            return new String[]{"No changelog available"};
-        }
-        
-        String[] lines = changelog.split("\n");
-        String[] result = new String[Math.min(lines.length, 5)];
-        for (int i = 0; i < result.length; i++) {
-            String line = lines[i].trim();
-            if (line.length() > 50) {
-                line = line.substring(0, 47) + "...";
-            }
-            result[i] = line;
-        }
-        return result;
-    }
-    
+    public void onGuiClosed() { Keyboard.enableRepeatEvents(false); }
+
     @Override
-    public void onGuiClosed() {
-        Keyboard.enableRepeatEvents(false);
-    }
-    
-    @Override
-    public boolean doesGuiPauseGame() {
-        return true;
-    }
+    public boolean doesGuiPauseGame() { return false; }
 }
