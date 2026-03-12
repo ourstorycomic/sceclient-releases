@@ -12,7 +12,7 @@ import java.nio.file.*;
  * Chỉ cần public file JAR, không cần public source code.
  */
 public class UpdateChecker {
-    private static final String GITHUB_API = "https://api.github.com/repos/ourstorycomic/sceclient-releases/releases/latest";
+    private static final String GITHUB_API = "https://api.github.com/repos/ourstorycomic/SCEClient/releases/latest";
     private static final String CURRENT_VERSION = "1.2.0-BETA";
     
     private String latestVersion;

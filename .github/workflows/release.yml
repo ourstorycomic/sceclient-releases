@@ -1,4 +1,4 @@
-name: Deploy to Public Releases Repo
+name: Simple Auto Release
 
 on:
   push:
@@ -6,11 +6,11 @@ on:
       - 'v*'
 
 jobs:
-  deploy-to-public:
+  build-and-release:
     runs-on: ubuntu-latest
     
     steps:
-    - name: Checkout private source
+    - name: Checkout code
       uses: actions/checkout@v4
       
     - name: Set up JDK 8
@@ -29,47 +29,26 @@ jobs:
       id: version
       run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
       
-    - name: Deploy to public releases repo
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: build/libs/*.jar
+        name: SCE Client ${{ steps.version.outputs.VERSION }}
+        body: |
+          ## SCE Client ${{ steps.version.outputs.VERSION }}
+          
+          ### 🚀 Tính năng mới:
+          - Cải thiện hiệu suất và tối ưu hóa
+          - Sửa lỗi và nâng cao trải nghiệm
+          - Thêm các tính năng mới
+          
+          ### 📦 Cách cài đặt:
+          1. Tải file JAR bên dưới
+          2. Thay thế file cũ trong `.minecraft/versions/`
+          3. Khởi động lại Minecraft
+          
+          **Tương thích:** Minecraft 1.8.9
+        draft: false
+        prerelease: false
       env:
-        RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
-        VERSION: ${{ steps.version.outputs.VERSION }}
-        GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
-      run: |
-        # Clone public releases repo
-        git clone https://$RELEASES_TOKEN@github.com/ourstorycomic/sceclient-releases.git releases
-        cd releases
-        
-        # Configure git
-        git config user.name "SCE Client Bot"
-        git config user.email "bot@sceclient.com"
-        
-        # Copy JAR file
-        cp ../build/libs/*.jar ./SCEClient-$VERSION.jar
-        
-        # Create/update README
-        cat > README.md << EOF
-        # SCE Client Releases
-        
-        ## Latest Version: $VERSION
-        
-        Download the latest version: [SCEClient-$VERSION.jar](https://github.com/ourstorycomic/sceclient-releases/releases/download/v$VERSION/SCEClient-$VERSION.jar)
-        
-        ## Installation
-        1. Download the JAR file from releases
-        2. Place it in your \`.minecraft/versions/\` folder
-        3. Select the version in Minecraft Launcher
-        
-        ## Auto Update
-        This client has built-in auto-update functionality that checks this repository for new versions.
-        EOF
-        
-        # Commit changes
-        git add .
-        git commit -m "Add SCE Client $VERSION" || echo "No changes to commit"
-        git push origin main
-        
-        # Create GitHub release
-        gh release create "v$VERSION" "./SCEClient-$VERSION.jar" \
-          --title "SCE Client $VERSION" \
-          --notes "Auto-generated release for SCE Client $VERSION" \
-          --repo ourstorycomic/sceclient-releases
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

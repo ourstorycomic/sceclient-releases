@@ -38,6 +38,6 @@ git push origin main
 git push origin "%TAG%"
 
 echo ✅ Release %VERSION% đã được tạo!
-echo 🔗 Kiểm tra tại: https://github.com/ourstorycomic/sceclient-releases/releases
+echo 🔗 Kiểm tra tại: https://github.com/ourstorycomic/SCEClient/releases
 echo ⏳ GitHub Actions sẽ tự động build và upload file JAR...
 pause
