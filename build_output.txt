@@ -1,0 +1,112 @@
+Download https://m2.dv8tion.net/releases/com/sedmelluq/lavaplayer/1.3.78/lavaplayer-1.3.78.pom
+Download https://maven.minecraftforge.net/org/jsoup/jsoup/1.12.1/jsoup-1.12.1.pom
+Download https://maven.minecraftforge.net/org/apache/httpcomponents/httpclient/4.5.10/httpclient-4.5.10.pom
+Download https://maven.minecraftforge.net/com/fasterxml/jackson/core/jackson-databind/2.10.0/jackson-databind-2.10.0.pom
+Download https://maven.minecraftforge.net/net/iharder/base64/2.3.9/base64-2.3.9.pom
+Download https://maven.minecraftforge.net/com/fasterxml/jackson/core/jackson-core/2.10.0/jackson-core-2.10.0.pom
+Download https://maven.minecraftforge.net/com/fasterxml/jackson/jackson-base/2.10.0/jackson-base-2.10.0.pom
+Download https://maven.minecraftforge.net/org/apache/httpcomponents/httpcomponents-client/4.5.10/httpcomponents-client-4.5.10.pom
+Download https://maven.minecraftforge.net/com/fasterxml/jackson/jackson-bom/2.10.0/jackson-bom-2.10.0.pom
+Download https://maven.minecraftforge.net/com/fasterxml/jackson/jackson-parent/2.10/jackson-parent-2.10.pom
+Download https://maven.minecraftforge.net/com/fasterxml/oss-parent/38/oss-parent-38.pom
+Download https://m2.dv8tion.net/releases/com/sedmelluq/lavaplayer-natives/1.3.14/lavaplayer-natives-1.3.14.pom
+Download https://maven.minecraftforge.net/org/apache/httpcomponents/httpcore/4.4.12/httpcore-4.4.12.pom
+Download https://maven.minecraftforge.net/org/apache/httpcomponents/httpcomponents-core/4.4.12/httpcomponents-core-4.4.12.pom
+Download https://maven.minecraftforge.net/com/fasterxml/jackson/core/jackson-annotations/2.10.0/jackson-annotations-2.10.0.pom
+Download https://m2.dv8tion.net/releases/com/sedmelluq/lavaplayer-natives/1.3.14/lavaplayer-natives-1.3.14.jar
+Download https://repo.spongepowered.org/maven/com/sedmelluq/lava-common/1.1.2/lava-common-1.1.2.jar
+Download https://maven.minecraftforge.net/org/jsoup/jsoup/1.12.1/jsoup-1.12.1.jar
+Download https://maven.minecraftforge.net/net/iharder/base64/2.3.9/base64-2.3.9.jar
+Download https://maven.minecraftforge.net/com/fasterxml/jackson/core/jackson-databind/2.10.0/jackson-databind-2.10.0.jar
+Download https://maven.minecraftforge.net/com/fasterxml/jackson/core/jackson-core/2.10.0/jackson-core-2.10.0.jar
+Download https://maven.minecraftforge.net/org/apache/httpcomponents/httpclient/4.5.10/httpclient-4.5.10.jar
+Download https://maven.minecraftforge.net/org/apache/httpcomponents/httpcore/4.4.12/httpcore-4.4.12.jar
+Download https://maven.minecraftforge.net/com/fasterxml/jackson/core/jackson-annotations/2.10.0/jackson-annotations-2.10.0.jar
+Download https://m2.dv8tion.net/releases/com/sedmelluq/lavaplayer/1.3.78/lavaplayer-1.3.78.jar
+
+> Configure project :
+WARNING: You are using an unsupported version of ForgeGradle.
+Please consider upgrading to ForgeGradle 5 and helping in the efforts to get old versions working on the modern toolchain.
+See https://gist.github.com/TheCurle/fe7ad3ede188cbdd15c235cc75d52d4a for more info on contributing.
+
+> Task :deobfCompileDummyTask
+> Task :deobfProvidedDummyTask
+> Task :getVersionJson
+> Task :downloadClient SKIPPED
+> Task :extractDependencyATs SKIPPED
+> Task :extractMcpData SKIPPED
+> Task :extractMcpMappings SKIPPED
+> Task :genSrgs SKIPPED
+> Task :deobfMcMCP SKIPPED
+> Task :sourceApiJava UP-TO-DATE
+> Task :compileApiJava NO-SOURCE
+> Task :processApiResources NO-SOURCE
+> Task :apiClasses UP-TO-DATE
+> Task :sourceMainJava
+
+> Task :compileJava
+Potential refmap conflict. Duplicate refmap name mixins.sceclient.refmap.json specified for sourceSet main, already defined for sourceSet main
+.\gradlew : warning: The following options were not recognized by any 
+processor: '[reobfNotchSrgFile, outRefMapFile, defaultObfuscationEnv, 
+outNotchSrgFile, reobfSrgFile, outSrgFile]'
+At line:1 char:1
++ .\gradlew compileJava 2>&1 | Tee-Object "build_output.txt"; Get-Conte ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: The fo...e, outSrgFile]' 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\gui\GuiM
+usicPlayer.java:159: error: width has private access in GuiTextField
+                 urlField.xPosition + urlField.width + 2,
+                                              ^
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\gui\GuiM
+usicPlayer.java:160: error: height has private access in GuiTextField
+                 urlField.yPosition + urlField.height + 2,
+                                              ^
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\gui\GuiM
+usicPlayer.java:222: error: cannot find symbol
+            var info  = MusicManager.INSTANCE.getNowPlaying().getInfo();
+            ^
+  symbol:   class var
+  location: class GuiMusicPlayer
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\gui\GuiM
+usicPlayer.java:283: error: width has protected access in GuiButton
+                     btn.xPosition + btn.width,
+                                        ^
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\gui\GuiM
+usicPlayer.java:284: error: height has protected access in GuiButton
+                     btn.yPosition + btn.height,
+                                        ^
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\gui\GuiM
+usicPlayer.java:290: error: width has protected access in GuiButton
+                         btn.xPosition + btn.width, btn.yPosition + 1,
+                                            ^
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\mixins\c
+lient\renderer\entity\MixinRenderEntityItem.java:75: error: age has private 
+access in EntityItem
+            entity.rotationPitch = (entity.age + partialTicks) * 4.0f;
+                                          ^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+7 errors
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Task :compileJava FAILED
+Run with --stacktrace option to get the stack trace. Run with --info or 
+--debug option to get more log output. Run with --scan to get full insights.
+
+* Get more help at https://help.gradle.org
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 5.0.
+
+See https://docs.gradle.org/4.8.1/userguide/command_line_interface.html#sec:command_line_warnings
+BUILD FAILED in 42s
+6 actionable tasks: 5 executed, 1 up-to-date

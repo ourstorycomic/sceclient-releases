@@ -1,0 +1,62 @@
+
+> Configure project :
+WARNING: You are using an unsupported version of ForgeGradle.
+Please consider upgrading to ForgeGradle 5 and helping in the efforts to get old versions working on the modern toolchain.
+See https://gist.github.com/TheCurle/fe7ad3ede188cbdd15c235cc75d52d4a for more info on contributing.
+
+> Task :deobfCompileDummyTask
+> Task :deobfProvidedDummyTask
+> Task :getVersionJson
+> Task :downloadClient SKIPPED
+> Task :extractDependencyATs SKIPPED
+> Task :extractMcpData SKIPPED
+> Task :extractMcpMappings SKIPPED
+> Task :genSrgs SKIPPED
+> Task :deobfMcMCP SKIPPED
+> Task :sourceApiJava UP-TO-DATE
+> Task :compileApiJava NO-SOURCE
+> Task :processApiResources NO-SOURCE
+> Task :apiClasses UP-TO-DATE
+> Task :sourceMainJava
+
+> Task :compileJava
+Potential refmap conflict. Duplicate refmap name mixins.sceclient.refmap.json specified for sourceSet main, already defined for sourceSet main
+.\gradlew : warning: The following options were not recognized by any 
+processor: '[reobfNotchSrgFile, outRefMapFile, defaultObfuscationEnv, 
+outNotchSrgFile, reobfSrgFile, outSrgFile]'
+At line:1 char:421
++ ... Force; cd d:\develop\sce-Client; .\gradlew compileJava 2>&1 | Tee-O ...
++                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: The fo...e, outSrgFile]' 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\music\Mu
+sicManager.java:86: error: cannot find symbol
+                startAudioPumpThread();
+                ^
+  symbol:   method startAudioPumpThread()
+  location: class MusicManager
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 error
+
+> Task :compileJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+Run with --stacktrace option to get the stack trace. Run with --info or 
+--debug option to get more log output. Run with --scan to get full insights.
+
+* Get more help at https://help.gradle.org
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 5.0.
+See https://docs.gradle.org/4.8.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD FAILED in 10s
+6 actionable tasks: 5 executed, 1 up-to-date

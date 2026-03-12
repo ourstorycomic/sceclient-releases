@@ -1,0 +1,16 @@
+{
+  "version": 0.1,
+  "groq": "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",
+  "supabase": {
+    "url": "https://mgkzqwyffyxczqssxwaj.supabase.co",
+    "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1na3pxd3lmZnl4Y3pxc3N4d2FqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5NTA3MzYsImV4cCI6MjA4ODUyNjczNn0.usECUR0b1IO0NTWflzfSGo6Hp9fL-vJrmKogtrsFquE"
+  },
+  "spotifyCredentials": [
+    { "id": "6f81b8df5df14a138e4aff694ccbca5c", "secret": "56cd9a379f8e41dd8d850627767d5fff" },
+    { "id": "e7b084553d51471fbc32cb2e8a90936d", "secret": "5db1a269182b45c5ba59406192bfa704" },
+    { "id": "adf15576cf904669bd245826f4f96b01", "secret": "b144f7c7e957479994dc850c31eb69e8" },
+    { "id": "c6e0ff7427c64fba8dff3607aa63f7a6", "secret": "92675ba7243f48119252ec8d36a25de7" },
+    { "id": "2bcd4e74e56448f9b1ad76e6c58a01de", "secret": "e89bfc40ff4a4503a0d442bf39fbb2de" },
+    { "id": "5ffb5700820b4c1483fc349f2aeeec75", "secret": "1a9d52595ea54104879fbe5d0bc3a204" }
+  ]
+}

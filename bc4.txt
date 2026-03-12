@@ -1,0 +1,95 @@
+Starting a Gradle Daemon, 1 busy and 1 stopped Daemons could not be reused, use --status for details
+
+> Configure project :
+WARNING: You are using an unsupported version of ForgeGradle.
+Please consider upgrading to ForgeGradle 5 and helping in the efforts to get old versions working on the modern toolchain.
+See https://gist.github.com/TheCurle/fe7ad3ede188cbdd15c235cc75d52d4a for more info on contributing.
+#################################################
+         ForgeGradle 2.1.3-g6a7c715        
+  https://github.com/MinecraftForge/ForgeGradle  
+#################################################
+               Powered by MCP unknown               
+             http://modcoderpack.com             
+         by: Searge, ProfMobius, Fesh0r,         
+         R4wk, ZeuX, IngisKahn, bspkrs           
+#################################################
+
+> Task :deobfCompileDummyTask
+> Task :deobfProvidedDummyTask
+> Task :getVersionJson
+> Task :downloadClient SKIPPED
+> Task :extractDependencyATs SKIPPED
+> Task :extractMcpData SKIPPED
+> Task :extractMcpMappings SKIPPED
+> Task :genSrgs SKIPPED
+> Task :deobfMcMCP SKIPPED
+> Task :sourceApiJava UP-TO-DATE
+> Task :compileApiJava NO-SOURCE
+> Task :processApiResources NO-SOURCE
+> Task :apiClasses UP-TO-DATE
+> Task :sourceMainJava
+
+> Task :compileJava
+Potential refmap conflict. Duplicate refmap name mixins.sceclient.refmap.json specified for sourceSet main, already defined for sourceSet main
+.\gradlew : D:\develop\sce-Client\build\sources\main\java\me\ethan\scecli
+ent\features\modules\ProjectileTrailModule.java:232: error: duplicate class: 
+me.ethan.sceclient.features.modules.ProjectileTrailModule
+At line:1 char:517
++ ... Force; cd d:\develop\sce-Client; .\gradlew compileJava 2>&1 | Tee-O ...
++                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\develop\Melo...tileTrailModule 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+public class ProjectileTrailModule extends Module {
+       ^
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\mixins\c
+lient\gui\MixinGuiIngame.java:15: error: cannot find symbol
+import net.minecraft.item.Items;
+                         ^
+  symbol:   class Items
+  location: package net.minecraft.item
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\features
+\modules\ProjectileTrailModule.java:117: error: renderPosX has private access 
+in RenderManager
+        double cx = mc.getRenderManager().renderPosX;
+                                         ^
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\features
+\modules\ProjectileTrailModule.java:118: error: renderPosY has private access 
+in RenderManager
+        double cy = mc.getRenderManager().renderPosY;
+                                         ^
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\features
+\modules\ProjectileTrailModule.java:119: error: renderPosZ has private access 
+in RenderManager
+        double cz = mc.getRenderManager().renderPosZ;
+                                         ^
+D:\develop\sce-Client\build\sources\main\java\me\ethan\sceclient\mixins\c
+lient\gui\MixinGuiIngame.java:167: error: cannot find symbol
+            if (stack != null && stack.getItem() == Items.arrow) {
+                                                    ^
+  symbol:   variable Items
+  location: class MixinGuiIngame
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+6 errors
+
+> Task :compileJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+Run with --stacktrace option to get the stack trace. Run with --info or 
+--debug option to get more log output. Run with --scan to get full insights.
+
+* Get more help at https://help.gradle.org
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 5.0.
+See https://docs.gradle.org/4.8.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD FAILED in 24s
+6 actionable tasks: 5 executed, 1 up-to-date
