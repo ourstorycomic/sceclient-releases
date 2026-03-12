@@ -235,8 +235,9 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
                     
                     if (updateChecker.isUpdateAvailable()) {
                         // Show notification on next GUI render
+                        GuiScreen parentScreen = this;
                         this.mc.addScheduledTask(() -> {
-                            this.mc.displayGuiScreen(new GuiUpdateNotification(this, updateChecker));
+                            this.mc.displayGuiScreen(new GuiUpdateNotification(parentScreen, updateChecker));
                         });
                     }
                 } catch (Exception e) {
