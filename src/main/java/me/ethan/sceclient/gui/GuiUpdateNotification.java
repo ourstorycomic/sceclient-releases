@@ -11,13 +11,13 @@ import java.io.IOException;
 /**
  * GUI thông báo update mới
  */
-public class GuiUpdateNotification extends GuiScreen {
-    private final GuiScreen parent;
+public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
+    private final net.minecraft.client.gui.GuiScreen parent;
     private final UpdateChecker checker;
     private UpdateDownloader downloader;
     private boolean downloading = false;
     
-    public GuiUpdateNotification(GuiScreen parent, UpdateChecker checker) {
+    public GuiUpdateNotification(net.minecraft.client.gui.GuiScreen parent, UpdateChecker checker) {
         this.parent = parent;
         this.checker = checker;
         this.downloader = new UpdateDownloader();
