@@ -198,6 +198,9 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
         this.buttonList.add(new GuiButton(0, this.width / 2 - 100, j + 72 + 12, 98, 20, I18n.format("menu.options", new Object[0])));
         this.buttonList.add(new GuiButton(4, this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.format("menu.quit", new Object[0])));
         this.buttonList.add(new GuiButtonLanguage(5, this.width / 2 - 124, j + 72 + 12));
+        
+        // Test feature for v1.3.1 - NEW FEATURE!
+        this.buttonList.add(new GuiButton(99, this.width / 2 - 50, j + 96 + 12, 100, 20, "Test v1.3.1"));
 
         synchronized (this.threadLock)
         {
@@ -225,25 +228,15 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
             this.field_183503_M.initGui();
         }
         
-        // Check for updates (only once per session)
-        if (!updateCheckStarted) {
-            updateCheckStarted = true;
-            new Thread(() -> {
-                try {
-                    updateChecker = new UpdateChecker();
-                    updateChecker.checkForUpdates();
-                    
-                    if (updateChecker.isUpdateAvailable()) {
-                        // Show notification on next GUI render
-                        GuiScreen parentScreen = this;
-                        this.mc.addScheduledTask(() -> {
-                            this.mc.displayGuiScreen(new GuiUpdateNotification(parentScreen, updateChecker));
-                        });
-                    }
-                } catch (Exception e) {
-                    logger.warn("Update check failed", e);
-                }
-            }, "Update-Checker").start();
+        // Check for updates (delegated to Client)
+        if (!me.ethan.sceclient.Client.updateCheckStarted) {
+            me.ethan.sceclient.Client.startUpdateChecker();
+        } else if (me.ethan.sceclient.Client.updateCheckerGlobal != null && me.ethan.sceclient.Client.updateCheckerGlobal.isUpdateAvailable()) {
+            // if the check already completed earlier (e.g. in-game), show popup now
+            GuiScreen parentScreen = this;
+            this.mc.addScheduledTask(() -> {
+                this.mc.displayGuiScreen(new GuiUpdateNotification(parentScreen, me.ethan.sceclient.Client.updateCheckerGlobal));
+            });
         }
     }
 
@@ -328,6 +321,15 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
                 GuiYesNo guiyesno = GuiSelectWorld.makeDeleteWorldYesNo(this, worldinfo.getWorldName(), 12);
                 this.mc.displayGuiScreen(guiyesno);
             }
+        }
+        
+        // Handle test button for v1.3.1 - NEW FEATURE!
+        if (button.id == 99)
+        {
+            // Show a simple message to confirm the new feature works
+            this.mc.displayGuiScreen(new GuiConfirmOpenLink(this, 
+                "Test Feature v1.3.1 Active!\n\nThis confirms you're running the latest version with auto-update system.", 
+                0, true));
         }
     }
 
@@ -609,6 +611,8 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
             s = s + " Demo";
         }
 
+        // draw vanilla branding/version info as before (unchanged code)
+
         if (Reflector.FMLCommonHandler_getBrandings.exists())
         {
             Object object = Reflector.call(Reflector.FMLCommonHandler_instance, new Object[0]);
@@ -633,7 +637,7 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
         {
             this.drawString(this.fontRendererObj, s, 2, this.height - 10, -1);
         }
-
+        
         String s2 = "Copyright Mojang AB. Do not distribute!";
         this.drawString(this.fontRendererObj, s2, this.width - this.fontRendererObj.getStringWidth(s2) - 2, this.height - 10, -1);
 
@@ -645,6 +649,24 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
         }
 
         super.drawScreen(mouseX, mouseY, partialTicks);
+
+        // finally show client version and update status in bottom-left corner (drawn after super so tooltips cannot cover it)
+        String clientVer = "SCEClient " + me.ethan.sceclient.updater.UpdateChecker.getCurrentVersion();
+        String status = "";
+        if (me.ethan.sceclient.Client.updateCheckerGlobal != null) {
+            status = me.ethan.sceclient.Client.updateCheckerGlobal.isUpdateAvailable() ? "Update available!" : "Up to date";
+        }
+        // place text higher so it shows even if screenshot cropped bottom edge
+        int verY = this.height - 50;
+        int statusY = this.height - 60;
+        // draw dark translucent background to guarantee readability on any panorama
+        int bgWidth = Math.max(this.fontRendererObj.getStringWidth(clientVer), this.fontRendererObj.getStringWidth(status)) + 6;
+        drawRect(0, statusY - 3, bgWidth, verY + 10, 0x80000000);
+        if (!status.isEmpty()) {
+            this.drawString(this.fontRendererObj, status, 3, statusY, 0xFFFF55);
+        }
+        // version always shown in bright yellow as well
+        this.drawString(this.fontRendererObj, clientVer, 3, verY, 0xFFFF55);
 
         if (this.func_183501_a())
         {

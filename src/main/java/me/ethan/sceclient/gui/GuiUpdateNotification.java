@@ -16,6 +16,7 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
     private final UpdateChecker checker;
     private UpdateDownloader downloader;
     private boolean downloading = false;
+    private boolean downloadComplete = false; // true when file fully downloaded
     
     public GuiUpdateNotification(net.minecraft.client.gui.GuiScreen parent, UpdateChecker checker) {
         this.parent = parent;
@@ -31,11 +32,15 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
         int centerX = width / 2;
         int centerY = height / 2;
         
-        if (!downloading) {
-            buttonList.add(new GuiButton(0, centerX - 100, centerY + 60, 95, 20, "Cập nhật"));
-            buttonList.add(new GuiButton(1, centerX + 5, centerY + 60, 95, 20, "Bỏ qua"));
+        if (downloadComplete) {
+            // show restart button even though downloading flag still true
+            buttonList.add(new GuiButton(3, centerX - 75, centerY + 115, 150, 20, "Restart now"));
+        } else if (downloading) {
+            // still in-progress
+            buttonList.add(new GuiButton(2, centerX - 50, centerY + 80, 100, 20, "Cancel"));
         } else {
-            buttonList.add(new GuiButton(2, centerX - 50, centerY + 80, 100, 20, "Hủy"));
+            buttonList.add(new GuiButton(0, centerX - 100, centerY + 60, 95, 20, "Update"));
+            buttonList.add(new GuiButton(1, centerX + 5, centerY + 60, 95, 20, "Skip"));
         }
     }
     
@@ -49,6 +54,8 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
                 mc.displayGuiScreen(parent);
                 break;
             case 2: // Hủy download
+                downloading = false;
+                downloadComplete = false;
                 mc.displayGuiScreen(parent);
                 break;
         }
@@ -56,26 +63,32 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
     
     private void startDownload() {
         downloading = true;
-        initGui();
+        // run GUI changes on main thread
+        mc.addScheduledTask(() -> initGui());
         
         downloader.downloadUpdate(checker.getDownloadUrl(), new UpdateDownloader.UpdateCallback() {
             @Override
             public void onProgress(int percent, String status) {
-                // GUI sẽ tự động hiển thị progress
+                // nothing special; drawScreen reads downloader state directly
             }
             
             @Override
             public void onComplete(java.io.File file) {
-                // Hiển thị nút restart
-                downloading = false;
-                initGui();
+                // schedule GUI update on game thread
+                mc.addScheduledTask(() -> {
+                    // keep downloading flag true so progress bar stays visible
+                    downloadComplete = true;
+                    initGui();
+                });
             }
             
             @Override
             public void onError(String error) {
-                Client.error("Update download failed: {}", error);
-                downloading = false;
-                mc.displayGuiScreen(parent);
+                mc.addScheduledTask(() -> {
+                    Client.error("Update download failed: {}", error);
+                    downloading = false;
+                    mc.displayGuiScreen(parent);
+                });
             }
         });
     }
@@ -88,11 +101,11 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
         int centerY = height / 2 - 40;
         
         // Title
-        String title = "Phiên bản mới có sẵn!";
+        String title = "New version available!";
         drawCenteredString(fontRendererObj, title, centerX, centerY, 0xFFFFFF);
         
         // Version info
-        String versionText = "Phiên bản mới: " + checker.getLatestVersion();
+        String versionText = "Latest version: " + checker.getLatestVersion();
         drawCenteredString(fontRendererObj, versionText, centerX, centerY + 20, 0x00FF00);
         
         if (downloading) {
@@ -121,9 +134,10 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
             fontRendererObj.drawString(progressText, textX, textY, 0xFFFFFF);
             
             if (progress >= 100) {
-                drawCenteredString(fontRendererObj, "Nhấn nút bên dưới để khởi động lại", centerX, centerY + 100, 0xFFFF00);
+                drawCenteredString(fontRendererObj, "Click button below to restart", centerX, centerY + 100, 0xFFFF00);
+                // keep downloading flag true, rely on downloadComplete to show restart
                 buttonList.clear();
-                buttonList.add(new GuiButton(3, centerX - 75, centerY + 115, 150, 20, "Khởi động lại ngay"));
+                buttonList.add(new GuiButton(3, centerX - 75, centerY + 115, 150, 20, "Restart now"));
             }
         } else {
             // Changelog preview
@@ -145,6 +159,9 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
                 if (button.id == 3 && button.mousePressed(mc, mouseX, mouseY)) {
                     // Restart button
                     downloader.applyUpdate();
+                    // reset flags so if someone somehow returns this screen it won't loop
+                    downloading = false;
+                    downloadComplete = false;
                     return;
                 }
             }
@@ -154,7 +171,7 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
     
     private String[] formatChangelog(String changelog) {
         if (changelog == null || changelog.isEmpty()) {
-            return new String[]{"Không có thông tin thay đổi"};
+            return new String[]{"No changelog available"};
         }
         
         String[] lines = changelog.split("\n");

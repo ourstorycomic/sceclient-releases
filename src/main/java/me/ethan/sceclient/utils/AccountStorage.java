@@ -100,7 +100,7 @@ public class AccountStorage {
     // -------------------------------------------------------------------------
 
     private File getStorageFile() {
-        File dir = new File(Minecraft.getMinecraft().mcDataDir, "sce Client");
+        File dir = new File(Minecraft.getMinecraft().mcDataDir, "SCEClient-1.8.9");
         dir.mkdirs();
         return new File(dir, "accounts.json");
     }

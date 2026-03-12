@@ -269,6 +269,17 @@ public class GuiTacticalMainMenu extends GuiScreen {
                         ddLeft + 6, 48 + ddH + 4, 0xFFFFFF);
             }
         }
+
+        // draw only client version at bottom-left, grey text with outline
+        String clientVer = "SCEClient " + me.ethan.sceclient.updater.UpdateChecker.getCurrentVersion();
+        int verX = 10;
+        int verY = this.height - 20;
+        // simple outline for contrast
+        mc.fontRendererObj.drawString(clientVer, verX+1, verY+1, 0x000000);
+        mc.fontRendererObj.drawString(clientVer, verX-1, verY-1, 0x000000);
+        mc.fontRendererObj.drawString(clientVer, verX+1, verY-1, 0x000000);
+        mc.fontRendererObj.drawString(clientVer, verX-1, verY+1, 0x000000);
+        mc.fontRendererObj.drawStringWithShadow(clientVer, verX, verY, 0x888888);
     }
 
     // =========================================================================

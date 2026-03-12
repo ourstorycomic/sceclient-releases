@@ -4,7 +4,7 @@ buildscript {
         jcenter()
         maven {
             name = "forge"
-            url = "http://files.minecraftforge.net/maven"
+            url = "https://maven.minecraftforge.net"
         }
         maven {
             name = 'sponge'
@@ -34,7 +34,11 @@ compileJava.options.forkOptions.memoryMaximumSize = '2g'
 compileJava.options.failOnError = true
 // Java 11 javac will warn about duplicate -source/-target flags but still compiles
 // correctly with --release 8 semantics taking precedence.
-// compileJava.options.compilerArgs += ['--release', '8']
+compileJava.options.compilerArgs += ['--release', '8']
+// ensure every JavaCompile uses the same flag (ForgeGradle may create extra tasks)
+tasks.withType(JavaCompile) {
+    options.compilerArgs += ['--release', '8']
+}
 
 minecraft {
     version = "1.8.9"

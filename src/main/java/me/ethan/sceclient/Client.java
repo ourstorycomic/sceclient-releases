@@ -6,6 +6,8 @@ import java.io.*;
 import net.minecraft.client.*;
 import net.minecraft.util.*;
 import me.ethan.sceclient.discord.*;
+import me.ethan.sceclient.updater.UpdateChecker;
+import me.ethan.sceclient.gui.GuiUpdateNotification;
 import me.ethan.sceclient.cosmetics.*;
 import me.ethan.sceclient.network.ClientConnection;
 import net.minecraft.client.gui.*;
@@ -42,6 +44,10 @@ public class Client
     public static ClientConnection wsConnection;
     /** Timestamp of the last automatic config save (ms). Saved every 30 s. */
     private long lastAutoSaveMs = 0L;
+    
+    /** update checker state shared across application */
+    public static boolean updateCheckStarted = false;
+    public static UpdateChecker updateCheckerGlobal = null;
 
     public Client() {
         this.mc = Minecraft.getMinecraft();
@@ -84,6 +90,9 @@ public class Client
         // Main Menu specific fonts (Jovanny)
         Client.menuTitleRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Bold", 18.0f);
         Client.menuTextRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Light", 16.0f);
+        
+        // kick off update checker as soon as possible (before menu)
+        startUpdateChecker();
     }
     
     public void onKeyPress(final int keycode) {
@@ -168,6 +177,34 @@ public class Client
         return GuiUtils.getRGB(SettingsManager.INSTANCE.mainColor.getColor(), alpha);
     }
     
+    /**
+     * Start the update-checking thread once per session.
+     * If a newer version is found the GUI popup will be scheduled on the game thread,
+     * regardless of whether the player is on the main menu or in-game.
+     */
+    public static void startUpdateChecker() {
+        if (updateCheckStarted) return;
+        updateCheckStarted = true;
+        new Thread(() -> {
+            UpdateChecker checker = new UpdateChecker();
+            checker.checkForUpdates();
+            updateCheckerGlobal = checker;
+            if (checker.isUpdateAvailable()) {
+                // schedule popup on main thread (may be already in-game)
+                try {
+                    Minecraft mc = Minecraft.getMinecraft();
+                    mc.addScheduledTask(() -> {
+                        GuiScreen parent = mc.currentScreen;
+                        if (parent == null) parent = new GuiMainMenu();
+                        mc.displayGuiScreen(new GuiUpdateNotification(parent, checker));
+                    });
+                } catch (Exception e) {
+                    LOGGER.warn("Failed to schedule update notification", e);
+                }
+            }
+        }, "Update-Checker").start();
+    }
+
     public static void info(final Object msg, final Object... objs) {
         Client.LOGGER.info("$[SCE Client] " + msg, objs);
     }
@@ -191,7 +228,7 @@ public class Client
     static {
         INSTANCE = new Client();
         LOGGER = LogManager.getLogger();
-        dir = new File(Minecraft.getMinecraft().mcDataDir, "SCE Client");
+        dir = new File(Minecraft.getMinecraft().mcDataDir, "SCEClient-1.8.9");
         LOGO = new ResourceLocation("sceclient/icons/logo.png");
         BACKGROUND = new ResourceLocation("sceclient/bg.png");
         TRANSPARENT = new ResourceLocation("sceclient/transparent.png");

@@ -3,42 +3,70 @@ setlocal enabledelayedexpansion
 
 if "%1"=="" (
     echo Usage: auto-release.bat [version]
-    echo Example: auto-release.bat 1.3.1
+    echo Example: auto-release.bat 1.3.2
     exit /b 1
 )
 
 set VERSION=%1
-echo 🚀 Tạo auto-release cho phiên bản %VERSION%...
-
+echo ==============================================
+echo  SCEClient Auto-Release v%VERSION%
+echo ==============================================
 echo.
-echo 1. Cập nhật version trong build.gradle...
-powershell -Command "(Get-Content build.gradle) -replace 'version = \".*\"', 'version = \"%VERSION%\"' | Set-Content build.gradle"
 
-echo 2. Cập nhật version trong UpdateChecker.java...
-powershell -Command "(Get-Content src/main/java/me/ethan/sceclient/updater/UpdateChecker.java) -replace 'CURRENT_VERSION = \".*\"', 'CURRENT_VERSION = \"%VERSION%\"' | Set-Content src/main/java/me/ethan/sceclient/updater/UpdateChecker.java"
+echo [1/5] Kiem tra git...
+git status --short >nul 2>&1
+if errorlevel 1 (
+    echo LỖII: Thu muc nay khong phai git repository.
+    echo Chay: git init ^&^& git remote add origin https://github.com/ourstorycomic/SCEClient.git
+    exit /b 1
+)
 
-echo 3. Commit changes...
-git add .
-git commit -m "Bump version to %VERSION%"
+echo [2/5] Cap nhat version trong build.gradle...
+powershell -Command "(Get-Content build.gradle) -replace '^version = \".*\"', 'version = \"%VERSION%\"' | Set-Content build.gradle"
 
-echo 4. Tạo tag...
-git tag v%VERSION%
+echo [3/5] Cap nhat CURRENT_VERSION trong UpdateChecker.java...
+powershell -Command "(Get-Content 'src/main/java/me/ethan/sceclient/updater/UpdateChecker.java') -replace 'CURRENT_VERSION = \"[^\"]*\"', 'CURRENT_VERSION = \"%VERSION%\"' | Set-Content 'src/main/java/me/ethan/sceclient/updater/UpdateChecker.java'"
 
-echo 5. Push changes và tag...
+echo [4/5] Commit + Tag...
+git add build.gradle "src/main/java/me/ethan/sceclient/updater/UpdateChecker.java"
+git diff --cached --quiet
+if errorlevel 1 (
+    git commit -m "Release v%VERSION%"
+) else (
+    echo Khong co thay doi de commit, tiep tuc tao tag...
+)
+
+:: Xoa tag cu neu da ton tai (de re-tag)
+git tag -d "v%VERSION%" >nul 2>&1
+git push origin ":refs/tags/v%VERSION%" >nul 2>&1
+
+git tag "v%VERSION%"
+if errorlevel 1 (
+    echo LOI: Khong the tao tag v%VERSION%
+    exit /b 1
+)
+
+echo [5/5] Push len GitHub (se kich hoat GitHub Actions)...
 git push origin main
-git push origin v%VERSION%
+git push origin "v%VERSION%"
+if errorlevel 1 (
+    echo LOI: Push that bai! Kiem tra:
+    echo  - Ket noi internet
+    echo  - Quyen push vao repo
+    exit /b 1
+)
 
 echo.
-echo ✅ Auto-release đã được kích hoạt!
-echo 📋 GitHub Actions sẽ tự động:
-echo    - Build JAR file
-echo    - Tạo release trong repo sceclient-releases
-echo    - Upload JAR file
+echo ==============================================
+echo  HOAN THANH! GitHub Actions dang chay...
+echo ==============================================
 echo.
-echo 🔗 Kiểm tra tại:
-echo    - Actions: https://github.com/ourstorycomic/SCEClient/actions
-echo    - Releases: https://github.com/ourstorycomic/sceclient-releases/releases
+echo Kiem tra tien trinh tai:
+echo   Actions  : https://github.com/ourstorycomic/SCEClient/actions
+echo   Releases : https://github.com/ourstorycomic/sceclient-releases/releases
 echo.
-echo ⏳ Đợi vài phút để GitHub Actions hoàn thành...
+echo Luu y: Neu Actions that bai, dung script local:
+echo   powershell -File release-local.ps1 -Version %VERSION%
+echo.
 
 pause

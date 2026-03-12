@@ -308,7 +308,9 @@ public class ShadersTex
 
         if (src.length >= j + i)
         {
-            intbuffer.put(src, j, i).position(0).limit(i);
+            intbuffer.put(src, j, i);
+            ((java.nio.Buffer)intbuffer).position(0);
+            ((java.nio.Buffer)intbuffer).limit(i);
             GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, posX, posY, width, height, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, (IntBuffer)intbuffer);
             intbuffer.clear();
         }
@@ -470,7 +472,9 @@ public class ShadersTex
 
             if (aint.length >= l1 * (page + 1))
             {
-                intbuffer.put(aint, l1 * page, l1).position(0).limit(l1);
+                intbuffer.put(aint, l1 * page, l1);
+                ((java.nio.Buffer)intbuffer).position(0);
+                ((java.nio.Buffer)intbuffer).limit(l1);
                 GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, k, j1, k1, l, i1, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, (IntBuffer)intbuffer);
             }
 
@@ -683,21 +687,27 @@ public class ShadersTex
         int k = width * height;
         IntBuffer intbuffer = getIntBuffer(k);
         intbuffer.clear();
-        intbuffer.put(src, 0, k).position(0).limit(k);
+        intbuffer.put(src, 0, k);
+        ((java.nio.Buffer)intbuffer).position(0);
+        ((java.nio.Buffer)intbuffer).limit(k);
         GlStateManager.bindTexture(multiTex.base);
         GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, width, height, 0, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, (IntBuffer)intbuffer);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, i);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, i);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, j);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, j);
-        intbuffer.put(src, k, k).position(0).limit(k);
+        intbuffer.put(src, k, k);
+        ((java.nio.Buffer)intbuffer).position(0);
+        ((java.nio.Buffer)intbuffer).limit(k);
         GlStateManager.bindTexture(multiTex.norm);
         GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, width, height, 0, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, (IntBuffer)intbuffer);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, i);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, i);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, j);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, j);
-        intbuffer.put(src, k * 2, k).position(0).limit(k);
+        intbuffer.put(src, k * 2, k);
+        ((java.nio.Buffer)intbuffer).position(0);
+        ((java.nio.Buffer)intbuffer).limit(k);
         GlStateManager.bindTexture(multiTex.spec);
         GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, width, height, 0, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, (IntBuffer)intbuffer);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, i);
