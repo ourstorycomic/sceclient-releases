@@ -1,16 +1,16 @@
-name: Deploy to Releases Repo
+name: Simple Release
 
 on:
   push:
     tags:
-      - 'v*'  # Trigger khi push tag như v1.2.0
+      - 'v*'
 
 jobs:
-  build-and-deploy:
+  release:
     runs-on: ubuntu-latest
     
     steps:
-    - name: Checkout source code
+    - name: Checkout code
       uses: actions/checkout@v4
       
     - name: Set up JDK 8
@@ -19,77 +19,36 @@ jobs:
         java-version: '8'
         distribution: 'temurin'
         
-    - name: Cache Gradle packages
-      uses: actions/cache@v4
-      with:
-        path: |
-          ~/.gradle/caches
-          ~/.gradle/wrapper
-        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-        restore-keys: |
-          ${{ runner.os }}-gradle-
-          
     - name: Make gradlew executable
       run: chmod +x gradlew
       
     - name: Build JAR
-      run: ./gradlew clean jar --no-daemon --stacktrace
+      run: ./gradlew clean jar --no-daemon
       
-    - name: Get version from tag
-      id: get_version
+    - name: Get version
+      id: version
       run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
       
-    - name: Find JAR file
-      id: find_jar
-      run: |
-        JAR_FILE=$(find build/libs -name "*.jar" | head -1)
-        echo "JAR_PATH=$JAR_FILE" >> $GITHUB_OUTPUT
-        echo "JAR_NAME=SCEClient-${{ steps.get_version.outputs.VERSION }}.jar" >> $GITHUB_OUTPUT
-        
-    - name: Deploy to releases repository
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: build/libs/*.jar
+        name: SCE Client ${{ steps.version.outputs.VERSION }}
+        body: |
+          ## SCE Client ${{ steps.version.outputs.VERSION }}
+          
+          ### Thay đổi:
+          - Cải thiện hiệu suất
+          - Sửa lỗi và tối ưu hóa
+          - Thêm tính năng mới
+          
+          ### Cài đặt:
+          1. Tải file JAR bên dưới
+          2. Thay thế file cũ trong `.minecraft/versions/`
+          3. Khởi động lại Minecraft
+          
+          **Tương thích:** Minecraft 1.8.9
+        draft: false
+        prerelease: false
       env:
-        RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
-        VERSION: ${{ steps.get_version.outputs.VERSION }}
-        JAR_PATH: ${{ steps.find_jar.outputs.JAR_PATH }}
-        JAR_NAME: ${{ steps.find_jar.outputs.JAR_NAME }}
-      run: |
-        # Clone releases repository
-        git clone https://$RELEASES_TOKEN@github.com/ourstorycomic/sceclient-releases.git releases-repo
-        cd releases-repo
-        
-        # Configure git
-        git config user.name "GitHub Actions"
-        git config user.email "actions@github.com"
-        
-        # Copy JAR file
-        cp ../$JAR_PATH ./$JAR_NAME
-        
-        # Create changelog
-        cat > CHANGELOG-$VERSION.md << EOF
-        # SCE Client $VERSION
-        
-        ## Thay đổi trong phiên bản này:
-        - Cải thiện hiệu suất và tối ưu hóa
-        - Sửa lỗi và cải thiện trải nghiệm người dùng
-        - Thêm các tính năng mới
-        
-        ## Cách cài đặt:
-        1. Tải file \`$JAR_NAME\`
-        2. Thay thế file cũ trong thư mục \`.minecraft/versions/\`
-        3. Khởi động lại Minecraft
-        
-        **Tương thích:** Minecraft 1.8.9
-        EOF
-        
-        # Commit and push
-        git add .
-        git commit -m "Release SCE Client $VERSION"
-        git push origin main
-        
-        # Create GitHub release using GitHub CLI
-        gh release create "v$VERSION" "./$JAR_NAME" \
-          --title "SCE Client $VERSION" \
-          --notes-file "CHANGELOG-$VERSION.md" \
-          --repo ourstorycomic/sceclient-releases
-      env:
-        GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
