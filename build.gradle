@@ -21,7 +21,7 @@ apply plugin: 'net.minecraftforge.gradle.tweaker-client'
 apply plugin: 'org.spongepowered.mixin'
 apply plugin: 'java'
 
-version = "1.2.1"
+version = "1.2.2"
 group= "me.ethan"
 archivesBaseName = "S.C.E Client"
 
@@ -40,7 +40,7 @@ compileJava.options.failOnError = true
 compileJava.options.compilerArgs += ['--release', '8']
 
 minecraft {
-    version = "1.2.1"
+    version = "1.2.2"
     tweakClass = "me.ethan.sceclient.launch.sceclientTweaker"
     runDir = "run"
     mappings = "stable_22"
