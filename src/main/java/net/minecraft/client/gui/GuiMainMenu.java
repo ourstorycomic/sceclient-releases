@@ -36,6 +36,8 @@ import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
+import me.ethan.sceclient.updater.UpdateChecker;
+import me.ethan.sceclient.gui.GuiUpdateNotification;
 
 public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
 {
@@ -68,6 +70,8 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
     private GuiScreen field_183503_M;
     private GuiButton modButton;
     private GuiScreen modUpdateNotification;
+    private static UpdateChecker updateChecker;
+    private static boolean updateCheckStarted = false;
 
     public GuiMainMenu()
     {
@@ -219,6 +223,26 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
         {
             this.field_183503_M.setGuiSize(this.width, this.height);
             this.field_183503_M.initGui();
+        }
+        
+        // Check for updates (only once per session)
+        if (!updateCheckStarted) {
+            updateCheckStarted = true;
+            new Thread(() -> {
+                try {
+                    updateChecker = new UpdateChecker();
+                    updateChecker.checkForUpdates();
+                    
+                    if (updateChecker.isUpdateAvailable()) {
+                        // Show notification on next GUI render
+                        this.mc.addScheduledTask(() -> {
+                            this.mc.displayGuiScreen(new GuiUpdateNotification(this, updateChecker));
+                        });
+                    }
+                } catch (Exception e) {
+                    logger.warn("Update check failed", e);
+                }
+            }, "Update-Checker").start();
         }
     }
 

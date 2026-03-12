@@ -8,6 +8,9 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.entity.projectile.EntitySnowball;
+import net.minecraft.util.BlockPos;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
@@ -37,6 +40,7 @@ public class ProjectileTrailModule extends Module {
     public final Setting rainbow;
     public final Setting width;
     public final Setting timeout;
+    public final Setting occludeBlocks;
 
     // ── State ────────────────────────────────────────────────────────────────
     private static final int MAX_PTS        = 48;
@@ -58,6 +62,7 @@ public class ProjectileTrailModule extends Module {
         this.rainbow   = new Setting(this, "Rainbow").setDefault(false);
         this.width     = new Setting(this, "Width").setDefault(2.0f).setRange(0.5f, 5.0f, 0.5f);
         this.timeout   = new Setting(this, "Length (s)").setDefault(3.0f).setRange(1.0f, 10.0f, 0.5f);
+        this.occludeBlocks = new Setting(this, "Occlude Blocks").setDefault(true);
         ProjectileTrailModule.INSTANCE = this;
     }
 
@@ -235,19 +240,16 @@ public class ProjectileTrailModule extends Module {
     }
 
     private void addPoint(Deque<double[]> trail, Entity e, float pt) {
-        // Store lastTickPos (= start-of-current-tick position).
-        // The live head vertex interpolates between lastTickPos and posX, so storing
-        // lastTickPos ensures trail[0] is always AT or BEHIND the visual arrow —
-        // never ahead of it like posX would be.
-        // Deduplicate: lastTickPos only changes once per game tick, so skip
-        // redundant per-frame adds until the next tick fires.
+        // Store current position (posX/Y/Z) which is the entity's actual position
+        // This ensures the trail follows the projectile accurately
         if (!trail.isEmpty()) {
             double[] head = trail.peekFirst();
-            if (Math.abs(e.lastTickPosX - head[0]) < 1e-6
-                    && Math.abs(e.lastTickPosY - head[1]) < 1e-6
-                    && Math.abs(e.lastTickPosZ - head[2]) < 1e-6) return;
+            // Check if position changed significantly
+            if (Math.abs(e.posX - head[0]) < 1e-6
+                    && Math.abs(e.posY - head[1]) < 1e-6
+                    && Math.abs(e.posZ - head[2]) < 1e-6) return;
         }
-        trail.addFirst(new double[]{e.lastTickPosX, e.lastTickPosY, e.lastTickPosZ});
+        trail.addFirst(new double[]{e.posX, e.posY, e.posZ});
         long maxPts = (long) (timeout.getFloat() * 20);
         while (trail.size() > maxPts) trail.removeLast();
         while (trail.size() > MAX_PTS) trail.removeLast();
@@ -259,45 +261,83 @@ public class ProjectileTrailModule extends Module {
                                                   float r, float g, float b, float a,
                                                   boolean chroma) {
         long now = System.currentTimeMillis();
+        Minecraft mc = Minecraft.getMinecraft();
+        boolean occlude = occludeBlocks.getBoolean();
+        
         for (Map.Entry<T, Deque<double[]>> entry : trails.entrySet()) {
             T ent   = entry.getKey();
             Deque<double[]> trail = entry.getValue();
-            // Need at least 1 stored point to draw a line
             if (trail.isEmpty()) continue;
 
-            // Vertex 0: live interpolated position — always exactly at the entity,
-            // so the trail head is never a frame behind.
+            // Vertex 0: live interpolated position
             double headX = ent.lastTickPosX + (ent.posX - ent.lastTickPosX) * pt;
             double headY = ent.lastTickPosY + (ent.posY - ent.lastTickPosY) * pt;
             double headZ = ent.lastTickPosZ + (ent.posZ - ent.lastTickPosZ) * pt;
 
             int total = trail.size() + 1;
             GL11.glBegin(GL11.GL_LINE_STRIP);
-            // Vertex 0 — live head, full alpha
-            if (chroma) {
-                float hue = ((now % 3000L) / 3000f);
-                hue = ((hue % 1f) + 1f) % 1f;
-                Color c0 = new Color(Color.HSBtoRGB(hue, 1f, 1f));
-                GL11.glColor4f(c0.getRed() / 255f, c0.getGreen() / 255f, c0.getBlue() / 255f, a);
-            } else {
-                GL11.glColor4f(r, g, b, a);
+            
+            // Check occlusion for head vertex
+            boolean headVisible = true;
+            if (occlude) {
+                Vec3 camPos = new Vec3(cx, cy, cz);
+                Vec3 headPos = new Vec3(headX, headY, headZ);
+                MovingObjectPosition mop = mc.theWorld.rayTraceBlocks(camPos, headPos, false, true, false);
+                headVisible = (mop == null || mop.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK);
             }
-            GL11.glVertex3d(headX - cx, headY - cy, headZ - cz);
-
-            // Vertices 1..N — stored history, fading out
-            int i = 1;
-            for (double[] pos : trail) {
-                float prog  = (float) i / total;
-                float alpha = a * (1.0f - prog);
+            
+            if (headVisible) {
                 if (chroma) {
-                    float hue = ((now % 3000L) / 3000f) - prog * 0.25f;
+                    float hue = ((now % 3000L) / 3000f);
                     hue = ((hue % 1f) + 1f) % 1f;
-                    Color c = new Color(Color.HSBtoRGB(hue, 1f, 1f));
-                    GL11.glColor4f(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, alpha);
+                    Color c0 = new Color(Color.HSBtoRGB(hue, 1f, 1f));
+                    GL11.glColor4f(c0.getRed() / 255f, c0.getGreen() / 255f, c0.getBlue() / 255f, a);
                 } else {
-                    GL11.glColor4f(r, g, b, alpha);
+                    GL11.glColor4f(r, g, b, a);
                 }
-                GL11.glVertex3d(pos[0] - cx, pos[1] - cy, pos[2] - cz);
+                GL11.glVertex3d(headX - cx, headY - cy, headZ - cz);
+            }
+
+            // Render trail points with occlusion check
+            int i = 1;
+            double prevX = headX, prevY = headY, prevZ = headZ;
+            boolean prevVisible = headVisible;
+            
+            for (double[] pos : trail) {
+                boolean visible = true;
+                if (occlude) {
+                    Vec3 camPos = new Vec3(cx, cy, cz);
+                    Vec3 pointPos = new Vec3(pos[0], pos[1], pos[2]);
+                    MovingObjectPosition mop = mc.theWorld.rayTraceBlocks(camPos, pointPos, false, true, false);
+                    visible = (mop == null || mop.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK);
+                }
+                
+                // If visibility changed, end current strip and start new one
+                if (visible != prevVisible) {
+                    GL11.glEnd();
+                    if (visible) {
+                        GL11.glBegin(GL11.GL_LINE_STRIP);
+                    }
+                }
+                
+                if (visible) {
+                    float prog  = (float) i / total;
+                    float alpha = a * (1.0f - prog);
+                    if (chroma) {
+                        float hue = ((now % 3000L) / 3000f) - prog * 0.25f;
+                        hue = ((hue % 1f) + 1f) % 1f;
+                        Color c = new Color(Color.HSBtoRGB(hue, 1f, 1f));
+                        GL11.glColor4f(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, alpha);
+                    } else {
+                        GL11.glColor4f(r, g, b, alpha);
+                    }
+                    GL11.glVertex3d(pos[0] - cx, pos[1] - cy, pos[2] - cz);
+                }
+                
+                prevX = pos[0];
+                prevY = pos[1];
+                prevZ = pos[2];
+                prevVisible = visible;
                 i++;
             }
             GL11.glEnd();

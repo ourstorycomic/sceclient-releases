@@ -73,6 +73,8 @@ public class GuiPlayerTabOverlay extends Gui
         for (NetworkPlayerInfo networkplayerinfo : list)
         {
             int k = this.mc.fontRendererObj.getStringWidth(this.getPlayerName(networkplayerinfo));
+            // Reserve space for player head (8px head + 1px gap)
+            k += 9;
             // Reserve space for SCE badge icon (8px icon + 2px gap)
             if (SceClientDetector.INSTANCE.isDetected(networkplayerinfo.getGameProfile().getId())) k += 10;
             i = Math.max(i, k);
@@ -113,7 +115,7 @@ public class GuiPlayerTabOverlay extends Gui
             l = 0;
         }
 
-        int i1 = Math.min(j4 * ((flag ? 9 : 0) + i + l + 13), width - 50) / j4;
+        int i1 = Math.min(j4 * (9 + i + l + 13), width - 50) / j4;
         int j1 = width / 2 - (i1 * j4 + (j4 - 1) * 5) / 2;
         int k1 = 10;
         int l1 = i1 * j4 + (j4 - 1) * 5;
@@ -174,24 +176,22 @@ public class GuiPlayerTabOverlay extends Gui
                 String s1 = this.getPlayerName(networkplayerinfo1);
                 GameProfile gameprofile = networkplayerinfo1.getGameProfile();
 
-                if (flag)
+                // Always render player head
+                EntityPlayer entityplayer = this.mc.theWorld.getPlayerEntityByUUID(gameprofile.getId());
+                boolean flag1 = entityplayer != null && entityplayer.isWearing(EnumPlayerModelParts.CAPE) && (gameprofile.getName().equals("Dinnerbone") || gameprofile.getName().equals("Grumm"));
+                this.mc.getTextureManager().bindTexture(networkplayerinfo1.getLocationSkin());
+                int l2 = 8 + (flag1 ? 8 : 0);
+                int i3 = 8 * (flag1 ? -1 : 1);
+                Gui.drawScaledCustomSizeModalRect(j2, k2, 8.0F, (float)l2, 8, i3, 8, 8, 64.0F, 64.0F);
+
+                if (entityplayer != null && entityplayer.isWearing(EnumPlayerModelParts.HAT))
                 {
-                    EntityPlayer entityplayer = this.mc.theWorld.getPlayerEntityByUUID(gameprofile.getId());
-                    boolean flag1 = entityplayer != null && entityplayer.isWearing(EnumPlayerModelParts.CAPE) && (gameprofile.getName().equals("Dinnerbone") || gameprofile.getName().equals("Grumm"));
-                    this.mc.getTextureManager().bindTexture(networkplayerinfo1.getLocationSkin());
-                    int l2 = 8 + (flag1 ? 8 : 0);
-                    int i3 = 8 * (flag1 ? -1 : 1);
-                    Gui.drawScaledCustomSizeModalRect(j2, k2, 8.0F, (float)l2, 8, i3, 8, 8, 64.0F, 64.0F);
-
-                    if (entityplayer != null && entityplayer.isWearing(EnumPlayerModelParts.HAT))
-                    {
-                        int j3 = 8 + (flag1 ? 8 : 0);
-                        int k3 = 8 * (flag1 ? -1 : 1);
-                        Gui.drawScaledCustomSizeModalRect(j2, k2, 40.0F, (float)j3, 8, k3, 8, 8, 64.0F, 64.0F);
-                    }
-
-                    j2 += 9;
+                    int j3 = 8 + (flag1 ? 8 : 0);
+                    int k3 = 8 * (flag1 ? -1 : 1);
+                    Gui.drawScaledCustomSizeModalRect(j2, k2, 40.0F, (float)j3, 8, k3, 8, 8, 64.0F, 64.0F);
                 }
+
+                j2 += 9;
 
                 if (networkplayerinfo1.getGameType() == WorldSettings.GameType.SPECTATOR)
                 {
@@ -227,7 +227,7 @@ public class GuiPlayerTabOverlay extends Gui
                     }
                 }
 
-                this.drawPing(i1, j2 - (flag ? 9 : 0), k2, networkplayerinfo1);
+                this.drawPing(i1, j2 - 9, k2, networkplayerinfo1);
             }
         }
 

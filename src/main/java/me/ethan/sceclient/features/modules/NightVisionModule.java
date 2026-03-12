@@ -76,9 +76,11 @@ public class NightVisionModule extends Module {
         if (!ModuleConfig.INSTANCE.isEnabled(this)) return;
 
         // ── Keybind edge detection (only trigger on press, not hold) ──────────
+        // Only allow toggle when no GUI is open (in-game only)
         int  key         = toggleKey.getInt();
         boolean curDown  = (key > 0) && Keyboard.isKeyDown(key);
-        if (curDown && !prevKeyDown) {
+        boolean canToggle = mc.currentScreen == null; // Only toggle when no GUI/menu/chat is open
+        if (curDown && !prevKeyDown && canToggle) {
             nvActive     = !nvActive;
             toggleTimeMs = System.currentTimeMillis();
         }
