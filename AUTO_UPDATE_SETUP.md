@@ -51,7 +51,7 @@ git push -u origin main
 **Cách 1: Sử dụng script (Khuyến nghị)**
 ```bash
 # Windows
-release.bat 1.2.0
+.\release.bat 1.2.0
 
 # Linux/Mac
 ./release.sh 1.2.0
