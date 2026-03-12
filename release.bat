@@ -13,12 +13,11 @@ set TAG=v%VERSION%
 
 echo 🚀 Tạo release phiên bản %VERSION%...
 
-REM Kiểm tra git status
-git status --porcelain > temp.txt
-for /f %%i in ("temp.txt") do set size=%%~zi
-del temp.txt
-if %size% gtr 0 (
+REM Kiểm tra git status (đơn giản hóa)
+for /f %%i in ('git status --porcelain 2^>nul ^| find /c /v ""') do set CHANGES=%%i
+if %CHANGES% gtr 0 (
     echo ❌ Có thay đổi chưa commit. Vui lòng commit trước khi release.
+    git status
     exit /b 1
 )
 
