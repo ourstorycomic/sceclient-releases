@@ -126,7 +126,6 @@ public class GuiLanguage extends GuiScreen
 
         protected void drawBackground()
         {
-            GuiLanguage.this.drawDefaultBackground();
         }
 
         protected void drawSlot(int entryID, int p_180791_2_, int p_180791_3_, int p_180791_4_, int mouseXIn, int mouseYIn)

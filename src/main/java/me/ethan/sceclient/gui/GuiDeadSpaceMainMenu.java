@@ -229,7 +229,7 @@ public class GuiDeadSpaceMainMenu extends net.minecraft.client.gui.GuiScreen
     private void actionPerformed(int index) {
         switch (index) {
             case 0: mc.displayGuiScreen(new GuiSelectWorld(this)); break;
-            case 1: mc.displayGuiScreen(new GuiMultiplayer(this)); break;
+            case 1: mc.displayGuiScreen(new GuiCustomMultiplayer(this)); break;
             case 2: mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings)); break;
             case 3: mc.shutdown(); break;
         }

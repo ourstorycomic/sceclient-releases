@@ -5,7 +5,6 @@ import net.minecraft.client.gui.*;
 import net.minecraft.util.MathHelper;
 import org.spongepowered.asm.mixin.*;
 import net.minecraft.client.settings.GameSettings;
-import me.ethan.sceclient.*;
 import me.ethan.sceclient.gui.utils.*;
 
 @Mixin(GuiOptionSlider.class)
@@ -33,9 +32,12 @@ public class MixinGuiOptionSlider extends GuiButton
                 this.sliderValue = this.options.normalizeValue(f);
                 this.displayString = mc.gameSettings.getKeyBinding(this.options);
             }
-            GLRectUtils.drawRoundedRect(this.xPosition, this.yPosition, this.xPosition + (int)(this.sliderValue * (this.width - 8)) + 8, this.yPosition + 20, 2.0f, Client.getMainColor(40));
-            GLRectUtils.drawRoundedOutline(this.xPosition, this.yPosition, this.xPosition + (int)(this.sliderValue * (this.width - 8)) + 8, this.yPosition + 20, 2.0f, 2.0f, Client.getMainColor(255));
-            GLRectUtils.drawRoundedOutline(this.xPosition + (int)(this.sliderValue * (this.width - 8)), this.yPosition, this.xPosition + (int)(this.sliderValue * (this.width - 8)) + 8, this.yPosition + 20, 2.0f, 2.0f, Client.getMainColor(255));
+            int aquaFill    = (40 << 24) | 0x00B0FF;
+            int aquaOutline = (255 << 24) | 0x00B0FF;
+
+            GLRectUtils.drawRoundedRect(this.xPosition, this.yPosition, this.xPosition + (int)(this.sliderValue * (this.width - 8)) + 8, this.yPosition + 20, 2.0f, aquaFill);
+            GLRectUtils.drawRoundedOutline(this.xPosition, this.yPosition, this.xPosition + (int)(this.sliderValue * (this.width - 8)) + 8, this.yPosition + 20, 2.0f, 2.0f, aquaOutline);
+            GLRectUtils.drawRoundedOutline(this.xPosition + (int)(this.sliderValue * (this.width - 8)), this.yPosition, this.xPosition + (int)(this.sliderValue * (this.width - 8)) + 8, this.yPosition + 20, 2.0f, 2.0f, aquaOutline);
         }
     }
 }

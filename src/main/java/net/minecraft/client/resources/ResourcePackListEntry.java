@@ -190,6 +190,7 @@ public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListE
                             {
                                 list2.remove(ResourcePackListEntry.this);
                                 ResourcePackListEntry.this.resourcePacksGUI.getSelectedResourcePacks().add(0, ResourcePackListEntry.this);
+                                ResourcePackListEntry.this.resourcePacksGUI.markChanged();
                             }
                         }
                     }, s1, s, 0));
@@ -198,6 +199,7 @@ public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListE
                 {
                     this.resourcePacksGUI.getListContaining(this).remove(this);
                     this.resourcePacksGUI.getSelectedResourcePacks().add(0, this);
+                    this.resourcePacksGUI.markChanged();
                 }
 
                 return true;

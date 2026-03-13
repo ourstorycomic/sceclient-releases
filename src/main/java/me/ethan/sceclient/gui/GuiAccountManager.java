@@ -17,9 +17,9 @@ import java.net.URI;
  *
  * Open by clicking the player-head avatar in the main menu.
  */
-public class GuiAccountManager extends GuiScreen {
+public class GuiAccountManager extends net.minecraft.client.gui.GuiScreen {
 
-    private final GuiScreen parent;
+    private final net.minecraft.client.gui.GuiScreen parent;
 
     // Active tab: 0 = Microsoft, 1 = Offline
     private int activeTab = 0;
@@ -47,11 +47,11 @@ public class GuiAccountManager extends GuiScreen {
     private static final int BTN_OFFLINE_PLAY = 4;
     private static final int BTN_BACK        = 5;
 
-    public GuiAccountManager(GuiScreen parent) {
+    public GuiAccountManager(net.minecraft.client.gui.GuiScreen parent) {
         this(parent, 0);
     }
 
-    public GuiAccountManager(GuiScreen parent, int initialTab) {
+    public GuiAccountManager(net.minecraft.client.gui.GuiScreen parent, int initialTab) {
         this.parent    = parent;
         this.activeTab = initialTab;
     }

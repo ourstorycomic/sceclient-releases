@@ -6,6 +6,7 @@ import net.minecraft.client.gui.*;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 import me.ethan.sceclient.gui.GuiTacticalMainMenu;
+import me.ethan.sceclient.gui.GuiCustomMultiplayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -115,7 +116,7 @@ public class MixinGuiMainMenu extends net.minecraft.client.gui.GuiScreen impleme
                 this.mc.displayGuiScreen(new GuiSelectWorld(this));
                 break;
             case ID_MULTIPLAYER:
-                this.mc.displayGuiScreen(new GuiMultiplayer(this));
+                this.mc.displayGuiScreen(new GuiCustomMultiplayer(this));
                 break;
             case ID_LEADERBOARD:
                 this.mc.displayGuiScreen(new me.ethan.sceclient.gui.GuiLeaderboard());

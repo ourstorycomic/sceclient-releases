@@ -28,6 +28,11 @@ import java.util.List;
  */
 public class GuiMusicPlayer extends GuiScreen {
 
+    /** Optional parent screen to return to when closed (null = main menu). */
+    private final GuiScreen parentScreen;
+
+    public GuiMusicPlayer() { this.parentScreen = null; }
+    public GuiMusicPlayer(GuiScreen parent) { this.parentScreen = parent; }
     // -- panel geometry (computed in initGui from screen size) --------------
     private int panelW, panelH;
     /** Left edge of the panel. */
@@ -339,7 +344,7 @@ public class GuiMusicPlayer extends GuiScreen {
     @Override
     protected void keyTyped(char typedChar, int keyCode) throws IOException {
         if (keyCode == Keyboard.KEY_ESCAPE) {
-            mc.displayGuiScreen(null);
+            mc.displayGuiScreen(parentScreen); // returns to parent, or main menu if null
             return;
         }
         if (keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) {
