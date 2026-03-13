@@ -11,7 +11,6 @@ import net.minecraft.util.Session;
 import me.ethan.sceclient.utils.KillTracker;
 import me.ethan.sceclient.utils.AccountStorage;
 import me.ethan.sceclient.utils.MicrosoftAuthService;
-import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import java.util.List;
@@ -104,6 +103,10 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int txtY = startY + spH + 15;
         this.buttonList.add(new GuiTextButton(4, startX, txtY, txtBtnW * 2 + 10, 20, "Video Settings"));
 
+        // Changelog button (bottom-left, above version text)
+        int changelogY = fh - 45;
+        this.buttonList.add(new GuiTextButton(98, 10, changelogY, 80, 18, "Changelog"));
+
         // Exit Button (Bottom Right Corner)
         this.buttonList.add(new GuiTextButton(99, fw - 60, fh - 40, 40, 20, "EXIT"));
     }
@@ -115,7 +118,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 this.mc.displayGuiScreen(new GuiSelectWorld(this));
                 break;
             case 1: // multiplayer
-                this.mc.displayGuiScreen(new GuiMultiplayer(this));
+                this.mc.displayGuiScreen(new GuiCustomMultiplayer(this));
                 break;
             case 2: // options
                 this.mc.displayGuiScreen(new GuiOptions(this, this.mc.gameSettings));
@@ -128,6 +131,9 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 break;
             case 6: // language
                 this.mc.displayGuiScreen(new GuiLanguage(this, this.mc.gameSettings, this.mc.getLanguageManager()));
+                break;
+            case 98: // changelog
+                this.mc.displayGuiScreen(new GuiChangelogScreen(this));
                 break;
             case 99: // exit
                 this.mc.shutdown();
@@ -193,25 +199,21 @@ public class GuiTacticalMainMenu extends GuiScreen {
             int avatarX = endX - size;
             int avatarY = 20;
 
-            if (mc.thePlayer != null) {
-                GuiInventory.drawEntityOnScreen(avatarX + size/2, avatarY + size, size, 0f, 0f, mc.thePlayer);
-            } else {
-                ResourceLocation skin = DefaultPlayerSkin.getDefaultSkinLegacy();
-                if (session.getProfile() != null && session.getProfile().getId() != null) {
-                    skin = DefaultPlayerSkin.getDefaultSkin(session.getProfile().getId());
-                }
-                try {
-                    Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = mc.getSkinManager().loadSkinFromCache(session.getProfile());
-                    if (map.containsKey(MinecraftProfileTexture.Type.SKIN)) {
-                        skin = mc.getSkinManager().loadSkin(map.get(MinecraftProfileTexture.Type.SKIN), MinecraftProfileTexture.Type.SKIN);
-                    }
-                } catch (Exception ignored) {}
-                mc.getTextureManager().bindTexture(skin);
-                // Draw base head
-                Gui.drawScaledCustomSizeModalRect(avatarX, avatarY, 8, 8, 8, 8, size, size, 64, 64);
-                // Draw head overlay
-                Gui.drawScaledCustomSizeModalRect(avatarX, avatarY, 40, 8, 8, 8, size, size, 64, 64);
+            ResourceLocation skin = DefaultPlayerSkin.getDefaultSkinLegacy();
+            if (session.getProfile() != null && session.getProfile().getId() != null) {
+                skin = DefaultPlayerSkin.getDefaultSkin(session.getProfile().getId());
             }
+            try {
+                Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = mc.getSkinManager().loadSkinFromCache(session.getProfile());
+                if (map.containsKey(MinecraftProfileTexture.Type.SKIN)) {
+                    skin = mc.getSkinManager().loadSkin(map.get(MinecraftProfileTexture.Type.SKIN), MinecraftProfileTexture.Type.SKIN);
+                }
+            } catch (Exception ignored) {}
+            mc.getTextureManager().bindTexture(skin);
+            // Draw base head
+            Gui.drawScaledCustomSizeModalRect(avatarX, avatarY, 8, 8, 8, 8, size, size, 64, 64);
+            // Draw head overlay
+            Gui.drawScaledCustomSizeModalRect(avatarX, avatarY, 40, 8, 8, 8, size, size, 64, 64);
 
             int nameW = mc.fontRendererObj.getStringWidth(username);
             int nameX = avatarX - nameW - 4;
