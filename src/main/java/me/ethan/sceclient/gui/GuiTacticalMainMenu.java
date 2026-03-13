@@ -2,6 +2,8 @@ package me.ethan.sceclient.gui;
 
 import me.ethan.sceclient.Client;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.ISound;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
@@ -31,6 +33,9 @@ public class GuiTacticalMainMenu extends GuiScreen {
     private final ResourceLocation logo = new ResourceLocation("sceclient/icons/logo.png");
     private long initTime = 0;
 
+    // Background music sound instance (main menu only)
+    private ISound bgMusic;
+
     // ---- Account dropdown state ----
     private boolean ddOpen      = false;
     private volatile boolean ddSwitching = false;
@@ -41,6 +46,12 @@ public class GuiTacticalMainMenu extends GuiScreen {
     public void initGui() {
         this.buttonList.clear();
         this.initTime = System.currentTimeMillis();
+
+        // Start background music (only once per menu open)
+        if (bgMusic == null) {
+            bgMusic = PositionedSoundRecord.create(new ResourceLocation("sceclient:bgmusic"), 1.0F);
+            this.mc.getSoundHandler().playSound(bgMusic);
+        }
 
         int fw = this.width;
         int fh = this.height;
@@ -465,6 +476,17 @@ public class GuiTacticalMainMenu extends GuiScreen {
         }, "SCE-Account-Switch");
         t.setDaemon(true);
         t.start();
+    }
+
+    @Override
+    public void onGuiClosed() {
+        // Stop main-menu background music when leaving the menu
+        if (bgMusic != null) {
+            try {
+                this.mc.getSoundHandler().stopSound(bgMusic);
+            } catch (Throwable ignored) {}
+            bgMusic = null;
+        }
     }
 
     @Override

@@ -6,5 +6,13 @@
         "stream": false
       }
     ]
+  },
+  "bgmusic": {
+    "sounds": [
+      {
+        "name": "sceclient:bgmusic",
+        "stream": true
+      }
+    ]
   }
 }

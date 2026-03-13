@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiMainMenu;
+import org.lwjgl.input.Mouse;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -23,6 +24,8 @@ public class GuiLeaderboard extends GuiScreen {
     private final List<String> remoteNames   = new ArrayList<>();
     private boolean loading = false;
     private boolean loaded  = false;
+
+    private int scrollOffset = 0;
 
     private List<Map.Entry<String, Integer>> localEntries;
 
@@ -40,7 +43,8 @@ public class GuiLeaderboard extends GuiScreen {
         loading = true;
         loaded  = false;
         new Thread(() -> {
-            JsonArray rows = SupabaseSync.fetchTopKills(10);
+            // Fetch a longer list so the scrollbar is actually useful
+            JsonArray rows = SupabaseSync.fetchTopKills(50);
             remoteEntries.clear();
             remoteNames.clear();
             if (rows != null) {
@@ -57,52 +61,103 @@ public class GuiLeaderboard extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        int panelX = this.width / 2 - 120;
+        int panelX = this.width / 2 - 140;
         int panelY = 30;
-        int panelW = 240;
-        int panelH = 160;
-        this.drawRect(panelX, panelY, panelX + panelW, panelY + panelH, 0xCC000000);
+        int panelW = 280;
+        int panelH = 180;
+
+        // Background + subtle border similar to changelog
+        this.drawRect(panelX, panelY, panelX + panelW, panelY + panelH, 0xAA000000);
+        this.drawRect(panelX, panelY, panelX + panelW, panelY + 1, 0xFF00CCCC);           // top accent
+        this.drawRect(panelX, panelY, panelX + 1, panelY + panelH, 0x4400CCCC);           // left
+        this.drawRect(panelX + panelW - 1, panelY, panelX + panelW, panelY + panelH, 0x4400CCCC); // right
+        this.drawRect(panelX, panelY + panelH - 1, panelX + panelW, panelY + panelH, 0x3300CCCC); // bottom
 
         String title = "Top Kills";
         int tx = this.width / 2 - (int) me.ethan.sceclient.Client.titleRenderer.getWidth(title) / 2;
         me.ethan.sceclient.Client.titleRenderer.drawString(title, tx, 20, 0xFFFFFFFF);
 
-        int y = panelY + 14;
+        int contentTop = panelY + 16;
+        int contentBottom = panelY + panelH - 10;
+        int rowH = me.ethan.sceclient.Client.textRenderer.FONT_HEIGHT + 4;
 
         if (loading) {
             String msg = "Loading...";
             int mx = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(msg) / 2;
-            me.ethan.sceclient.Client.textRenderer.drawString(msg, mx, y, 0xFFAAAAAA);
-        } else if (loaded && !remoteNames.isEmpty()) {
-            // Show remote Supabase leaderboard
-            int max = Math.min(remoteNames.size(), 10);
-            for (int i = 0; i < max; i++) {
-                String line = (i + 1) + ". " + remoteNames.get(i) + " - " + remoteEntries.get(i)[0] + " kills";
+            me.ethan.sceclient.Client.textRenderer.drawString(msg, mx, contentTop, 0xFFAAAAAA);
+        } else {
+            // Decide which dataset to show
+            List<String> names;
+            List<Long> kills;
+
+            if (loaded && !remoteNames.isEmpty()) {
+                names = new ArrayList<>(remoteNames.size());
+                kills = new ArrayList<>(remoteEntries.size());
+                for (int i = 0; i < remoteNames.size(); i++) {
+                    names.add(remoteNames.get(i));
+                    kills.add(remoteEntries.get(i)[0]);
+                }
+            } else if (localEntries != null && !localEntries.isEmpty()) {
+                names = new ArrayList<>(localEntries.size());
+                kills = new ArrayList<>(localEntries.size());
+                for (Map.Entry<String, Integer> e : localEntries) {
+                    names.add(e.getKey());
+                    kills.add(e.getValue().longValue());
+                }
+            } else {
+                String msg = "No kills recorded yet.";
+                int mx = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(msg) / 2;
+                me.ethan.sceclient.Client.textRenderer.drawString(msg, mx, contentTop, 0xFFAAAAAA);
+                super.drawScreen(mouseX, mouseY, partialTicks);
+                return;
+            }
+
+            int total = names.size();
+            int visible = Math.max(1, (contentBottom - contentTop) / rowH);
+            int maxOffset = Math.max(0, total - visible);
+            if (scrollOffset > maxOffset) scrollOffset = maxOffset;
+
+            int start = Math.max(0, Math.min(scrollOffset, maxOffset));
+            int end = Math.min(total, start + visible + 1);
+
+            int y = contentTop;
+            for (int i = start; i < end; i++) {
+                if (y + rowH > contentBottom) break;
+                String line = (i + 1) + ". " + names.get(i) + " - " + kills.get(i) + " kills";
                 int lx = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(line) / 2;
                 int color = i == 0 ? 0xFFFFD700 : i == 1 ? 0xFFC0C0C0 : i == 2 ? 0xFFCD7F32 : 0xFFFFFFFF;
                 me.ethan.sceclient.Client.textRenderer.drawString(line, lx, y, color);
-                y += me.ethan.sceclient.Client.textRenderer.FONT_HEIGHT + 4;
+                y += rowH;
             }
-        } else {
-            // Fallback to local
-            if (localEntries == null || localEntries.isEmpty()) {
-                String msg = "No kills recorded yet.";
-                int mx = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(msg) / 2;
-                me.ethan.sceclient.Client.textRenderer.drawString(msg, mx, y, 0xFFAAAAAA);
-            } else {
-                int max = Math.min(localEntries.size(), 10);
-                for (int i = 0; i < max; i++) {
-                    Map.Entry<String, Integer> e = localEntries.get(i);
-                    String line = (i + 1) + ". " + e.getKey() + " - " + e.getValue() + " kills";
-                    int lx = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(line) / 2;
-                    int color = i == 0 ? 0xFFFFD700 : i == 1 ? 0xFFC0C0C0 : i == 2 ? 0xFFCD7F32 : 0xFFFFFFFF;
-                    me.ethan.sceclient.Client.textRenderer.drawString(line, lx, y, color);
-                    y += me.ethan.sceclient.Client.textRenderer.FONT_HEIGHT + 4;
-                }
+
+            // Scrollbar on the right edge of panel
+            if (total > visible) {
+                int barAreaTop = contentTop;
+                int barAreaBottom = contentBottom;
+                int areaH = barAreaBottom - barAreaTop;
+                int barH = Math.max(8, areaH * visible / total);
+                int barY = barAreaTop + areaH * scrollOffset / Math.max(1, maxOffset);
+
+                // Track
+                drawRect(panelX + panelW - 6, barAreaTop, panelX + panelW - 4, barAreaBottom, 0x3300CCCC);
+                // Thumb
+                drawRect(panelX + panelW - 6, barY, panelX + panelW - 4, barY + barH, 0xFF00CCCC);
             }
         }
 
         super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int dWheel = Mouse.getEventDWheel();
+        if (dWheel != 0) {
+            int direction = Integer.signum(dWheel);
+            scrollOffset -= direction; // one row per notch
+            if (scrollOffset < 0) scrollOffset = 0;
+            // upper clamp handled in drawScreen when data is available
+        }
     }
 
     @Override
