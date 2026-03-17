@@ -70,7 +70,9 @@ Desktop.ini
 
 # SCE Client specific
 run/
+run2/
 *.tmp
+.env
 
 # Releases repo (cloned separately)
 sceclient-releases/
