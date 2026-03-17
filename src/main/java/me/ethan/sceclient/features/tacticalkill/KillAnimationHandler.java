@@ -38,9 +38,6 @@ public class KillAnimationHandler {
     private boolean wasAttackDown = false;
     private boolean wasUseDown = false;
     
-    private boolean wasToggleKeyDown = false;
-    private boolean wasTestKeyDown = false;
-    
     // Track last health to detect damage taken
     private float lastHealth = -1.0f;
     
@@ -68,71 +65,6 @@ public class KillAnimationHandler {
      */
     public void onClientTick() {
         TacticalKillManager manager = TacticalKillManager.INSTANCE;
-        
-        // Handle Keybind Toggle for Animation Kill
-        try {
-            if (me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKillKeybind != null) {
-                Object kbObj = me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKillKeybind.getObject();
-                int keyCode = 0;
-                if (kbObj instanceof net.minecraft.client.settings.KeyBinding) {
-                    keyCode = ((net.minecraft.client.settings.KeyBinding) kbObj).getKeyCode();
-                } else if (kbObj instanceof Integer) {
-                    keyCode = (Integer) kbObj;
-                } else {
-                    // Hỗ trợ custom class me.ethan.sceclient.utils.KeyBinding
-                    try { keyCode = (Integer) kbObj.getClass().getMethod("getKeyCode").invoke(kbObj); }
-                    catch (Exception e1) {
-                        try { keyCode = (Integer) kbObj.getClass().getMethod("getCode").invoke(kbObj); }
-                        catch (Exception e2) {
-                            try { keyCode = (Integer) kbObj.getClass().getMethod("getKey").invoke(kbObj); }
-                            catch (Exception e3) {}
-                        }
-                    }
-                }
-                
-                if (keyCode > 0 && org.lwjgl.input.Keyboard.isKeyDown(keyCode)) {
-                    if (!wasToggleKeyDown) {
-                        boolean current = me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKill.getBoolean();
-                        me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKill.setValue(!current);
-                        wasToggleKeyDown = true;
-                    }
-                } else {
-                    wasToggleKeyDown = false;
-                }
-            }
-        } catch (Exception e) {}
-        
-        // Nhận diện phím Test Animation
-        try {
-            if (me.ethan.sceclient.features.SettingsManager.INSTANCE.testAnimKillKeybind != null) {
-                Object kbObj = me.ethan.sceclient.features.SettingsManager.INSTANCE.testAnimKillKeybind.getObject();
-                int keyCode = 0;
-                if (kbObj instanceof net.minecraft.client.settings.KeyBinding) {
-                    keyCode = ((net.minecraft.client.settings.KeyBinding) kbObj).getKeyCode();
-                } else if (kbObj instanceof Integer) {
-                    keyCode = (Integer) kbObj;
-                } else {
-                    // Hỗ trợ custom class me.ethan.sceclient.utils.KeyBinding
-                    try { keyCode = (Integer) kbObj.getClass().getMethod("getKeyCode").invoke(kbObj); }
-                    catch (Exception e1) {
-                        try { keyCode = (Integer) kbObj.getClass().getMethod("getCode").invoke(kbObj); }
-                        catch (Exception e2) {
-                            try { keyCode = (Integer) kbObj.getClass().getMethod("getKey").invoke(kbObj); }
-                            catch (Exception e3) {}
-                        }
-                    }
-                }
-                
-                if (keyCode > 0 && org.lwjgl.input.Keyboard.isKeyDown(keyCode)) {
-                    if (!wasTestKeyDown) {
-                        manager.testAnimation();
-                        wasTestKeyDown = true;
-                    }
-                } else {
-                    wasTestKeyDown = false;
-                }
-            }
-        } catch (Exception e) {}
         
         // Kiểm tra điều kiện ngắt Animation (bị đánh, di chuyển) cho BẢN THÂN
         if (manager.isAnimationActive()) {

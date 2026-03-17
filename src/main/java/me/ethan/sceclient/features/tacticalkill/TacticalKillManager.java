@@ -196,9 +196,9 @@ public class TacticalKillManager {
         
         Minecraft mc = Minecraft.getMinecraft();
 
-        // Chặn animation trong các chế độ Practice/Arena nếu chưa đập giường
-        if (isPlayingPractice(mc) && !this.allowPracticeAnimation) {
-            System.out.println("[TacticalKill] Cancelled - Practice mode and bed not broken");
+        // Chặn animation trong các chế độ có giường (Bedfight/Bedwars) nếu chưa đập giường/final kill
+        if (isPlayingBedRelatedMode(mc) && !this.allowPracticeAnimation) {
+            System.out.println("[TacticalKill] Cancelled - Bed mode and bed not broken");
             return false;
         }
         
@@ -237,7 +237,7 @@ public class TacticalKillManager {
     private boolean hasOtherPlayersNearby(Minecraft mc, Entity victim) {
         if (mc.theWorld == null || mc.thePlayer == null) return false;
         
-        boolean isBedwars = isPlayingBedwars(mc);
+        boolean isBedMode = isPlayingBedRelatedMode(mc);
         
         for (net.minecraft.entity.player.EntityPlayer player : mc.theWorld.playerEntities) {
             // Bỏ qua bản thân và nạn nhân hiện tại
@@ -248,8 +248,8 @@ public class TacticalKillManager {
             
             // Nếu phát hiện có người chơi khác cách dưới 20 block -> Trả về true để hủy animation
             if (mc.thePlayer.getDistanceToEntity(player) <= 20.0f) {
-                // Nếu là chế độ Bedwars và là đồng đội (nhận diện qua màu giáp da) -> bỏ qua
-                if (isBedwars && isTeammate(mc.thePlayer, player)) {
+                // Nếu là chế độ Bedwars/Bedfight và là đồng đội (nhận diện qua màu giáp da) -> bỏ qua
+                if (isBedMode && isTeammate(mc.thePlayer, player)) {
                     continue;
                 }
                 return true;
@@ -289,22 +289,12 @@ public class TacticalKillManager {
         }
     }
 
-    private boolean isPlayingPractice(Minecraft mc) {
+    private boolean isPlayingBedRelatedMode(Minecraft mc) {
         if (mc.theWorld == null || mc.theWorld.getScoreboard() == null) return false;
         net.minecraft.scoreboard.ScoreObjective objective = mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(1);
         if (objective != null) {
             String title = net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(objective.getDisplayName()).toLowerCase();
-            return title.contains("practice") || title.contains("arena") || title.contains("bedfight") || title.contains("bridge") || title.contains("strike");
-        }
-        return false;
-    }
-
-    private boolean isPlayingBedwars(Minecraft mc) {
-        if (mc.theWorld == null || mc.theWorld.getScoreboard() == null) return false;
-        net.minecraft.scoreboard.ScoreObjective objective = mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(1);
-        if (objective != null) {
-            String title = net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(objective.getDisplayName()).toLowerCase();
-            return title.contains("bed wars") || title.contains("bedwars");
+            return title.contains("bedfight") || title.contains("bed wars") || title.contains("bedwars") || title.contains("strike");
         }
         return false;
     }
@@ -396,27 +386,6 @@ public class TacticalKillManager {
             
             System.out.println("[TacticalKill] Triggering multiplayer animation for " + killer.getName() + " using " + enemyAnim);
             startAnimation(killer, victim, victimName, enemyAnim);
-        }
-    }
-
-    /**
-     * Ép chạy animation để test (Sử dụng chính người chơi làm hình nhân Victim)
-     */
-    public void testAnimation() {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer == null) return;
-        
-        updateFromSelection();
-        if (animCache.containsKey(currentAnimation)) {
-            System.out.println("[TacticalKill] Force testing animation: " + currentAnimation);
-            startAnimation(mc.thePlayer, mc.thePlayer, "Test Dummy", currentAnimation);
-        }
-    }
-
-    public void testToggleMode() {
-        // Tính năng đổi Animation qua Keybind đã bị loại bỏ theo yêu cầu để tránh lỗi với GUI.
-        if (Minecraft.getMinecraft().thePlayer != null) {
-            Minecraft.getMinecraft().thePlayer.addChatMessage(new net.minecraft.util.ChatComponentText("\u00a7c[SCE] Phim tat nay da bi tat. Vui long an RShift mo Menu -> Cosmetics de doi Animation!"));
         }
     }
 

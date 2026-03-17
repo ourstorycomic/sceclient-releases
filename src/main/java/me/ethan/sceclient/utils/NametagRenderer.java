@@ -11,6 +11,8 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.scoreboard.*;
 import me.ethan.sceclient.config.ModuleConfig;
 import me.ethan.sceclient.Client;
+import me.ethan.sceclient.utils.KillTracker;
+import me.ethan.sceclient.utils.SceClientDetector;
 
 public class NametagRenderer
 {
@@ -59,23 +61,24 @@ public class NametagRenderer
             else {
                 fontrenderer.drawString(tag, -fontrenderer.getStringWidth(tag) / 2, 0, 553648127);
             }
-            // Draw SCE badge to the right of the name (self is always an SCE user), cố định ở góc phải nametag
+            // Draw SCE badge to the left of the name
             {
-                float badgeScale = 0.75f;
-                float badgeSize = 8f * badgeScale;
-                float badgeX = 9f; // Khoảng cách từ phải sang
-                float badgeY = 1f;
+                float padding = 4f;  // Khoảng cách an toàn để Logo không dính vào Ingame Name
+                float size = 9f;     // Kích thước chuẩn của Logo
+                float lx2 = -i - padding;
+                float lx1 = lx2 - size;
+                float ly1 = 0f;
+                float ly2 = ly1 + size;
 
                 GlStateManager.enableTexture2D();
                 GlStateManager.color(1f, 1f, 1f, 1f);
                 Minecraft.getMinecraft().getTextureManager().bindTexture(Client.LOGO);
                 worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX);
-                worldrenderer.pos(badgeX, badgeY + badgeSize, 0).tex(0.0, 1.0).endVertex();
-                worldrenderer.pos(badgeX + badgeSize, badgeY + badgeSize, 0).tex(1.0, 1.0).endVertex();
-                worldrenderer.pos(badgeX + badgeSize, badgeY, 0).tex(1.0, 0.0).endVertex();
-                worldrenderer.pos(badgeX, badgeY, 0).tex(0.0, 0.0).endVertex();
+                worldrenderer.pos(lx1, ly2, 0).tex(0.0, 1.0).endVertex();
+                worldrenderer.pos(lx2, ly2, 0).tex(1.0, 1.0).endVertex();
+                worldrenderer.pos(lx2, ly1, 0).tex(1.0, 0.0).endVertex();
+                worldrenderer.pos(lx1, ly1, 0).tex(0.0, 0.0).endVertex();
                 tessellator.draw();
-                GlStateManager.color(1f, 1f, 1f, 1f);
             }
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
@@ -89,11 +92,15 @@ public class NametagRenderer
         // NickHider: show fake name instead of real name
         final boolean nickHide = NickHiderModule.INSTANCE != null
                 && ModuleConfig.INSTANCE.isEnabled(NickHiderModule.INSTANCE);
-        final String displayName = nickHide
+        String displayName = nickHide
                 ? NickHiderModule.INSTANCE.nick.getObject().toString()
                 : (mc.thePlayer.getCustomNameTag() == null || mc.thePlayer.getCustomNameTag().isEmpty()
                         ? mc.thePlayer.getDisplayName().getFormattedText()
                         : mc.thePlayer.getCustomNameTag());
+                        
+        int elo = KillTracker.getElo(mc.thePlayer.getName());
+        displayName = displayName + " \u00a7b[" + elo + " ELO]";
+        
         final Scoreboard scoreboard = mc.thePlayer.getWorldScoreboard();
         final ScoreObjective scoreobjective = scoreboard.getObjectiveInDisplaySlot(2);
         if (scoreobjective != null && !mc.thePlayer.isSneaking()) {

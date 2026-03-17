@@ -37,7 +37,7 @@ public abstract class MixinRender<T extends Entity>
         boolean isScoreboard = false;
         String displayStr = str;
 
-        if (entityIn instanceof EntityPlayer && entityIn != Minecraft.getMinecraft().thePlayer) {
+        if (entityIn instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) entityIn;
             Scoreboard board = player.getWorldScoreboard();
             ScoreObjective slot2 = board.getObjectiveInDisplaySlot(2);
@@ -100,13 +100,14 @@ public abstract class MixinRender<T extends Entity>
             fontrenderer.drawString(displayStr, -fontrenderer.getStringWidth(displayStr) / 2, i, -1);
             // Draw SCE Client logo badge next to nametag for detected SCE users
             if (!isScoreboard && entityIn instanceof EntityPlayer
-                    && entityIn != Minecraft.getMinecraft().thePlayer
                     && SceClientDetector.INSTANCE.isDetected(((EntityPlayer) entityIn).getUniqueID())) {
                 float hw = fontrenderer.getStringWidth(displayStr) / 2f;
-                float lx1 = -hw - 10f;
-                float lx2 = lx1 + 8f;
+                float padding = 4f;  // Khoảng cách an toàn để Logo không dính vào Ingame Name
+                float size = 9f;     // Kích thước chuẩn của Logo
+                float lx2 = -hw - padding;
+                float lx1 = lx2 - size;
                 float ly1 = (float) i;
-                float ly2 = ly1 + 8f;
+                float ly2 = ly1 + size;
                 GlStateManager.enableTexture2D();
                 GlStateManager.color(1f, 1f, 1f, 1f);
                 Minecraft.getMinecraft().getTextureManager().bindTexture(me.ethan.sceclient.Client.LOGO);

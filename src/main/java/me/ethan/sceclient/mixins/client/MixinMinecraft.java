@@ -104,18 +104,6 @@ public abstract class MixinMinecraft
         final int i = (Keyboard.getEventKey() == 0) ? Keyboard.getEventCharacter() : Keyboard.getEventKey();
         if (i != 0 && !Keyboard.isRepeatEvent() && (!(Minecraft.getMinecraft().currentScreen instanceof GuiControls) || (((GuiControls)Minecraft.getMinecraft().currentScreen).time <= Minecraft.getSystemTime() - 20L && Keyboard.getEventKeyState()))) {
             Client.INSTANCE.onKeyPress(i);
-            
-            // >>> XỬ LÝ PHÍM CHO TACTICAL KILL TRỰC TIẾP Ở ĐÂY <<<
-            if (Keyboard.getEventKeyState()) { // Chỉ bắt khi phím được nhấn xuống
-                // Hardcode phím P để test nhanh animation
-                if (i == Keyboard.KEY_P) {
-                    me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.testAnimation();
-                }
-                // Hardcode phím L để ép đổi chế độ (Dùng cho quá trình Debug xem có lỗi GUI không)
-                if (i == Keyboard.KEY_L) {
-                    me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.testToggleMode();
-                }
-            }
         }
     }
     
