@@ -33,7 +33,7 @@ public abstract class SettingsBase extends GuiScreen
         this.sr = new ScaledResolution(this.mc);
         // Clear before adding toolbar to prevent duplication on window resize
         this.components.clear();
-        this.components.add(new ComponentToolbar(this.width / 2 - this.getWidth() / 2, this.height / 2 - this.getHeight() / 2, this.width / 2 - this.getWidth() / 2 + 16, this.height / 2 + this.getHeight() / 2, 3, 14, ComponentToolbar.Layout.VERTICAL).setOffset(1, 1).required(new ElementButtonIcon(14, 14, "icons/close.png", element -> this.nextGui(null)), ComponentToolbar.Position.POSITIVE).optional(new ElementButtonIcon(14, 14, "icons/home.png", element -> this.nextGui(this.parentScreen)), ComponentToolbar.Position.POSITIVE, this.parentScreen != null).optional(new ElementButtonIcon(14, 14, "icons/info.png", element -> {}), ComponentToolbar.Position.NEGATIVE, false).required(new ElementButtonIcon(14, 14, "modules/fps.png", element -> this.nextGui(new me.ethan.sceclient.cosmetics.gui.GuiCosmetics())), ComponentToolbar.Position.NEGATIVE).optional(new ElementButtonIcon(14, 14, "icons/settings.png", element -> this.nextGui(new GuiSettings(this))), ComponentToolbar.Position.NEGATIVE, !(this instanceof GuiSettings)).required(new ElementButtonIcon(14, 14, "icons/edit.png", element -> this.nextGui(new GuiHUDEditor(this))), ComponentToolbar.Position.NEGATIVE));
+        this.components.add(new ComponentToolbar(this.width / 2 - this.getWidth() / 2, this.height / 2 - this.getHeight() / 2, this.width / 2 - this.getWidth() / 2 + 16, this.height / 2 + this.getHeight() / 2, 3, 14, ComponentToolbar.Layout.VERTICAL).setOffset(1, 1).required(new ElementButtonIcon(14, 14, "icons/close.png", element -> this.nextGui(null)), ComponentToolbar.Position.POSITIVE).optional(new ElementButtonIcon(14, 14, "icons/home.png", element -> this.nextGui(this.parentScreen)), ComponentToolbar.Position.POSITIVE, this.parentScreen != null).optional(new ElementButtonIcon(14, 14, "icons/info.png", element -> {}), ComponentToolbar.Position.NEGATIVE, false).required(new ElementButtonIcon(14, 14, "modules/fps.png", element -> this.nextGui(new me.ethan.sceclient.cosmetics.gui.GuiCosmetics(this))), ComponentToolbar.Position.NEGATIVE).optional(new ElementButtonIcon(14, 14, "icons/settings.png", element -> this.nextGui(new GuiSettings(this))), ComponentToolbar.Position.NEGATIVE, !this.getClass().getSimpleName().equals("GuiSettings")).required(new ElementButtonIcon(14, 14, "icons/edit.png", element -> this.nextGui(new GuiHUDEditor(this))), ComponentToolbar.Position.NEGATIVE));
         BlurShader.INSTANCE.onGuiOpen(5.0f);
     }
     
@@ -63,7 +63,7 @@ public abstract class SettingsBase extends GuiScreen
             BlurShader.INSTANCE.onGuiClose();
         }
         SettingsBase.lastWindow = null;
-        if (this instanceof GuiModuleSettings && this.nextScreen == null) {
+        if (this.nextScreen == null) {
             SettingsBase.lastWindow = this;
         }
         SettingsBase.totalOffset = 0;

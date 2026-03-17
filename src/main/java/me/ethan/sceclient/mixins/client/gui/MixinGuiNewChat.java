@@ -10,10 +10,14 @@ import org.spongepowered.asm.mixin.injection.*;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.Minecraft;
 import me.ethan.sceclient.gui.utils.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Mixin(GuiNewChat.class)
 public class MixinGuiNewChat {
 
+    private static final Logger LOGGER = LogManager.getLogger("SCEClient");
+    
     /** Whether we pushed a GL matrix in preDrawChat (must match postDrawChat). */
     private boolean chatMatrixPushed = false;
 
@@ -26,9 +30,17 @@ public class MixinGuiNewChat {
         // new server type detector
         if (chatComponent != null) {
             String plain = chatComponent.getUnformattedText();
-            me.ethan.sceclient.utils.ServerTypeDetector.onMessage(plain);
-            me.ethan.sceclient.features.modules.TeamHealthModule.onChatMessage(plain);
-            me.ethan.sceclient.utils.KillTracker.onChatMessage(plain);
+            if (plain != null && !plain.isEmpty()) {
+                LOGGER.info("[TacticalKill] Chat: " + plain);
+                me.ethan.sceclient.utils.ServerTypeDetector.onMessage(plain);
+                me.ethan.sceclient.features.modules.TeamHealthModule.onChatMessage(plain);
+                me.ethan.sceclient.utils.KillTracker.onChatMessage(plain);
+                me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.onChatMessage(plain);
+            } else {
+                LOGGER.info("[TacticalKill] Chat empty or null");
+            }
+        } else {
+            LOGGER.info("[TacticalKill] Chat component is null");
         }
     }
 
@@ -100,5 +112,31 @@ public class MixinGuiNewChat {
     private int unlimitedChatHistory(int original) {
         return (ChatModule.INSTANCE != null && ChatModule.INSTANCE.infiniteHistory.getBoolean())
             ? Integer.MAX_VALUE : original;
+    }
+
+    /** Sửa lỗi toạ độ chuột X khi chat bị kéo khỏi vị trí mặc định */
+    @ModifyVariable(method = "getChatComponent", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+    private int modifyMouseX(int mouseX) {
+        if (ChatModule.INSTANCE == null) return mouseX;
+        ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
+        float ox = ModuleConfig.INSTANCE.getActualX(ChatModule.INSTANCE) - 2f;
+        return mouseX - (int)(ox * sr.getScaleFactor());
+    }
+
+    /** Sửa lỗi toạ độ chuột Y khi chat bị kéo, đồng thời hỗ trợ đảo ngược hit-box cho tính năng Top Down */
+    @ModifyVariable(method = "getChatComponent", at = @At("HEAD"), ordinal = 1, argsOnly = true)
+    private int modifyMouseY(int mouseY) {
+        if (ChatModule.INSTANCE == null) return mouseY;
+        ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
+        float oy = ModuleConfig.INSTANCE.getActualY(ChatModule.INSTANCE) - (sr.getScaledHeight() - 48f);
+        
+        int scale = sr.getScaleFactor();
+        float yAdjusted = (mouseY / (float) scale) + oy;
+        
+        if (ChatModule.INSTANCE.topDown.getBoolean()) {
+            yAdjusted = 60f - yAdjusted;
+        }
+        
+        return (int)(yAdjusted * scale);
     }
 }

@@ -15,8 +15,8 @@ public class WatermarkRenderer
         // Scale logo relative to screen height: ~9% of height, clamped 56..96 px
         int size = Math.max(56, Math.min(96, screenHeight / 10));
         float scale = (float) size / LOGO_SIZE;
-        int drawX = screenWidth / 2 - size / 2;
-        int drawY = 5;
+        int drawX = screenWidth - size - 5;
+        int drawY = screenHeight - size - 5;
         GlStateManager.pushMatrix();
 
         // Explicitly reset all relevant GL state so previous draw calls

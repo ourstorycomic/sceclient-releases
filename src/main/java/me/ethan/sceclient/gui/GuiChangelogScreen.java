@@ -6,7 +6,9 @@ import me.ethan.sceclient.gui.utils.TacticalBackgroundHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScaledResolution;
 import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -136,7 +138,7 @@ public class GuiChangelogScreen extends GuiScreen {
                 String header = String.format("%s (%s) - %s", tag, name, date.isEmpty() ? "unknown date" : date);
                 out.append(header).append("\n");
                 // Separator length capped so it doesn't overflow on small screens
-                out.append(repeat("-", Math.min(64, Math.max(16, header.length())))).append("\n");
+                out.append(repeat("-", Math.min(25, Math.max(10, header.length())))).append("\n");
 
                 String body = obj.has("body") ? obj.get("body").getAsString() : "No notes for this release.";
                 out.append(body.trim()).append("\n\n");
@@ -223,8 +225,9 @@ public class GuiChangelogScreen extends GuiScreen {
         int bottom = this.height - 50;
 
         // Panel background
+        int theme = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor() & 0x00FFFFFF;
         drawRect(left, top, right, bottom, 0xAA000000);
-        drawRect(left, top, right, top + 1, 0xFF00CCCC);
+        drawRect(left, top, right, top + 1, 0xFF000000 | theme);
 
         String title = "Changelog - SCEClient " + UpdateChecker.getCurrentVersion();
         this.fontRendererObj.drawStringWithShadow(title,
@@ -258,9 +261,9 @@ public class GuiChangelogScreen extends GuiScreen {
                 int barY = barAreaTop + areaH * scrollOffset / maxOffset;
 
                 // Track
-                drawRect(right - 4, barAreaTop, right - 2, barAreaBottom, 0x3300CCCC);
+            drawRect(right - 4, barAreaTop, right - 2, barAreaBottom, 0x33000000 | theme);
                 // Thumb
-                drawRect(right - 4, barY, right - 2, barY + barH, 0xFF00CCCC);
+            drawRect(right - 4, barY, right - 2, barY + barH, 0xFF000000 | theme);
             }
         }
 
@@ -268,4 +271,3 @@ public class GuiChangelogScreen extends GuiScreen {
     }
 
 }
-

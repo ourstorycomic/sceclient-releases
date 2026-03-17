@@ -70,7 +70,7 @@ public class WeaponWheelModule extends Module {
     private float lockPitch;
 
     public WeaponWheelModule() {
-        super("Weapon Wheel");
+        super("Weapon Wheel", Module.Category.COSMETICS);
         INSTANCE = this;
 
         new Setting(this, "Controls");

@@ -7,6 +7,7 @@ import me.ethan.sceclient.gui.*;
 import me.ethan.sceclient.*;
 import me.ethan.sceclient.gui.utils.*;
 import net.minecraft.client.renderer.*;
+import me.ethan.sceclient.gui.settings.GuiSceBase;
 import org.lwjgl.opengl.*;
 
 public class SettingElementModeButton extends SettingElement
@@ -20,15 +21,26 @@ public class SettingElementModeButton extends SettingElement
     
     @Override
     public void renderElement(final float partialTicks) {
-        GuiUtils.setGlColor(this.enabled ? (this.hovered ? Client.getMainColor(255) : Client.getMainColor(150)) : Client.getMainColor(80));
+        GuiUtils.setGlColor(this.enabled ? (this.hovered ? GuiSceBase.getMainColor(255) : GuiSceBase.getMainColor(150)) : GuiSceBase.getMainColor(80));
         GlStateManager.disableTexture2D();
-        GL11.glLineWidth(2.0f);
+        GL11.glLineWidth(1.5f);
         GL11.glEnable(2848);
         GL11.glBegin(1);
-        GL11.glVertex2i(this.getX() + (this.next ? 4 : (this.width - 4)), this.getY() + 1);
-        GL11.glVertex2i(this.getX() + (this.next ? (this.width - 2) : 2), this.getY() + this.height / 2);
-        GL11.glVertex2i(this.getX() + (this.next ? (this.width - 2) : 2), this.getY() + this.height / 2);
-        GL11.glVertex2i(this.getX() + (this.next ? 4 : (this.width - 4)), this.getY() + this.height - 1);
+        
+        int bx = this.getX();
+        int by = this.getY();
+        if (this.next) {
+            GL11.glVertex2i(bx + 3, by + 2);
+            GL11.glVertex2i(bx + 7, by + 5);
+            GL11.glVertex2i(bx + 7, by + 5);
+            GL11.glVertex2i(bx + 3, by + 8);
+        } else {
+            GL11.glVertex2i(bx + 7, by + 2);
+            GL11.glVertex2i(bx + 3, by + 5);
+            GL11.glVertex2i(bx + 3, by + 5);
+            GL11.glVertex2i(bx + 7, by + 8);
+        }
+        
         GL11.glEnd();
         GlStateManager.enableTexture2D();
     }

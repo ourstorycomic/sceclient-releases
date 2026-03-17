@@ -1,12 +1,9 @@
 package me.ethan.sceclient.cosmetics.gui;
 
-import me.ethan.sceclient.Client;
 import me.ethan.sceclient.cosmetics.CosmeticManager;
-import me.ethan.sceclient.gui.GuiTextButton;
-import me.ethan.sceclient.gui.settings.SettingsBase;
+import me.ethan.sceclient.gui.settings.GuiSceBase;
 import me.ethan.sceclient.gui.utils.GLRectUtils;
-import me.ethan.sceclient.utils.IButtonSize;
-import net.minecraft.client.gui.GuiButton;
+import me.ethan.sceclient.features.tacticalkill.TacticalKillManager;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -15,158 +12,228 @@ import net.minecraft.entity.EntityLivingBase;
 import org.lwjgl.input.Mouse;
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.awt.Color;
 
-public class GuiCosmetics extends SettingsBase {
+public class GuiCosmetics extends GuiSceBase {
 
-    // No-arg constructor called from SettingsBase toolbar button
-    public GuiCosmetics() { super(null); }
-    public GuiCosmetics(net.minecraft.client.gui.GuiScreen parent) { super(parent); }
+    public GuiCosmetics(net.minecraft.client.gui.GuiScreen parent) { 
+        super(parent); 
+        this.currentTab = 3; // COSMETICS tab
+    }
+    public GuiCosmetics() { this(null); }
 
-    // Per-column scroll offsets: clothes, vests, backpacks, masks
-    private final int[] scrolls = {0, 0, 0, 0};
-
-    private static final String[] COL_LABEL = {"Clothes", "Vests", "Backpacks", "Masks"};
-    // Natural-width fractional positions (out of 540 base width)
-    private static final double[] COL_FRAC  = { 5.0/540, 100.0/540, 350.0/540, 450.0/540 };
-    private static final int ITEM_H   = 18;
-    private static final int HEADER_H = 28; // space above item list (title + col labels)
-    private static final int FOOTER_H = 5;  // small bottom margin
-
-    // Computed each initGui: absolute column x positions and column button width
-    private final int[] colAbsX = new int[4];
-    private int colW;
-    private int panelLeft, panelTop, panelRight, panelBottom;
-    private int playerPreviewX, playerPreviewY, playerPreviewScale;
-
-    /**
-     * Tracks which column was last interacted with.
-     * -1 = none, 0=clothes, 1=vests, 2=backpacks, 3=masks
-     * Back-view is only shown when lastColumn == 2 (backpacks).
-     */
-    private int lastColumn = -1;
-
-    // ─────────────────────────── Init ───────────────────────────────────────
+    // Scroll & Accordion state
+    private int scrollY = 0;
+    private int maxScrollY = 0;
+    
+    // Group indexes: 0=Clothes, 1=Vests, 2=Masks, 3=Backpacks, 4=Animations
+    private boolean[] expanded = {true, false, false, false, false};
+    
+    // Tracks which element type was clicked last (for determining back view)
+    private int lastClickedType = -1; // 3 = backpack (needs back view)
 
     @Override
-    public void initGui() {
-        super.initGui();  // sets up toolbar via SettingsBase
-
-        // Panel content bounds (toolbar occupies the left 18px strip)
-        panelLeft   = width  / 2 - getWidth()  / 2 + 18;
-        panelRight  = width  / 2 + getWidth()  / 2;
-        panelTop    = height / 2 - getHeight() / 2;
-        panelBottom = height / 2 + getHeight() / 2;
-
-        int pW = panelRight  - panelLeft;
-        int pH = panelBottom - panelTop;
-        double f = Math.min(1.0, pW / 540.0);
-
-        for (int c = 0; c < 4; c++)
-            colAbsX[c] = panelLeft + (int)(COL_FRAC[c] * pW);
-
-        colW = Math.max(50, (int)(85 * f));
-
-        // Preview: horizontal center of the clear zone, near bottom of panel
-        playerPreviewX = panelLeft + (int)(230 * f);
-        playerPreviewScale = Math.max(30, (int)(60 * Math.min(f, pH / 220.0)));
-        playerPreviewY = panelBottom - 10;
-
-        rebuildButtons();
+    protected void initContent() {
+        this.scrollY = 0;
     }
 
-    private void rebuildButtons() {
-        this.buttonList.clear();
+    @Override
+    protected void drawStatic(int mouseX, int mouseY, float partialTicks) {
+        // Title area consistent with Settings & Modules
+        me.ethan.sceclient.Client.titleRenderer2.drawString("COSMETICS", 
+                this.contentStartX + 20, this.contentStartY + 5, new Color(200, 200, 200, 255).getRGB());
+        me.ethan.sceclient.gui.utils.GuiUtils.drawRect(this.contentStartX + 10, this.contentStartY + 19, this.contentStartX + this.contentWidth - 10, this.contentStartY + 20, new Color(255, 255, 255, 30).getRGB());
+    }
 
-        int maxV = maxVisible();
+    @Override
+    protected void drawContent(int mouseX, int mouseY, float partialTicks) {
+        int listWidth = this.contentWidth / 2 - 10;
+        int previewWidth = this.contentWidth / 2;
+        int listX = this.contentStartX;
+        int previewX = this.contentStartX + listWidth + 10;
+        
+        // --- 1. Draw Player Preview (Right Side) - Offset by 25px ---
+        int prYOffset = 25;
+        GLRectUtils.drawRoundedRect(previewX, this.contentStartY + prYOffset, previewX + previewWidth, this.contentStartY + this.contentHeight, 5f, new Color(0, 0, 0, 40).getRGB());
+        
+        if (this.mc.thePlayer != null) {
+            int playerX = previewX + previewWidth / 2;
+            int playerY = this.contentStartY + this.contentHeight - 30;
+            int scale = Math.min(100, this.contentHeight / 3);
+            
+            boolean showBack = (lastClickedType == 3) && CosmeticManager.INSTANCE.selectedBackpack != null && CosmeticManager.INSTANCE.selectedBackpack.model != null;
+            
+            if (showBack) {
+                GlStateManager.color(1f, 1f, 1f, 1f);
+                drawEntityFromBack(playerX, playerY, scale, this.mc.thePlayer);
+            } else {
+                GlStateManager.color(1f, 1f, 1f, 1f);
+                GuiInventory.drawEntityOnScreen(playerX, playerY, scale, (float) playerX - mouseX, (float) (playerY - scale * 1.5f) - mouseY, this.mc.thePlayer);
+                RenderHelper.disableStandardItemLighting();
+                GlStateManager.disableRescaleNormal();
+                OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
+                GlStateManager.disableTexture2D();
+                OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
+            }
+        }
+        
+
+        // --- 2. Draw Accordion List - Offset by 25px ---
+        int startY = this.contentStartY + 25 - this.scrollY;
+        int currY = startY;
+        
+        String[] titles = {"Clothes", "Vests", "Masks", "Backpacks", "Kill Animations"};
         List<?>[] lists = {
             CosmeticManager.INSTANCE.clothes,
             CosmeticManager.INSTANCE.vests,
+            CosmeticManager.INSTANCE.masks,
             CosmeticManager.INSTANCE.backpacks,
-            CosmeticManager.INSTANCE.masks
+            CosmeticManager.INSTANCE.animations
         };
-        int[] baseIds = {100, 200, 300, 400};
-
-        for (int col = 0; col < 4; col++) {
+        CosmeticManager.Cosmetic[] selecteds = {
+            CosmeticManager.INSTANCE.selectedCloth,
+            CosmeticManager.INSTANCE.selectedVest,
+            CosmeticManager.INSTANCE.selectedMask,
+            CosmeticManager.INSTANCE.selectedBackpack,
+            CosmeticManager.INSTANCE.selectedAnimation
+        };
+        
+        for (int g = 0; g < 5; g++) {
+            final String searchTxt = (this.search != null) ? this.search.getText().toLowerCase() : "";
+            
             @SuppressWarnings("unchecked")
-            List<CosmeticManager.Cosmetic> list = (List<CosmeticManager.Cosmetic>) lists[col];
-            int from   = Math.max(0, scrolls[col]);
-            int to     = Math.min(list.size(), from + maxV);
-            int startY = panelTop + HEADER_H;
-            for (int i = from; i < to; i++) {
-                this.buttonList.add(new GuiTextButton(baseIds[col] + i,
-                        colAbsX[col], startY + (i - from) * ITEM_H,
-                        colW, 15, list.get(i).name));
+            List<CosmeticManager.Cosmetic> list = (List<CosmeticManager.Cosmetic>) lists[g];
+            
+            // Lọc danh sách theo search
+            List<CosmeticManager.Cosmetic> filteredList = list.stream()
+                .filter(c -> searchTxt.isEmpty() || c.name.toLowerCase().contains(searchTxt))
+                .collect(Collectors.toList());
+            
+            if (filteredList.isEmpty() && !searchTxt.isEmpty()) continue; // Ẩn group nếu ko có gì khớp
+
+            CosmeticManager.Cosmetic selected = selecteds[g];
+            
+            // Draw Group Header
+            boolean hHov = mouseX >= listX && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 24;
+            GLRectUtils.drawRoundedRect(listX, currY, listX + listWidth, currY + 24, 4f, hHov ? new Color(255, 255, 255, 30).getRGB() : new Color(255, 255, 255, 15).getRGB());
+            this.mc.fontRendererObj.drawStringWithShadow("\u00A7l" + titles[g].toUpperCase(), listX + 8, currY + 8, Color.WHITE.getRGB());
+            this.mc.fontRendererObj.drawStringWithShadow(expanded[g] ? "-" : "+", listX + listWidth - 14, currY + 8, Color.CYAN.getRGB());
+            currY += 26;
+            
+            // Draw Items in Group
+            if (expanded[g] || !searchTxt.isEmpty()) { // Tự động bung nếu search khớp
+                for (int i = 0; i < filteredList.size(); i++) {
+                    CosmeticManager.Cosmetic c = filteredList.get(i);
+                    boolean sHov = mouseX >= listX + 10 && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 18;
+                    boolean sSel = (c == selected);
+                    drawCosmeticItem(listX + 10, currY, listWidth - 10, 18, c.name, sSel, sHov);
+                    currY += 20;
+                }
+                currY += 5;
             }
         }
+        
+        // Calculate max scroll
+        int totalHeight = currY - startY;
+        this.maxScrollY = Math.max(0, totalHeight - (this.contentHeight - 25) + 20);
     }
-
-    private int maxVisible() {
-        return Math.max(1, (panelBottom - panelTop - HEADER_H - FOOTER_H) / ITEM_H);
+    
+    private void drawCosmeticItem(int x, int y, int w, int h, String name, boolean selected, boolean hovered) {
+        if (selected) {
+            GLRectUtils.drawRoundedRect(x, y, x + w, y + h, 2f, new Color(0, 190, 210, 80).getRGB());
+            GLRectUtils.drawRoundedOutline(x, y, x + w, y + h, 2f, 1f, new Color(0, 230, 255).getRGB());
+        } else if (hovered) {
+            GLRectUtils.drawRoundedRect(x, y, x + w, y + h, 2f, new Color(255, 255, 255, 40).getRGB());
+        } else {
+            GLRectUtils.drawRoundedRect(x, y, x + w, y + h, 2f, new Color(255, 255, 255, 10).getRGB());
+        }
+        this.mc.fontRendererObj.drawString(name, x + 6, y + 5, selected ? Color.WHITE.getRGB() : new Color(200, 200, 200).getRGB());
     }
-
-    // ─────────────────────────── Draw ───────────────────────────────────────
 
     @Override
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawBackground();  // SettingsBase: draws dim overlay + panel rect
+    protected void mouseClickedContent(int mouseX, int mouseY, int mouseButton) throws IOException {
+        int listWidth = this.contentWidth / 2 - 10;
+        int listX = this.contentStartX;
+        
+        int startY = this.contentStartY + 25 - this.scrollY;
+        int currY = startY;
+        
+        List<?>[] lists = {
+            CosmeticManager.INSTANCE.clothes,
+            CosmeticManager.INSTANCE.vests,
+            CosmeticManager.INSTANCE.masks,
+            CosmeticManager.INSTANCE.backpacks,
+            CosmeticManager.INSTANCE.animations
+        };
+        
+        for (int g = 0; g < 5; g++) {
+            final String searchTxt = (this.search != null) ? this.search.getText().toLowerCase() : "";
+            @SuppressWarnings("unchecked")
+            List<CosmeticManager.Cosmetic> list = (List<CosmeticManager.Cosmetic>) lists[g];
+            
+            List<CosmeticManager.Cosmetic> filteredList = list.stream()
+                .filter(c -> searchTxt.isEmpty() || c.name.toLowerCase().contains(searchTxt))
+                .collect(Collectors.toList());
+            
+            if (filteredList.isEmpty() && !searchTxt.isEmpty()) continue;
 
-        // Title
-        this.drawCenteredString(fontRendererObj, "Cosmetics",
-                (panelLeft + panelRight) / 2, panelTop + 5, -1);
-
-        // Column headers — clamp so they never overflow past panel right
-        for (int col = 0; col < 4; col++) {
-            int lx = Math.min(colAbsX[col], panelRight - fontRendererObj.getStringWidth(COL_LABEL[col]) - 2);
-            this.drawString(fontRendererObj, COL_LABEL[col], lx, panelTop + 18, 0xFFAAAAAA);
-        }
-
-        drawScrollIndicators();
-
-        // Player preview
-        if (mc.thePlayer != null) {
-            boolean showBack = (lastColumn == 2)
-                    && CosmeticManager.INSTANCE.selectedBackpack != null
-                    && CosmeticManager.INSTANCE.selectedBackpack.model != null;
-            if (showBack) {
-                drawEntityFromBack(playerPreviewX, playerPreviewY, playerPreviewScale, mc.thePlayer);
-            } else {
-                GuiInventory.drawEntityOnScreen(playerPreviewX, playerPreviewY, playerPreviewScale,
-                        (float) playerPreviewX - mouseX,
-                        (float) (playerPreviewY - playerPreviewScale * 1.5f) - mouseY,
-                        mc.thePlayer);
+            // Group Header Click
+            if (mouseX >= listX && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 24) {
+                expanded[g] = !expanded[g];
+                return;
+            }
+            currY += 26;
+            
+            if (expanded[g] || !searchTxt.isEmpty()) {
+                // Click Items
+                for (int i = 0; i < filteredList.size(); i++) {
+                    if (mouseX >= listX + 10 && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 18) {
+                        setCosmetic(g, filteredList.get(i));
+                        return;
+                    }
+                    currY += 20;
+                }
+                currY += 5;
             }
         }
-
-        super.drawScreen(mouseX, mouseY, partialTicks);  // draws toolbar + buttons
-
-        // Highlights on top of buttons
-        highlightSelected(CosmeticManager.INSTANCE.selectedCloth,    100, CosmeticManager.INSTANCE.clothes,   scrolls[0]);
-        highlightSelected(CosmeticManager.INSTANCE.selectedVest,     200, CosmeticManager.INSTANCE.vests,     scrolls[1]);
-        highlightSelected(CosmeticManager.INSTANCE.selectedBackpack, 300, CosmeticManager.INSTANCE.backpacks, scrolls[2]);
-        highlightSelected(CosmeticManager.INSTANCE.selectedMask,     400, CosmeticManager.INSTANCE.masks,     scrolls[3]);
     }
-
-    private void drawScrollIndicators() {
-        int maxV   = maxVisible();
-        int[] sizes = {
-            CosmeticManager.INSTANCE.clothes.size(),
-            CosmeticManager.INSTANCE.vests.size(),
-            CosmeticManager.INSTANCE.backpacks.size(),
-            CosmeticManager.INSTANCE.masks.size()
-        };
-        for (int col = 0; col < 4; col++) {
-            if (sizes[col] <= maxV) continue;
-            int ax   = colAbsX[col] + colW + 2;
-            int topY = panelTop + HEADER_H;
-            int botY = panelTop + HEADER_H + maxV * ITEM_H - 8;
-            if (scrolls[col] > 0)
-                drawString(fontRendererObj, "^", ax, topY, 0xFFCCCCCC);
-            if (scrolls[col] + maxV < sizes[col])
-                drawString(fontRendererObj, "v", ax, botY, 0xFFCCCCCC);
+    
+    private void setCosmetic(int groupIndex, CosmeticManager.Cosmetic c) {
+        lastClickedType = groupIndex;
+        if (groupIndex == 0) CosmeticManager.INSTANCE.selectedCloth = c;
+        else if (groupIndex == 1) CosmeticManager.INSTANCE.selectedVest = c;
+        else if (groupIndex == 2) CosmeticManager.INSTANCE.selectedMask = c;
+        else if (groupIndex == 3) CosmeticManager.INSTANCE.selectedBackpack = c;
+        else if (groupIndex == 4) {
+            CosmeticManager.INSTANCE.selectedAnimation = c;
+            // Đồng bộ trực tiếp với System Setting và TacticalKill
+            if (me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKillMode != null) {
+                me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKillMode.setValue(c.name.contains("Pistol") ? 1 : 0);
+            }
+            me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.updateFromSelection();
+        }
+        CosmeticManager.INSTANCE.onCosmeticsChanged();
+    }
+    
+    @Override
+    public void handleMouseInput() throws IOException {
+        int wheel = Mouse.getEventDWheel();
+        super.handleMouseInput();
+        if (wheel != 0) {
+            int dir = wheel > 0 ? -1 : 1;
+            this.scrollY += dir * 15;
+            this.scrollY = Math.max(0, Math.min(this.scrollY, this.maxScrollY));
         }
     }
 
-    // ──────────────────── Back-view entity render ────────────────────────────
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        super.keyTyped(typedChar, keyCode);
+        if (this.search != null && this.search.isFocused()) {
+            this.scrollY = 0;
+        }
+    }
 
     private static void drawEntityFromBack(int posX, int posY, int scale, EntityLivingBase ent) {
         GlStateManager.enableColorMaterial();
@@ -207,101 +274,7 @@ public class GuiCosmetics extends SettingsBase {
         OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
         GlStateManager.disableTexture2D();
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
-        // Restore state that enableColorMaterial() left dirty — prevents toolbar background vanishing
         GlStateManager.disableColorMaterial();
         GlStateManager.enableTexture2D();
-    }
-
-    // ─────────────────────────── Highlight ──────────────────────────────────
-
-    private void highlightSelected(CosmeticManager.Cosmetic selected, int baseId,
-            List<CosmeticManager.Cosmetic> list, int scroll) {
-        if (selected == null && !list.isEmpty()) {
-            if      (baseId == 100) CosmeticManager.INSTANCE.selectedCloth     = list.get(0);
-            else if (baseId == 200) CosmeticManager.INSTANCE.selectedVest      = list.get(0);
-            else if (baseId == 300) CosmeticManager.INSTANCE.selectedBackpack  = list.get(0);
-            else if (baseId == 400) CosmeticManager.INSTANCE.selectedMask      = list.get(0);
-            return;
-        }
-        for (int i = 0; i < list.size(); i++) {
-            if (list.get(i) == selected) {
-                for (GuiButton btn : this.buttonList) {
-                    if (btn.id == baseId + i) {
-                        IButtonSize sz = (IButtonSize) btn;
-                        GLRectUtils.drawRoundedOutline(
-                                btn.xPosition - 2, btn.yPosition - 2,
-                                btn.xPosition + sz.getButtonWidth()  + 2,
-                                btn.yPosition + sz.getButtonHeight() + 2,
-                                2, 1, 0xFF00FF00);
-                    }
-                }
-                break;
-            }
-        }
-    }
-
-    // ─────────────────────────── Input ──────────────────────────────────────
-
-    @Override
-    public void handleMouseInput() throws IOException {
-        super.handleMouseInput();
-        int wheel = Mouse.getEventDWheel();
-        if (wheel == 0) return;
-
-        int dir = wheel > 0 ? -1 : 1;
-        int mx  = Mouse.getEventX() * width / mc.displayWidth;
-        int col = columnAt(mx);
-        if (col < 0) return;
-
-        int[] sizes = {
-            CosmeticManager.INSTANCE.clothes.size(),
-            CosmeticManager.INSTANCE.vests.size(),
-            CosmeticManager.INSTANCE.backpacks.size(),
-            CosmeticManager.INSTANCE.masks.size()
-        };
-        int maxV = maxVisible();
-        scrolls[col] = Math.max(0, Math.min(scrolls[col] + dir, sizes[col] - maxV));
-        rebuildButtons();
-    }
-
-    private int columnAt(int screenX) {
-        for (int col = 0; col < 4; col++) {
-            if (screenX >= colAbsX[col] && screenX <= colAbsX[col] + colW + 12)
-                return col;
-        }
-        return -1;
-    }
-
-    @Override
-    protected void actionPerformed(GuiButton button) throws IOException {
-        if (button.id >= 100 && button.id < 200) {
-            int i = button.id - 100;
-            if (i < CosmeticManager.INSTANCE.clothes.size()) {
-                CosmeticManager.INSTANCE.selectedCloth = CosmeticManager.INSTANCE.clothes.get(i);
-                lastColumn = 0;
-                CosmeticManager.INSTANCE.onCosmeticsChanged();
-            }
-        } else if (button.id >= 200 && button.id < 300) {
-            int i = button.id - 200;
-            if (i < CosmeticManager.INSTANCE.vests.size()) {
-                CosmeticManager.INSTANCE.selectedVest = CosmeticManager.INSTANCE.vests.get(i);
-                lastColumn = 1;
-                CosmeticManager.INSTANCE.onCosmeticsChanged();
-            }
-        } else if (button.id >= 300 && button.id < 400) {
-            int i = button.id - 300;
-            if (i < CosmeticManager.INSTANCE.backpacks.size()) {
-                CosmeticManager.INSTANCE.selectedBackpack = CosmeticManager.INSTANCE.backpacks.get(i);
-                lastColumn = 2;
-                CosmeticManager.INSTANCE.onCosmeticsChanged();
-            }
-        } else if (button.id >= 400 && button.id < 500) {
-            int i = button.id - 400;
-            if (i < CosmeticManager.INSTANCE.masks.size()) {
-                CosmeticManager.INSTANCE.selectedMask = CosmeticManager.INSTANCE.masks.get(i);
-                lastColumn = 3;
-                CosmeticManager.INSTANCE.onCosmeticsChanged();
-            }
-        }
     }
 }

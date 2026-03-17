@@ -11,6 +11,7 @@ import me.ethan.sceclient.features.modules.NoHitDelayModule;
 import me.ethan.sceclient.features.modules.ProjectileTrailModule;
 import me.ethan.sceclient.features.modules.TriggerSoundModule;
 import me.ethan.sceclient.features.modules.VoiceModule;
+import me.ethan.sceclient.features.tacticalkill.KillAnimationHandler;
 import me.ethan.sceclient.features.modules.HitDirectionModule;
 import org.lwjgl.input.*;
 import net.minecraft.client.gui.*;
@@ -78,6 +79,9 @@ public abstract class MixinMinecraft
         if (VoiceModule.INSTANCE != null && ModuleConfig.INSTANCE.isEnabled(VoiceModule.INSTANCE)) {
             VoiceModule.INSTANCE.onTick();
         }
+        
+        // Tactical kill animation tick handler
+        KillAnimationHandler.INSTANCE.onClientTick();
     }
 
     @Inject(method = { "startGame" }, at = { @At("HEAD") })
@@ -100,6 +104,18 @@ public abstract class MixinMinecraft
         final int i = (Keyboard.getEventKey() == 0) ? Keyboard.getEventCharacter() : Keyboard.getEventKey();
         if (i != 0 && !Keyboard.isRepeatEvent() && (!(Minecraft.getMinecraft().currentScreen instanceof GuiControls) || (((GuiControls)Minecraft.getMinecraft().currentScreen).time <= Minecraft.getSystemTime() - 20L && Keyboard.getEventKeyState()))) {
             Client.INSTANCE.onKeyPress(i);
+            
+            // >>> XỬ LÝ PHÍM CHO TACTICAL KILL TRỰC TIẾP Ở ĐÂY <<<
+            if (Keyboard.getEventKeyState()) { // Chỉ bắt khi phím được nhấn xuống
+                // Hardcode phím P để test nhanh animation
+                if (i == Keyboard.KEY_P) {
+                    me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.testAnimation();
+                }
+                // Hardcode phím L để ép đổi chế độ (Dùng cho quá trình Debug xem có lỗi GUI không)
+                if (i == Keyboard.KEY_L) {
+                    me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.testToggleMode();
+                }
+            }
         }
     }
     

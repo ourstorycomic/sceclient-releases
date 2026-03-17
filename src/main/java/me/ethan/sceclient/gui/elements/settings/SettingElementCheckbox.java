@@ -45,7 +45,7 @@ public class SettingElementCheckbox extends SettingElement
     private void renderCheckmark(final float offset, final int color) {
         GuiUtils.setGlColor(color);
         GlStateManager.disableTexture2D();
-        GL11.glLineWidth(5.0f);
+        GL11.glLineWidth(3.0f);
         GL11.glBegin(1);
         GL11.glVertex2f(this.getX() + 2 + offset, this.getY() + this.height / 2 + offset);
         GL11.glVertex2f(this.getX() + this.width / 3 + 1 + offset, this.getY() + this.height / 3 * 2 + 1 + offset);

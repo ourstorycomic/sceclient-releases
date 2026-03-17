@@ -19,7 +19,7 @@ public class OldAnimationsModule extends Module
     public final Setting hitColor;
     
     public OldAnimationsModule() {
-        super("Old Animations", 16);
+        super("Old Animations", Module.Category.UTILITY, 16);
         new Setting(this, "Animations");
         this.blockHit = new Setting(this, "Blockhit").setDefault(false);
         this.eating = new Setting(this, "Eating").setDefault(false);

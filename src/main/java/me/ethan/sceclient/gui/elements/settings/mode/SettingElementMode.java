@@ -17,12 +17,15 @@ public class SettingElementMode extends SettingElement
         this.mode = mode;
         this.setXOffset(xOffset);
         this.front = true;
-        parent.elements.add(this.prev = new SettingElementModeButton(this.getX(), this.getY(), 10, height, false, setting, (n, n1) -> {
+        
+        // Căn giữa nút prev/next theo chiều dọc (height 10/10)
+        int btnY = this.getY() + (height - 10) / 2;
+        parent.elements.add(this.prev = new SettingElementModeButton(this.getX(), btnY, 10, 10, false, setting, (n, n1) -> {
             --this.mode;
             this.updateMode();
             return;
         }));
-        parent.elements.add(this.next = new SettingElementModeButton(this.getX() + width - 10, this.getY(), 10, height, true, setting, (n, n1) -> {
+        parent.elements.add(this.next = new SettingElementModeButton(this.getX() + width - 10, btnY, 10, 10, true, setting, (n, n1) -> {
             ++this.mode;
             this.updateMode();
             return;
@@ -32,8 +35,9 @@ public class SettingElementMode extends SettingElement
     
     @Override
     public void renderElement(final float partialTicks) {
-        // 0xFFC8C8C8 = rgba(200,200,200,255) — must include alpha
-        Client.titleRenderer.drawString((String) this.setting.getValue().get(this.mode + 1), this.getX() + (int)(this.width - Client.titleRenderer.getWidth((String)this.setting.getValue().get(this.mode + 1))) / 2, this.getY() + (this.height - 10) / 2, 0xFFC8C8C8);
+        String text = (String) this.setting.getValue().get(this.mode + 1);
+        int textX = this.prev.getX() + 10 + ((this.next.getX() - (this.prev.getX() + 10)) - (int)Client.titleRenderer.getWidth(text)) / 2;
+        Client.titleRenderer.drawString(text, textX, this.getY() + (this.height - 10) / 2, 0xFFC8C8C8);
     }
     
     @Override
@@ -44,18 +48,47 @@ public class SettingElementMode extends SettingElement
     public void update() {
     }
     
+    @Override
+    public void setY(int y) {
+        super.setY(y);
+        if (this.prev != null && this.next != null) {
+            int btnY = this.getY() + (this.height - 10) / 2;
+            this.prev.setY(btnY);
+            this.next.setY(btnY);
+        }
+    }
+
+    @Override
+    public void setX(int x) {
+        super.setX(x);
+        this.updateBtnPositions();
+    }
+
+    private void updateBtnPositions() {
+        if (this.prev != null && this.next != null) {
+            String text = (String) this.setting.getValue().get(this.mode + 1);
+            int titleW = (int) Client.titleRenderer.getWidth(this.setting.getDescription());
+            int startX = this.x + titleW + 15;
+            this.prev.setX(startX);
+            this.next.setX(startX + 14 + (int) Client.titleRenderer.getWidth(text));
+        }
+    }
+
     private void updateMode() {
-        if (this.mode == 0) {
+        if (this.mode <= 0) {
+            this.mode = 0;
             this.prev.enabled = false;
         }
         else {
             this.prev.enabled = true;
         }
-        if (this.mode == this.setting.getValue().size() - 2) {
+        if (this.mode >= this.setting.getValue().size() - 2) {
+            this.mode = this.setting.getValue().size() - 2;
             this.next.enabled = false;
         }
         else {
             this.next.enabled = true;
         }
+        this.updateBtnPositions();
     }
 }

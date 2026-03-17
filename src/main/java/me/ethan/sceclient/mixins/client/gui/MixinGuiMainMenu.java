@@ -50,10 +50,14 @@ public class MixinGuiMainMenu extends net.minecraft.client.gui.GuiScreen impleme
     @Unique private float bgFade = 0f; // fade factor for background transition
     @Inject(method = "initGui", at = @At("HEAD"), cancellable = true)
     private void onInitGui(CallbackInfo ci) {
-        // immediately hand control off to the tactical menu screen; vanilla
-        // initialization is unnecessary and causes the old list to appear.
-        this.mc.displayGuiScreen(new GuiTacticalMainMenu());
-        ci.cancel();
+        // Phải hoãn việc gọi displayGuiScreen sang tick tiếp theo.
+        // Việc gọi nó ngay lập tức từ bên trong quá trình khởi tạo của một màn hình khác
+        // sẽ làm hỏng trạng thái nội bộ của Minecraft và gây ra NullPointerException trong runTick.
+        // Chúng ta cũng kiểm tra class để tránh vòng lặp vô hạn nếu một class con gọi super.initGui().
+        if (this.getClass().equals(GuiMainMenu.class) || this.getClass().equals(me.ethan.sceclient.gui.GuiDeadSpaceMainMenu.class)) {
+            net.minecraft.client.Minecraft mcInstance = this.mc;
+            mcInstance.addScheduledTask(() -> mcInstance.displayGuiScreen(new GuiTacticalMainMenu()));
+        }
     }
 
     @Inject(method = "drawScreen", at = @At("HEAD"), cancellable = true)

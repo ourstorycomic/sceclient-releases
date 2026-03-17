@@ -59,19 +59,21 @@ public class NametagRenderer
             else {
                 fontrenderer.drawString(tag, -fontrenderer.getStringWidth(tag) / 2, 0, 553648127);
             }
-            // Draw SCE badge to the right of the name (self is always an SCE user)
+            // Draw SCE badge to the right of the name (self is always an SCE user), cố định ở góc phải nametag
             {
-                float hw = fontrenderer.getStringWidth(tag) / 2f;
-                float bx1 = -hw - 10f;  // negative-scale flips: more-negative = more-right on screen
-                float bx2 = bx1 + 8f;
+                float badgeScale = 0.75f;
+                float badgeSize = 8f * badgeScale;
+                float badgeX = 9f; // Khoảng cách từ phải sang
+                float badgeY = 1f;
+
                 GlStateManager.enableTexture2D();
                 GlStateManager.color(1f, 1f, 1f, 1f);
                 Minecraft.getMinecraft().getTextureManager().bindTexture(Client.LOGO);
                 worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX);
-                worldrenderer.pos(bx1, 8, 0).tex(0.0, 1.0).endVertex();
-                worldrenderer.pos(bx2, 8, 0).tex(1.0, 1.0).endVertex();
-                worldrenderer.pos(bx2, 0, 0).tex(1.0, 0.0).endVertex();
-                worldrenderer.pos(bx1, 0, 0).tex(0.0, 0.0).endVertex();
+                worldrenderer.pos(badgeX, badgeY + badgeSize, 0).tex(0.0, 1.0).endVertex();
+                worldrenderer.pos(badgeX + badgeSize, badgeY + badgeSize, 0).tex(1.0, 1.0).endVertex();
+                worldrenderer.pos(badgeX + badgeSize, badgeY, 0).tex(1.0, 0.0).endVertex();
+                worldrenderer.pos(badgeX, badgeY, 0).tex(0.0, 0.0).endVertex();
                 tessellator.draw();
                 GlStateManager.color(1f, 1f, 1f, 1f);
             }

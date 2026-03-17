@@ -115,6 +115,7 @@ public class ProjectileTrailModule extends Module {
         if (!doArrow && !doSnow) return;
 
         Minecraft mc = Minecraft.getMinecraft();
+        // Fixed: Sử dụng prevPos để tránh lỗi private access của renderPosX/Y/Z
         // Camera eye: interpolated, same formula as vanilla setupCameraTransform.
         Entity view = mc.getRenderViewEntity() != null ? mc.getRenderViewEntity() : mc.thePlayer;
         double cx = view.prevPosX + (view.posX - view.prevPosX) * pt;

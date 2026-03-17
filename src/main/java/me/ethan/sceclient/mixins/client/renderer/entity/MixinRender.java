@@ -34,21 +34,32 @@ public abstract class MixinRender<T extends Entity>
      */
     @Overwrite
     protected void renderLivingLabel(final T entityIn, final String str, final double x, final double y, final double z, final int maxDistance) {
-        // Suppress the below-name scoreboard score tag for other players when
-        // HealthIndicator is active — the module's own overlay replaces it.
-        if (HealthIndicatorModule.INSTANCE != null
-                && ModuleConfig.INSTANCE.isEnabled(HealthIndicatorModule.INSTANCE)
-                && entityIn instanceof EntityPlayer
-                && entityIn != Minecraft.getMinecraft().thePlayer) {
-            Scoreboard board = ((EntityPlayer) entityIn).getWorldScoreboard();
+        boolean isScoreboard = false;
+        String displayStr = str;
+
+        if (entityIn instanceof EntityPlayer && entityIn != Minecraft.getMinecraft().thePlayer) {
+            EntityPlayer player = (EntityPlayer) entityIn;
+            Scoreboard board = player.getWorldScoreboard();
             ScoreObjective slot2 = board.getObjectiveInDisplaySlot(2);
             if (slot2 != null) {
                 try {
-                    int pts = board.getValueFromObjective(entityIn.getName(), slot2).getScorePoints();
+                    int pts = board.getValueFromObjective(player.getName(), slot2).getScorePoints();
                     String expected = pts + " " + slot2.getDisplayName();
-                    if (str.equals(expected)) return;
+                    if (str.equals(expected)) isScoreboard = true;
                 } catch (Exception ignored) {}
             }
+            
+            if (!isScoreboard && SceClientDetector.INSTANCE.isDetected(player.getUniqueID())) {
+                int elo = KillTracker.getElo(player.getName());
+                displayStr = str + " \u00a7b[" + elo + " ELO]";
+            }
+        }
+
+        // Suppress the below-name scoreboard score tag for other players when
+        // HealthIndicator is active — the module's own overlay replaces it.
+        if (isScoreboard && HealthIndicatorModule.INSTANCE != null
+                && ModuleConfig.INSTANCE.isEnabled(HealthIndicatorModule.INSTANCE)) {
+            return;
         }
         final double d0 = entityIn.getDistanceSqToEntity(this.renderManager.livingPlayer);
         if (d0 <= maxDistance * maxDistance) {
@@ -69,11 +80,11 @@ public abstract class MixinRender<T extends Entity>
             final Tessellator tessellator = Tessellator.getInstance();
             final WorldRenderer worldrenderer = tessellator.getWorldRenderer();
             int i = 0;
-            if (str.equals("deadmau5")) {
+            if (str.equals("deadmau5") || displayStr.equals("deadmau5")) {
                 i = -10;
             }
             if (!SettingsManager.INSTANCE.transparentNametags.getBoolean()) {
-                final int j = fontrenderer.getStringWidth(str) / 2;
+                final int j = fontrenderer.getStringWidth(displayStr) / 2;
                 GlStateManager.disableTexture2D();
                 worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
                 worldrenderer.pos((double)(-j - 1), (double)(-1 + i), 0.0).color(0.0f, 0.0f, 0.0f, 0.25f).endVertex();
@@ -83,15 +94,15 @@ public abstract class MixinRender<T extends Entity>
                 tessellator.draw();
                 GlStateManager.enableTexture2D();
             }
-            fontrenderer.drawString(str, -fontrenderer.getStringWidth(str) / 2, i, 553648127);
+            fontrenderer.drawString(displayStr, -fontrenderer.getStringWidth(displayStr) / 2, i, 553648127);
             GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
-            fontrenderer.drawString(str, -fontrenderer.getStringWidth(str) / 2, i, -1);
+            fontrenderer.drawString(displayStr, -fontrenderer.getStringWidth(displayStr) / 2, i, -1);
             // Draw SCE Client logo badge next to nametag for detected SCE users
-            if (entityIn instanceof EntityPlayer
+            if (!isScoreboard && entityIn instanceof EntityPlayer
                     && entityIn != Minecraft.getMinecraft().thePlayer
                     && SceClientDetector.INSTANCE.isDetected(((EntityPlayer) entityIn).getUniqueID())) {
-                float hw = fontrenderer.getStringWidth(str) / 2f;
+                float hw = fontrenderer.getStringWidth(displayStr) / 2f;
                 float lx1 = -hw - 10f;
                 float lx2 = lx1 + 8f;
                 float ly1 = (float) i;

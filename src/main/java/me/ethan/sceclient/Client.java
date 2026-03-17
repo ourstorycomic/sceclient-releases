@@ -1,7 +1,5 @@
 package me.ethan.sceclient;
 
-import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.*;
 import java.io.*;
 import net.minecraft.client.*;
 import net.minecraft.util.*;
@@ -55,7 +53,7 @@ public class Client
     
     public void onPreInit() {
         try {
-            DiscordIPC.INSTANCE.init();
+            DiscordIPC.init();
             ModuleManager.INSTANCE.init();
             ConfigManager.INSTANCE.loadAll();
             CosmeticConfig.INSTANCE.loadConfig();
@@ -147,7 +145,7 @@ public class Client
         if (wsConnection != null) {
             try { wsConnection.close(); } catch (Exception ignored) {}
         }
-        DiscordIPC.INSTANCE.shutdown();
+        DiscordIPC.shutdown();
         try {
             me.ethan.sceclient.music.MusicManager.INSTANCE.shutdown();
         } catch (Exception ignored) {}

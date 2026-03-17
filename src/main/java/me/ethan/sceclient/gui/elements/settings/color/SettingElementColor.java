@@ -6,6 +6,7 @@ import me.ethan.sceclient.utils.*;
 import java.util.function.BiConsumer;
 import me.ethan.sceclient.gui.*;
 import me.ethan.sceclient.gui.elements.*;
+import me.ethan.sceclient.Client;
 import java.awt.*;
 import me.ethan.sceclient.gui.utils.*;
 
@@ -25,11 +26,11 @@ public class SettingElementColor extends SettingElement
         super(x, y, width, height, xOffset, yOffset, setting, consumer, parent);
         this.expanded = false;
         this.front = true;
-        this.chroma = new Checkbox(this.getX() - 132 - 50, this.getY(), 10, 10, "Chroma", setting.getColorObject().isChroma(), null);
-        this.chromaSpeed = new Slider(this.getX() - 132 - 70, this.getY() + 12, 50, 5, 0.0f, 80.0f, 1.0f, setting.getColorObject().getChromaSpeed(), "Chroma Speed", null, parent);
-        this.colorPane = new ColorPane(this.getX() - 28 - 4 - 100, this.getY(), 100, 48);
-        this.alphaPane = new AlphaPane(this.getX() - 28, this.getY(), 10, 48);
-        this.huePane = new HuePane(this.getX() - 14, this.getY(), 10, 48);
+        this.chroma = new Checkbox(0, this.getY(), 10, 10, "Chroma", setting.getColorObject().isChroma(), null);
+        this.chromaSpeed = new Slider(0, this.getY() + 12, 50, 5, 0.0f, 80.0f, 1.0f, setting.getColorObject().getChromaSpeed(), "Chroma Speed", null, parent);
+        this.colorPane = new ColorPane(0, this.getY(), 100, 48);
+        this.alphaPane = new AlphaPane(0, this.getY(), 10, 48);
+        this.huePane = new HuePane(0, this.getY(), 10, 48);
         this.update = update;
         this.color = new Color(setting.getColor(), true).getRGB();
         final int[] hsv = GuiUtils.rgbToHsv(this.color & 0xFFFFFF);
@@ -41,13 +42,22 @@ public class SettingElementColor extends SettingElement
     
     @Override
     public void renderElement(final float partialTicks) {
+        int titleW = (int) Client.titleRenderer.getWidth(this.setting.getDescription());
+        int startX = this.x + titleW + 15;
+        
+        this.colorPane.x = startX;
+        this.alphaPane.x = startX + 104;
+        this.huePane.x = startX + 118;
+        this.chromaSpeed.x = startX + 132;
+        this.chroma.x = startX + 132 + 54;
+        
         this.chroma.y = this.getY();
         this.chromaSpeed.y = this.getY() + 12;
         this.colorPane.y = this.getY();
         this.alphaPane.y = this.getY();
         this.huePane.y = this.getY();
         this.color = GuiUtils.hsvToRgb(this.huePane.hue, this.colorPane.saturation, this.colorPane.value);
-        FontUtils.drawString(String.format("#%02x%02x%02x", GuiUtils.getColor(this.color).getRed(), GuiUtils.getColor(this.color).getGreen(), GuiUtils.getColor(this.color).getBlue()), this.getX() + 13, this.getY() + 1.5f, 16777215);
+        FontUtils.drawString(String.format("#%02x%02x%02x", GuiUtils.getColor(this.color).getRed(), GuiUtils.getColor(this.color).getGreen(), GuiUtils.getColor(this.color).getBlue()), startX + 35, this.getY() + 1.5f, 16777215);
         this.alpha = this.alphaPane.alpha;
         if (this.expanded) {
             this.chroma.render(this.mouseX, this.mouseY, partialTicks);
@@ -61,12 +71,17 @@ public class SettingElementColor extends SettingElement
     
     @Override
     public boolean mouseClicked(final int mouseX, final int mouseY, final int mouseButton) {
-        this.chroma.mouseClicked(mouseX, mouseY, mouseButton);
-        this.chromaSpeed.mouseClicked(mouseX, mouseY, mouseButton);
-        this.colorPane.mouseClicked(mouseX, mouseY, mouseButton);
-        this.alphaPane.mouseClicked(mouseX, mouseY, mouseButton);
-        this.huePane.mouseClicked(mouseX, mouseY, mouseButton);
-        if (this.enabled && this.hovered) {
+        // Check if any sub-pane consumed the click first
+        boolean subPaneClicked = false;
+        if (this.expanded) {
+            subPaneClicked |= this.chroma.mouseClicked(mouseX, mouseY, mouseButton);
+            subPaneClicked |= this.chromaSpeed.mouseClicked(mouseX, mouseY, mouseButton);
+            subPaneClicked |= this.colorPane.mouseClicked(mouseX, mouseY, mouseButton);
+            subPaneClicked |= this.alphaPane.mouseClicked(mouseX, mouseY, mouseButton);
+            subPaneClicked |= this.huePane.mouseClicked(mouseX, mouseY, mouseButton);
+        }
+        // Only toggle expanded if the click was NOT on a sub-pane
+        if (!subPaneClicked && this.enabled && this.hovered) {
             this.expanded = !this.expanded;
             this.update.apply(this, this.expanded);
         }
@@ -85,8 +100,19 @@ public class SettingElementColor extends SettingElement
     
     @Override
     public void renderBackground(final float partialTicks) {
-        GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, this.setting.getColor());
-        GLRectUtils.drawRoundedOutline(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, 2.0f, new Color(255, 255, 255, 100).getRGB());
+        int titleW = (int) Client.titleRenderer.getWidth(this.setting.getDescription());
+        int startX = this.x + titleW + 15;
+        GLRectUtils.drawRoundedRect(startX, this.getY(), startX + 30, this.getY() + 10, 2.0f, this.setting.getColor());
+        GLRectUtils.drawRoundedOutline(startX, this.getY(), startX + 30, this.getY() + 10, 2.0f, 2.0f, new Color(255, 255, 255, 100).getRGB());
+    }
+    
+    @Override
+    public boolean hovered(final int mouseX, final int mouseY) {
+        // The swatch is rendered at (this.x + titleW + 15), not at getX(),
+        // so we must check hover against the actual swatch position.
+        int titleW = (int) Client.titleRenderer.getWidth(this.setting.getDescription());
+        int startX = this.x + titleW + 15;
+        return this.hovered = (mouseX >= startX && mouseX <= startX + 30 && mouseY >= this.getY() && mouseY <= this.getY() + 10);
     }
     
     @FunctionalInterface

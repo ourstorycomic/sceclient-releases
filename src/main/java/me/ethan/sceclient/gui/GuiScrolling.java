@@ -67,9 +67,10 @@ public abstract class GuiScrolling extends GuiSlot
                             if (k3 < 1) {
                                 k3 = 1;
                             }
-                            int l3 = (this.bottom - this.top) * (this.bottom - this.top) / this.getContentHeight();
+                            int contentHeight = Math.max(1, this.getContentHeight());
+                            int l3 = (this.bottom - this.top) * (this.bottom - this.top) / contentHeight;
                             l3 = MathHelper.clamp_int(l3, 32, this.bottom - this.top - 8);
-                            this.scrollMultiplier /= (this.bottom - this.top - l3) / k3;
+                            this.scrollMultiplier /= (float)(this.bottom - this.top - l3) / (float)k3;
                         }
                         else {
                             this.scrollMultiplier = 1.0f;

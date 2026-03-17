@@ -1,8 +1,15 @@
 package me.ethan.sceclient.utils;
 
 import me.ethan.sceclient.database.SupabaseSync;
+import me.ethan.sceclient.features.tacticalkill.TacticalKillManager;
+import me.ethan.sceclient.utils.elo.EloManager;
+import me.ethan.sceclient.utils.elo.RankTier;
+import me.ethan.sceclient.utils.SceClientDetector;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Session;
+import net.minecraft.entity.Entity;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.*;
 import java.util.*;
@@ -14,9 +21,10 @@ import java.util.stream.Collectors;
  * survive restarts.
  */
 public final class KillTracker {
-    private static final Map<String, Integer> kills = new HashMap<>();
+    private static final Logger LOGGER = LogManager.getLogger("SCEClient");
+    private static final Map<String, Integer> eloMap = new HashMap<>();
     private static final File SAVE_FILE = new File(
-            Minecraft.getMinecraft().mcDataDir, "sceclient_kills.txt");
+            Minecraft.getMinecraft().mcDataDir, "sceclient_elo.txt");
 
     static {
         load();
@@ -27,9 +35,9 @@ public final class KillTracker {
     /**
      * Record that the local user has killed someone.  The victim name is
      * currently ignored beyond being available for future extensions;
-     * we just increment the total kill count for the current session user.
+     * we now calculate ELO changes based on the new EloManager.
      */
-    public static synchronized void recordKill(String victimName) {
+    public static synchronized void recordKill(String victimName, net.minecraft.entity.player.EntityPlayer victimPlayer) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null) return;
         Session session = mc.getSession();
@@ -38,11 +46,36 @@ public final class KillTracker {
         String user = session.getUsername();
         if (user == null) return;
 
-        kills.put(user, kills.getOrDefault(user, 0) + 1);
+        int myElo = getElo(user);
+        int victimElo = 1000; // Default cold start
+        boolean isClientUser = false;
+        
+        if (victimPlayer != null) {
+            isClientUser = SceClientDetector.INSTANCE.isDetected(victimPlayer);
+            // Cố gắng lấy ELO của victim nếu họ đã từng tham chiến
+            victimElo = getElo(victimPlayer.getName());
+        }
+        
+        // Mặc định combat là hợp lệ do được phân tích từ tin nhắn chat
+        boolean isValidCombat = true; 
+
+        EloManager.EloResult result = EloManager.INSTANCE.processKill(
+                mc.thePlayer, victimPlayer, myElo, victimElo, isClientUser, isValidCombat
+        );
+        
+        if (result.killerEloChange != 0) {
+            eloMap.put(user, myElo + result.killerEloChange);
+        }
+        if (result.victimEloChange != 0 && victimPlayer != null) {
+            eloMap.put(victimPlayer.getName(), victimElo + result.victimEloChange);
+        }
+
         save();
+        
         // Push updated total to Supabase leaderboard async
-        String uuid = session.getProfile() != null ? session.getProfile().getId().toString() : user;
-        SupabaseSync.pushKills(uuid, user, kills.get(user));
+        String uuid = (session.getProfile() != null && session.getProfile().getId() != null) ? session.getProfile().getId().toString() : user;
+        // Lưu ý: Hãy đổi cột 'kills' trên Supabase của bạn thành 'elo' nhé!
+        SupabaseSync.pushKills(uuid, user, eloMap.get(user)); 
     }
 
     /**
@@ -70,41 +103,75 @@ public final class KillTracker {
 
         // Strip Minecraft colour/format codes (§X)
         String msg = rawMessage.replaceAll("§[0-9a-fklmnorA-FKLMNOR]", "").trim();
+        
+        // Debug
+        LOGGER.info("[TacticalKill] Raw: " + rawMessage);
+        LOGGER.info("[TacticalKill] Clean: " + msg);
+        LOGGER.info("[TacticalKill] My name: " + me);
 
-        // Vietnamese: "bởi {killer}" patterns
-        boolean matchesVN  = msg.contains(" bởi " + me + ".")
-                          || msg.contains(" bởi " + me + " ");
-        // English: "by {killer}" patterns
-        boolean matchesEN  = msg.contains(" by " + me + ".")
-                          || msg.contains(" by " + me + " ");
+        String victimName = null;
+        String killerName = null;
 
-        if (matchesVN || matchesEN) {
-            // Derive a rough victim name from the start of the message.
-            String victim = extractVictim(msg);
-            recordKill(victim);
+        int byIndexVN = msg.indexOf(" bởi ");
+        int daBiIndex = msg.indexOf(" đã bị ");
+        if (byIndexVN > daBiIndex && daBiIndex > 0) {
+            victimName = msg.substring(0, daBiIndex).trim();
+            int endIdx = msg.indexOf(".", byIndexVN);
+            if (endIdx == -1) endIdx = msg.indexOf("!", byIndexVN);
+            if (endIdx == -1) endIdx = msg.length();
+            killerName = msg.substring(byIndexVN + 5, endIdx).trim();
+        } else {
+            int byIndexEN = msg.indexOf(" by ");
+            int wasIndex = msg.indexOf(" was ");
+            if (byIndexEN > wasIndex && wasIndex > 0) {
+                victimName = msg.substring(0, wasIndex).trim();
+                int endIdx = msg.indexOf(".", byIndexEN);
+                if (endIdx == -1) endIdx = msg.indexOf("!", byIndexEN);
+                if (endIdx == -1) endIdx = msg.indexOf(" ", byIndexEN + 4);
+                if (endIdx == -1) endIdx = msg.length();
+                killerName = msg.substring(byIndexEN + 4, endIdx).trim();
+            }
+        }
+
+        if (killerName != null && victimName != null) {
+            LOGGER.info("[TacticalKill] Extracted Killer: " + killerName + ", Victim: " + victimName);
+            
+            net.minecraft.entity.player.EntityPlayer victimEntity = null;
+            net.minecraft.entity.player.EntityPlayer killerEntity = null;
+            if (mc.theWorld != null) {
+                for (net.minecraft.entity.player.EntityPlayer p : mc.theWorld.playerEntities) {
+                    if (p.getName().equalsIgnoreCase(victimName)) {
+                        victimEntity = p;
+                    }
+                    if (p.getName().equalsIgnoreCase(killerName)) {
+                        killerEntity = p;
+                    }
+                }
+            }
+            
+            if (killerName.equalsIgnoreCase(me)) {
+                recordKill(victimName, victimEntity);
+            }
+            
+            if (killerEntity != null) {
+                TacticalKillManager.INSTANCE.triggerKillAnimation(killerEntity, victimEntity, victimName);
+            }
         }
     }
 
-    /** Best-effort extraction of the victim name (first word segment before " đã" or " was"). */
-    private static String extractVictim(String msg) {
-        int idx = msg.indexOf(" đã ");
-        if (idx < 0) idx = msg.indexOf(" was ");
-        if (idx < 0) idx = msg.indexOf(" ");
-        return idx > 0 ? msg.substring(0, idx) : "Unknown";
-    }
 
-    /** Returns the total kills recorded for the given user (0 if none). */
-    public static synchronized int getKills(String user) {
-        return kills.getOrDefault(user, 0);
+    /** Returns the total ELO recorded for the given user (1000 if none). */
+    public static synchronized int getElo(String user) {
+        return eloMap.getOrDefault(user, 1000);
     }
 
     /**
-     * Returns a list of leaderboard entries sorted by kill count
+     * Returns a list of leaderboard entries sorted by ELO
      * descending.  The list is a live snapshot and may be re‑queried
      * repeatedly without side effects.
      */
     public static synchronized List<Map.Entry<String, Integer>> getLeaderboard() {
-        return kills.entrySet().stream()
+        return eloMap.entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue(Comparator.reverseOrder()))
                 .collect(Collectors.toList());
     }
@@ -114,21 +181,13 @@ public final class KillTracker {
      * thresholds defined in {@link #RANKS}.
      */
     public static String getRank(String user) {
-        int total = getKills(user);
-        String rank = "Unranked";
-        for (RankEntry entry : RANKS) {
-            if (total >= entry.kills) {
-                rank = entry.name;
-            } else {
-                break;
-            }
-        }
-        return rank;
+        int elo = getElo(user);
+        return RankTier.getTierByElo(elo).getName();
     }
 
     private static void save() {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(SAVE_FILE))) {
-            for (Map.Entry<String, Integer> e : kills.entrySet()) {
+            for (Map.Entry<String, Integer> e : eloMap.entrySet()) {
                 bw.write(e.getKey() + ":" + e.getValue());
                 bw.newLine();
             }
@@ -145,7 +204,7 @@ public final class KillTracker {
                 String[] parts = line.split(":", 2);
                 if (parts.length == 2) {
                     try {
-                        kills.put(parts[0], Integer.parseInt(parts[1]));
+                        eloMap.put(parts[0], Integer.parseInt(parts[1]));
                     } catch (NumberFormatException ignored) {
                     }
                 }
@@ -154,38 +213,4 @@ public final class KillTracker {
             e.printStackTrace();
         }
     }
-
-    private static class RankEntry {
-        final String name;
-        final int kills;
-
-        RankEntry(String name, int kills) {
-            this.name = name;
-            this.kills = kills;
-        }
-    }
-
-    // thresholds taken from the table provided by the user; the order
-    // matters (ascending).
-    private static final RankEntry[] RANKS = new RankEntry[]{
-            new RankEntry("Unranked", 0),
-            new RankEntry("Bronze III", 50),
-            new RankEntry("Bronze II", 100),
-            new RankEntry("Bronze I", 200),
-            new RankEntry("Silver III", 350),
-            new RankEntry("Silver II", 550),
-            new RankEntry("Silver I", 800),
-            new RankEntry("Gold III", 1100),
-            new RankEntry("Gold II", 1500),
-            new RankEntry("Gold I", 2000),
-            new RankEntry("Platinum III", 2700),
-            new RankEntry("Platinum II", 3600),
-            new RankEntry("Platinum I", 4700),
-            new RankEntry("Diamond III", 6000),
-            new RankEntry("Diamond II", 7500),
-            new RankEntry("Diamond I", 9200),
-            new RankEntry("Master", 11000),
-            new RankEntry("Grandmaster", 13000),
-            // Challenger is reserved for top 1% and not based on kill count.
-    };
 }

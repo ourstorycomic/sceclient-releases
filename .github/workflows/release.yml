@@ -89,9 +89,16 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
 
-          ### 🚀 Cập nhật:
-          - Cải thiện hiệu suất và tối ưu hóa
-          - Sửa lỗi và nâng cao trải nghiệm
+          ### 🖥️ User Interface
+          - **Menu Module Overhaul:** Completely redesigned the user interface for the Menu Module. The new layout provides a cleaner, more modern look and makes navigating, configuring, and toggling features much more intuitive.
+
+          ### 🎨 Cosmetics & Visuals
+          - **Added Kill Animations:** Introduced custom cosmetic kill animations to add a personal touch when eliminating opponents.
+          - **Synchronized Kill Animations:** Updated and improved the synchronization of all cosmetic kill animations. Your custom effects will now display smoothly and accurately in real-time to all other players around you.
+
+          ### 🎮 System & Gameplay
+          - **Leaderboard Overhaul (Kills to ELO):** The leaderboard system has been transitioned from tracking total kills to an ELO-based ranking system. This change aims to better reflect actual player skill rather than just play time, making the competitive scene more balanced.
+          - **Added Arrow Count Module:** Implemented a new Arrow Count module. This feature allows you to easily track your remaining arrows on-screen, helping you manage your resources better during combat.
 
           ### 📦 Cách cài đặt:
           1. Tải file `.jar` bên dưới

@@ -1,121 +1,207 @@
 package me.ethan.sceclient.gui.settings;
 
+import me.ethan.sceclient.Client;
+import me.ethan.sceclient.config.ModuleConfig;
 import me.ethan.sceclient.features.Module;
-import me.ethan.sceclient.features.*;
-import java.util.*;
-import me.ethan.sceclient.gui.*;
-import me.ethan.sceclient.gui.utils.*;
-import me.ethan.sceclient.*;
-import java.awt.*;
-import net.minecraft.client.gui.*;
-import org.lwjgl.opengl.*;
-import me.ethan.sceclient.config.*;
-import me.ethan.sceclient.utils.*;
+import me.ethan.sceclient.gui.elements.Element;
+import me.ethan.sceclient.gui.elements.ElementTextfield;
+import me.ethan.sceclient.gui.elements.settings.SettingElement;
+import me.ethan.sceclient.gui.elements.settings.SettingElementCheckbox;
+import me.ethan.sceclient.gui.elements.settings.SettingElementKeybind;
+import me.ethan.sceclient.gui.elements.settings.SettingElementSlider;
+import me.ethan.sceclient.gui.elements.settings.color.SettingElementColor;
+import me.ethan.sceclient.utils.ColorObject;
+import me.ethan.sceclient.gui.elements.settings.mode.SettingElementMode;
+import me.ethan.sceclient.gui.utils.GuiUtils;
+import me.ethan.sceclient.utils.MathUtil;
+import me.ethan.sceclient.utils.Setting;
+import net.minecraft.client.gui.GuiScreen;
+import java.awt.Color;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-public class GuiModuleSettings extends SettingsBase
+public class GuiModuleSettings extends GuiSceBase
 {
     private final Module module;
     private int row;
     private int column;
 
-    // fields for embedded crosshair editor (computed per-frame in drawScreen)
     private int gridLeft;
     private int gridTop;
-    private int gridCellSize;
-
-    public GuiModuleSettings(final Module module, final net.minecraft.client.gui.GuiScreen parentScreen) {
+    
+    public GuiModuleSettings(final Module module, final GuiScreen parentScreen) {
         super(parentScreen);
         this.module = module;
+        this.currentTab = 0; 
     }
     
     @Override
-    public void initGui() {
+    protected void initContent() {
         this.row = 1;
         this.column = 1;
         this.elements.clear();
         this.components.clear();
-        this.module.settings.forEach(setting -> {
-            if (setting == null) {
-                // defensive; skip stray null entries
-                return;
-            }
-            this.addSetting(setting, this.width / 2 - this.getWidth() / 2 + 35, (int)this.getRowHeight(this.row, 20));
+        
+        // Tăng giới hạn 1 cột lên 480 để tránh các text setting bị chồng chéo
+        int maxCols = (this.contentWidth < 480) ? 1 : 2;
+
+        Optional.ofNullable(this.module.settings).orElse(Collections.emptySet()).forEach(setting -> {
+            if (setting == null) return;
+            int colX = (this.column == 1) ? 30 : (this.contentWidth / 2 + 15);
+            if (maxCols == 1) colX = 20;
+
+            // Bắt đầu từ hàng 2 để chừa chỗ cho Title (Hàng 1 là title + separator)
+            this.addSetting(setting, this.contentStartX + colX, this.contentStartY + this.getRowHeight(this.row + 1, 28));
+            
             ++this.column;
-            if (this.column > 1) {
+            if (this.column > maxCols) {
                 this.column = 1;
                 ++this.row;
             }
         });
-        super.initGui();
-        this.registerScroll(new GuiModules.Scroll(this.module.settings, this.width, this.height, this.height / 2 - this.getHeight() / 2 + 20, this.height / 2 + this.getHeight() / 2, 20, this.width / 2 + this.getWidth() / 2 - 4, 1));
         
-        // grid placement is computed per-frame in drawScreen
+        int scrollBottom = this.startY + this.windowHeight - this.padding;
+        this.registerScroll(new GuiModules.Scroll(this.module.settings, this.width, this.height,
+                this.contentStartY, scrollBottom,
+                28, this.startX + this.windowWidth - 6, maxCols));
     }
     
-    @Override
-    public void drawScreen(final int mouseX, final int mouseY, final float partialTicks) {
-        this.drawBackground();
-        int offset = 0;
-        if (this.module.hasIcon()) {
-            this.mc.getTextureManager().bindTexture(this.module.getIcon());
-            final int b = ((this.module.getTextureIndex() != -1) ? this.module.getTextureIndex() : 24) - 4;
-            GuiUtils.drawModalRectWithCustomSizedTexture(this.width / 2 - this.getWidth() / 2 + 25 + (20 - b) / 2, this.height / 2 - this.getHeight() / 2 + (20 - b) / 2, 0.0f, 0.0f, b, b, (float)b, (float)b);
-            offset = 16;
+    protected void addSetting(final Setting setting, final int x, final int y) {
+        if (setting == null) return; 
+        if (setting.hasValue()) {
+            int maxCols = (this.contentWidth < 480) ? 1 : 2;
+            int colWidth = this.contentWidth / maxCols;
+            Element element = null;
+            Setting.Type t = setting.getType();
+            if (t == null) t = Setting.Type.DEFAULT;
+            switch (t) {
+                case COLOR: {
+                    final AtomicBoolean found = new AtomicBoolean(false);
+                    element = new SettingElementColor(x + 1, y + 1, 10, 10, colWidth - 40, 0, setting, (mainElement, expanded) -> {
+                        if (expanded) {
+                            this.expandScroll(37);
+                        } else {
+                            this.expandScroll(-37);
+                        }
+                        this.elements.forEach(settingElement -> {
+                            if ((settingElement instanceof SettingElement) && (settingElement == mainElement || found.get())) {
+                                found.set(true);
+                                if (settingElement != mainElement) {
+                                    settingElement.addOffsetToY(expanded ? 34 : -34);
+                                }
+                            }
+                        });
+                    }, (module, settingElement) -> setting.setValue(new ColorObject(GuiUtils.getRGB(((SettingElementColor)settingElement).color, ((SettingElementColor)settingElement).alpha), ((SettingElementColor)settingElement).chroma.active, (int)((SettingElementColor)settingElement).chromaSpeed.getDenormalized())), this);
+                    break;
+                }
+                case CHECKBOX: {
+                    element = new SettingElementCheckbox(x + 1, y + 1, 10, 10, setting, (module, settingElement) -> setting.setValue(!setting.getBoolean()), this);
+                    break;
+                }
+                case INT_SLIDER: {
+                    element = new SettingElementSlider(x + 1, y + 4, 75, 5, setting.getRange(0), setting.getRange(1), setting.getRange(2), setting.getInt(), setting, (module, settingElement) -> setting.setValue((int)MathUtil.denormalizeValue(((SettingElementSlider) settingElement).sliderValue, setting.getRange(0), setting.getRange(1), setting.getRange(2))), this);
+                    element.setXOffset((int)Client.titleRenderer.getWidth(setting.getDescription()) + 6);
+                    break;
+                }
+                case FLOAT_SLIDER: {
+                    element = new SettingElementSlider(x + 1, y + 4, 75, 5, setting.getRange(0), setting.getRange(1), setting.getRange(2), setting.getFloat(), setting, (module, settingElement) -> setting.setValue(MathUtil.denormalizeValue(((SettingElementSlider) settingElement).sliderValue, setting.getRange(0), setting.getRange(1), setting.getRange(2))), this);
+                    element.setXOffset((int)Client.titleRenderer.getWidth(setting.getDescription()) + 6);
+                    break;
+                }
+                case KEYBIND: {
+                    element = new SettingElementKeybind(x + 1, y + 1, 10, 10, setting, (s, settingElement) -> setting.setValue(new me.ethan.sceclient.utils.KeyBinding(((SettingElementKeybind) settingElement).keycode)), this);
+                    element.setXOffset((int)(Client.titleRenderer.getWidth(setting.getDescription()) + 4.0f));
+                    break;
+                }
+                case MODE: {
+                    int mode = setting.getInt();
+                    int maxIndex = setting.getValue().size() - 2; 
+                    if (mode < 0) mode = 0;
+                    if (mode > maxIndex) {
+                        mode = Math.max(0, maxIndex);
+                        setting.setValue(mode); 
+                    }
+                    element = new SettingElementMode(x + 1, y + 1, colWidth - 130, 100, 10, mode, setting, (module, settingElement) -> setting.setValue(((SettingElementMode) settingElement).mode), this);
+                    break;
+                }
+                case DEFAULT: {
+                    element = new ElementTextfield(x + 1, y + 1, colWidth - 40, 10, (setting.hasValue() ? setting.getObject().toString() : ""), this) {
+                        @Override
+                        public void keyTyped(char typedChar, int keyCode) {
+                            super.keyTyped(typedChar, keyCode);
+                            setting.setValue(this.getText());
+                        }
+                    };
+                    break;
+                }
+            }
+            if (element != null) {
+                this.elements.add(element);
+            }
         }
-        Client.titleRenderer2.drawString(this.module.displayName.toUpperCase(), this.width / 2.0f - this.getWidth() / 2.0f + 30.0f + offset, this.height / 2.0f - this.getHeight() / 2.0f + 5.0f, new Color(200, 200, 200, 200).getRGB());
-        GuiUtils.drawRect(this.width / 2 - this.getWidth() / 2 + 18, this.height / 2 - this.getHeight() / 2 + 19, this.width / 2 + this.getWidth() / 2, this.height / 2 - this.getHeight() / 2 + 20, new Color(100, 100, 100, 100).getRGB());
-        final ScaledResolution sr = new ScaledResolution(this.mc);
-        final int x = (this.width / 2 - this.getWidth() / 2) * sr.getScaleFactor();
-        final int y = (this.height / 2 - this.getHeight() / 2 + 1) * sr.getScaleFactor();
-        final int xWidth = (this.width / 2 + this.getWidth() / 2) * sr.getScaleFactor() - x;
-        final int yHeight = (this.height / 2 + this.getHeight() / 2 - 20) * sr.getScaleFactor() - y;
-        this.scissorFunc(sr, x, y, xWidth, yHeight);
-        super.drawScreen(mouseX, mouseY, partialTicks);
-        GL11.glDisable(3089);
-        // Draw crosshair editor grid AFTER scissor is off — anchored to bottom-right corner
-        // of the panel so it's always fixed (never scrolls) and stays inside the GUI
+    }
+
+    @Override
+    protected void drawStatic(int mouseX, int mouseY, float partialTicks) {
+        // Title hạ thấp xuống 5px so với mép Content Area để không bị Header che
+        int titleY = 5; 
+        // Lấy tên module - trim nếu quá dài
+        String modName = this.mc.fontRendererObj.trimStringToWidth(this.module.displayName.toUpperCase() + " SETTINGS", this.contentWidth - 40);
+        Client.titleRenderer2.drawString(modName, 
+                this.contentStartX + 20, this.contentStartY + titleY, new Color(200, 200, 200, 255).getRGB());
+        GuiUtils.drawRect(this.contentStartX + 10, this.contentStartY + titleY + 14, this.contentStartX + this.contentWidth - 10, this.contentStartY + titleY + 15, new Color(255, 255, 255, 30).getRGB());
+    }
+
+    @Override
+    protected void drawContent(final int mouseX, final int mouseY, final float partialTicks) {
+        int sc = this.getScrollState();
+        // Cập nhật vị trí Element theo Scroll
+        int i = 0;
+        int maxCols = (this.contentWidth < 480) ? 1 : 2;
+        for (Element e : this.elements) {
+            int r = i / maxCols;
+            int c = i % maxCols;
+            int colX = (c == 0) ? 30 : (this.contentWidth / 2 + 15);
+            if (maxCols == 1) colX = 20;
+            
+            e.setX(this.contentStartX + colX);
+            e.setY(this.contentStartY + this.getRowHeight(r + 2, 28) - sc);
+            i++;
+        }
+        
         if (this.module instanceof me.ethan.sceclient.features.modules.CrosshairModule) {
             me.ethan.sceclient.features.modules.CrosshairModule cm = (me.ethan.sceclient.features.modules.CrosshairModule)this.module;
             int cell = cm.customCellSize.getInt();
             int total = cell * 5;
-            int panelRight  = this.width / 2 + this.getWidth() / 2;
-            int panelBottom = this.height / 2 + this.getHeight() / 2;
-            this.gridCellSize = cell;
-            this.gridLeft = panelRight - total - 12;
-            this.gridTop  = panelBottom - total - 22;
-            // small label above
-            Client.textRenderer.drawString("Custom", this.gridLeft, this.gridTop - Client.textRenderer.FONT_HEIGHT - 2, new java.awt.Color(180, 180, 180, 200).getRGB());
-            // outer border
-            GuiUtils.drawRect(this.gridLeft - 2, this.gridTop - 2, this.gridLeft + total + 2, this.gridTop + total + 2, new Color(20, 20, 20, 230).getRGB());
-            for (int row = 0; row < 5; row++) {
-                for (int col = 0; col < 5; col++) {
-                    int gx = this.gridLeft + col * cell;
-                    int gy = this.gridTop + row * cell;
-                    GuiUtils.drawRect(gx + 1, gy + 1, gx + cell - 1, gy + cell - 1, new Color(55, 55, 55, 240).getRGB());
-                    if (cm.customPattern[row][col]) {
-                        GuiUtils.drawRect(gx + 1, gy + 1, gx + cell - 1, gy + cell - 1, new Color(240, 240, 240, 255).getRGB());
+            int panelRight  = this.startX + this.windowWidth;
+            int panelBottom = this.startY + this.windowHeight;
+            this.gridLeft = panelRight - total - 20;
+            this.gridTop  = panelBottom - total - 25 - sc; 
+            
+            if (this.gridTop > this.contentStartY + 40) { // Chỉ vẽ nếu không bay quá Header
+                Client.textRenderer.drawString("Custom Shape", this.gridLeft, this.gridTop - Client.textRenderer.FONT_HEIGHT - 2, new Color(180, 180, 180, 200).getRGB());
+                GuiUtils.drawRect(this.gridLeft - 2, this.gridTop - 2, this.gridLeft + total + 2, this.gridTop + total + 2, new Color(20, 20, 20, 230).getRGB());
+                for (int r = 0; r < 5; r++) {
+                    for (int cl = 0; cl < 5; cl++) {
+                        int gx = this.gridLeft + cl * cell;
+                        int gy = this.gridTop + r * cell;
+                        GuiUtils.drawRect(gx + 1, gy + 1, gx + cell - 1, gy + cell - 1, new Color(55, 55, 55, 240).getRGB());
+                        if (cm.customPattern[r][cl]) {
+                            GuiUtils.drawRect(gx + 1, gy + 1, gx + cell - 1, gy + cell - 1, new Color(240, 240, 240, 255).getRGB());
+                        }
+                        if (mouseX >= gx && mouseX < gx + cell && mouseY >= gy && mouseY < gy + cell) {
+                            GuiUtils.drawRect(gx + 1, gy + 1, gx + cell - 1, gy + cell - 1, new Color(255, 255, 255, 40).getRGB());
+                        }
                     }
-                    if (mouseX >= gx && mouseX < gx + cell && mouseY >= gy && mouseY < gy + cell) {
-                        GuiUtils.drawRect(gx + 1, gy + 1, gx + cell - 1, gy + cell - 1, new Color(255, 255, 255, 40).getRGB());
-                    }
-                    GuiUtils.drawRect(gx, gy, gx + cell, gy + 1, new Color(0, 0, 0, 200).getRGB());
-                    GuiUtils.drawRect(gx, gy + cell - 1, gx + cell, gy + cell, new Color(0, 0, 0, 200).getRGB());
-                    GuiUtils.drawRect(gx, gy, gx + 1, gy + cell, new Color(0, 0, 0, 200).getRGB());
-                    GuiUtils.drawRect(gx + cell - 1, gy, gx + cell, gy + cell, new Color(0, 0, 0, 200).getRGB());
                 }
             }
         }
     }
-    
-    @Override
-    public void onGuiClosed() {
-        super.onGuiClosed();
-        ModuleConfig.INSTANCE.saveConfig();
-    }
 
     @Override
-    protected void mouseClicked(final int mouseX, final int mouseY, final int mouseButton) throws java.io.IOException {
-        super.mouseClicked(mouseX, mouseY, mouseButton);
+    protected void mouseClickedContent(int mouseX, int mouseY, int mouseButton) throws IOException {
         if (this.module instanceof me.ethan.sceclient.features.modules.CrosshairModule && mouseButton == 0) {
             me.ethan.sceclient.features.modules.CrosshairModule cm = (me.ethan.sceclient.features.modules.CrosshairModule)this.module;
             int cell = cm.customCellSize.getInt();
@@ -129,9 +215,15 @@ public class GuiModuleSettings extends SettingsBase
             }
         }
     }
+
+    @Override
+    public void onGuiClosed() {
+        super.onGuiClosed();
+        ModuleConfig.INSTANCE.saveConfig();
+    }
     
-    private double getRowHeight(double row, final int buttonHeight) {
+    private int getRowHeight(int row, final int buttonHeight) {
         --row;
-        return this.height / 2.0f - this.getHeight() / 2.0f + 25.0f + row * buttonHeight;
+        return 15 + row * buttonHeight;
     }
 }

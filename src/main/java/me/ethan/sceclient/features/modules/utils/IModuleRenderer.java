@@ -13,7 +13,7 @@ public abstract class IModuleRenderer extends Module
     }
     
     public IModuleRenderer(final String displayName, final int textureIndex) {
-        super(displayName, textureIndex);
+        super(displayName, Module.Category.RENDER, textureIndex);
         this.mc = Minecraft.getMinecraft();
     }
     

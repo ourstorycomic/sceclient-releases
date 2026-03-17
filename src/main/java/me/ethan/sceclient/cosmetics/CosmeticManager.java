@@ -25,11 +25,13 @@ public class CosmeticManager
     public final List<Cosmetic> vests = new ArrayList<>();
     public final List<Cosmetic> masks = new ArrayList<>();
     public final List<Cosmetic> backpacks = new ArrayList<>();
+    public final List<Cosmetic> animations = new ArrayList<>();
 
     public Cosmetic selectedCloth = null;
     public Cosmetic selectedVest = null;
     public Cosmetic selectedMask = null;
     public Cosmetic selectedBackpack = null;
+    public Cosmetic selectedAnimation = null;
 
     /** UUID -> cosmetics selected by other clients using SCE-Client. */
     public final java.util.concurrent.ConcurrentHashMap<String, SelectedCosmetics> playerCosmetics
@@ -57,6 +59,13 @@ public class CosmeticManager
         vests.add(new Cosmetic("None", null, null));
         masks.add(new Cosmetic("None", null, null));
         backpacks.add(new Cosmetic("None", null, null));
+        animations.add(new Cosmetic("None", null, null));
+        
+        // Thêm các Animation Kills
+        animations.add(new Cosmetic("Pistol Kill", null, null));
+        animations.add(new Cosmetic("Tactical Kill", null, null));
+        animations.add(new Cosmetic("Lightning", null, null));
+        animations.add(new Cosmetic("Blood Explosion", null, null));
 
         clothes.add(new Cosmetic("USMC Marine", new ResourceLocation("sceclient:textures/models/usmc.png"), new USMC()));
         clothes.add(new Cosmetic("USMC Forest", new ResourceLocation("sceclient:textures/models/militaryuniformforest.png"), new USMC()));
@@ -94,6 +103,10 @@ public class CosmeticManager
     public static void init() {
         Client.info("Initializing connection...", new Object[0]);
         final Database.Connection connection = Database.INSTANCE.initConnection();
+        if (connection == null) {
+            Client.error("Could not initialize database connection for cosmetics!");
+            return;
+        }
         try {
             final PreparedStatement statement = connection.prepareStatement("SELECT * FROM `cosmetics`");
             try {
@@ -169,9 +182,13 @@ public class CosmeticManager
                 selectedCloth    != null ? selectedCloth.name    : "None",
                 selectedVest     != null ? selectedVest.name     : "None",
                 selectedMask     != null ? selectedMask.name     : "None",
-                selectedBackpack != null ? selectedBackpack.name : "None"
+                selectedBackpack != null ? selectedBackpack.name : "None",
+                selectedAnimation != null ? selectedAnimation.name : "None"
             );
         }
+        
+        // Cập nhật TacticalKillManager nếu có liên quan
+        me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.updateFromSelection();
     }
 
     /** Sends current cosmetic selections to the WS server for relay to other clients. */
@@ -188,6 +205,7 @@ public class CosmeticManager
             msg.addProperty("vest",     selectedVest     != null ? selectedVest.name     : "None");
             msg.addProperty("mask",     selectedMask     != null ? selectedMask.name     : "None");
             msg.addProperty("backpack", selectedBackpack != null ? selectedBackpack.name : "None");
+            msg.addProperty("animation", selectedAnimation != null ? selectedAnimation.name : "None");
 
             ClientConnection ws = Client.wsConnection;
             if (ws != null && ws.isOpen()) {
@@ -206,8 +224,9 @@ public class CosmeticManager
         String vest      = msg.has("vest")     ? msg.get("vest").getAsString()     : "None";
         String mask      = msg.has("mask")     ? msg.get("mask").getAsString()     : "None";
         String backpack  = msg.has("backpack") ? msg.get("backpack").getAsString() : "None";
+        String animation = msg.has("animation") ? msg.get("animation").getAsString() : "None";
         if (uuid == null || uuid.isEmpty()) return;
-        playerCosmetics.put(uuid, new SelectedCosmetics(cloth, vest, mask, backpack));
+        playerCosmetics.put(uuid, new SelectedCosmetics(cloth, vest, mask, backpack, animation));
     }
 
     /**
@@ -252,7 +271,8 @@ public class CosmeticManager
                 String vest     = row.has("vest")     ? row.get("vest").getAsString()     : "None";
                 String mask     = row.has("mask")     ? row.get("mask").getAsString()     : "None";
                 String backpack = row.has("backpack") ? row.get("backpack").getAsString() : "None";
-                playerCosmetics.put(uuid, new SelectedCosmetics(cloth, vest, mask, backpack));
+                String animation = row.has("animation") ? row.get("animation").getAsString() : "None";
+                playerCosmetics.put(uuid, new SelectedCosmetics(cloth, vest, mask, backpack, animation));
                 // Mark as detected so the nametag badge renders (Supabase row = SCE-Client user)
                 try {
                     me.ethan.sceclient.utils.SceClientDetector.INSTANCE.markDetected(
@@ -301,12 +321,14 @@ public class CosmeticManager
         public final String vestName;
         public final String maskName;
         public final String backpackName;
+        public final String animationName;
 
-        public SelectedCosmetics(String clothName, String vestName, String maskName, String backpackName) {
+        public SelectedCosmetics(String clothName, String vestName, String maskName, String backpackName, String animationName) {
             this.clothName    = clothName;
             this.vestName     = vestName;
             this.maskName     = maskName;
             this.backpackName = backpackName;
+            this.animationName = animationName;
         }
     }
 }

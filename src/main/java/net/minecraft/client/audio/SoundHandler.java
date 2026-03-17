@@ -61,6 +61,9 @@ public class SoundHandler implements IResourceManagerReloadListener, ITickable
         this.sndManager.reloadSoundSystem();
         this.sndRegistry.clearMap();
 
+        // Debug: log which domains are available when reloading sounds
+        logger.info("SoundHandler reload resource domains: {}", resourceManager.getResourceDomains());
+
         for (String s : resourceManager.getResourceDomains())
         {
             try

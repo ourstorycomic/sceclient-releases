@@ -36,11 +36,7 @@ public class ToggleSprintModule extends DefaultModuleRenderer
         // Never sprint while InvMove is active — sprinting while an inventory
         // is open triggers Polar's "movement during container" check, which
         // causes the server to reject C0E WindowClick (items snap back).
-        boolean invMoveActive = me.ethan.sceclient.features.modules.InvMoveModule.INSTANCE != null
-            && me.ethan.sceclient.config.ModuleConfig.INSTANCE.isEnabled(
-                   me.ethan.sceclient.features.modules.InvMoveModule.INSTANCE)
-            && this.mc.currentScreen != null
-            && !(this.mc.currentScreen instanceof net.minecraft.client.gui.GuiChat);
+        boolean invMoveActive = false;
         if (invMoveActive) {
             this.mc.thePlayer.setSprinting(false);
             return;

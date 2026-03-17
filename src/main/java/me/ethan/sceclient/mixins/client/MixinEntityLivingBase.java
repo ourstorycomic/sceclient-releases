@@ -9,6 +9,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import me.ethan.sceclient.features.tacticalkill.KillAnimationHandler;
 import me.ethan.sceclient.utils.KillTracker;
 
 /**
@@ -38,7 +40,15 @@ public class MixinEntityLivingBase {
 
         if (killer instanceof EntityPlayerSP) {
             String victimName = ((EntityPlayer) self).getName();
-            KillTracker.recordKill(victimName);
+            KillTracker.recordKill(victimName, (EntityPlayer) self);
+        }
+    }
+    
+    @Inject(method = "attackEntityFrom", at = @At("HEAD"))
+    private void onAttackEntityFrom(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        EntityLivingBase self = (EntityLivingBase) (Object) this;
+        if (self == Minecraft.getMinecraft().thePlayer) {
+            KillAnimationHandler.INSTANCE.onPlayerDamaged();
         }
     }
 }

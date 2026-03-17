@@ -33,6 +33,13 @@ compileJava.options.fork = true
 compileJava.options.forkOptions.memoryMaximumSize = '2g'
 compileJava.options.failOnError = true
 
+// Ép trình biên dịch dùng chuẩn Java 8 (Fix lỗi NoSuchMethodError ByteBuffer.flip)
+if (JavaVersion.current().isJava9Compatible()) {
+    tasks.withType(JavaCompile) {
+        options.compilerArgs += ['--release', '8']
+    }
+}
+
 minecraft {
     version = "1.8.9"
     tweakClass = "me.ethan.sceclient.launch.sceclientTweaker"
@@ -126,16 +133,12 @@ dependencies {
     // simple JSON parsing
     embed 'org.json:json:20200518'
     compile 'org.json:json:20200518'
+    embed 'mysql:mysql-connector-java:8.0.28'
 }
 
 mixin {
     defaultObfuscationEnv = "notch"
     add sourceSets.main, "mixins.sceclient.refmap.json"
-}
-
-processResources {
-    from("src/main/resources")
-    into("${buildDir}/classes/main")
 }
 
 jar {
@@ -232,3 +235,19 @@ tasks.runClient.executable 'C:/Program Files/Java/jre1.8.0_481/bin/java.exe'
 // reobfJar fails on Java 9+ class files inside embedded deps (ASM too old).
 // Not needed in the dev tweaker environment.
 reobfJar.enabled = false
+
+task runClient2(type: JavaExec) {
+    doFirst {
+        workingDir.mkdirs()
+    }
+}
+
+afterEvaluate {
+    runClient2.dependsOn tasks.runClient.dependsOn
+    runClient2.classpath = tasks.runClient.classpath
+    runClient2.main = tasks.runClient.main
+    runClient2.workingDir = file('run2')
+    runClient2.jvmArgs = tasks.runClient.jvmArgs
+    runClient2.args = tasks.runClient.args.collect { it == 'SCEClientUser' ? 'Player2' : it }
+    runClient2.executable = tasks.runClient.executable
+}

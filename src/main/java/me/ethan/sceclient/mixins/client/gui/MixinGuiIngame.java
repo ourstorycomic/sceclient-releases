@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
 import net.minecraft.init.Items;
+// Fixed: Sử dụng init.Items chuẩn của 1.8.9
 import me.ethan.sceclient.*;
 import me.ethan.sceclient.config.*;
 import me.ethan.sceclient.features.modules.*;
@@ -182,31 +183,5 @@ public class MixinGuiIngame extends Gui {
         }
 
         GlStateManager.popMatrix();
-    }
-
-    /**
-     * When holding a bow, draws §7Arrows: §eN above the item-name tooltip area
-     * (centred at the bottom of the screen).
-     */
-    @Inject(method = "renderGameOverlay", at = @At("RETURN"))
-    private void renderBowArrowCount(float partialTicks, CallbackInfo ci) {
-        if (this.mc.thePlayer == null) return;
-        ItemStack held = this.mc.thePlayer.getHeldItem();
-        if (held == null || !(held.getItem() instanceof ItemBow)) return;
-        int arrowCount = 0;
-        for (int i = 0; i < this.mc.thePlayer.inventory.getSizeInventory(); i++) {
-            ItemStack stack = this.mc.thePlayer.inventory.getStackInSlot(i);
-            if (stack != null && stack.getItem() == Items.arrow) {
-                arrowCount += stack.stackSize;
-            }
-        }
-        ScaledResolution sr = new ScaledResolution(this.mc);
-        int sw = sr.getScaledWidth();
-        int sh = sr.getScaledHeight();
-        String text = "\u00a77Arrows: \u00a7e" + arrowCount;
-        int fontH = this.mc.fontRendererObj.FONT_HEIGHT;
-        this.mc.fontRendererObj.drawStringWithShadow(text,
-                (float)((sw - this.mc.fontRendererObj.getStringWidth(text)) / 2),
-                sh - 59 + fontH + 2, 0xFFFFFF);
     }
 }

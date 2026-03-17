@@ -26,6 +26,7 @@ public class CosmeticConfig extends Config {
         json.addProperty("vest",     cosmeticName(cm.selectedVest));
         json.addProperty("mask",     cosmeticName(cm.selectedMask));
         json.addProperty("backpack", cosmeticName(cm.selectedBackpack));
+        json.addProperty("animation", cosmeticName(cm.selectedAnimation));
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(this.configFile))) {
             writer.write(new GsonBuilder().setPrettyPrinting().create().toJson(json));
@@ -45,6 +46,10 @@ public class CosmeticConfig extends Config {
         getNonNull(json, "vest",     el -> cm.selectedVest     = cm.findCosmetic(cm.vests,     el.getAsString()));
         getNonNull(json, "mask",     el -> cm.selectedMask     = cm.findCosmetic(cm.masks,     el.getAsString()));
         getNonNull(json, "backpack", el -> cm.selectedBackpack = cm.findCosmetic(cm.backpacks, el.getAsString()));
+        getNonNull(json, "animation", el -> cm.selectedAnimation = cm.findCosmetic(cm.animations, el.getAsString()));
+        
+        // Sync to manager
+        me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.updateFromSelection();
     }
 
     private static String cosmeticName(CosmeticManager.Cosmetic c) {

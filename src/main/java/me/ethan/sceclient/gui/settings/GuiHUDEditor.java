@@ -5,6 +5,7 @@ import me.ethan.sceclient.gui.*;
 import me.ethan.sceclient.gui.GuiScreen;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.*;
+import net.minecraft.client.renderer.GlStateManager;
 import me.ethan.sceclient.features.*;
 import me.ethan.sceclient.config.*;
 import org.lwjgl.input.*;
@@ -15,6 +16,7 @@ import me.ethan.sceclient.gui.elements.*;
 import java.util.*;
 import java.awt.*;
 import me.ethan.sceclient.gui.utils.*;
+import net.minecraft.util.ResourceLocation;
 import java.io.*;
 
 public class GuiHUDEditor extends GuiScreen
@@ -28,6 +30,8 @@ public class GuiHUDEditor extends GuiScreen
     private ScaledResolution sr;
     private final net.minecraft.client.gui.GuiScreen parentScreen;
     
+    private final ResourceLocation logoLocation = new ResourceLocation("sceclient/icons/logo.png");
+    
     public GuiHUDEditor(final net.minecraft.client.gui.GuiScreen parentScreen) {
         this.parentScreen = parentScreen;
     }
@@ -36,6 +40,8 @@ public class GuiHUDEditor extends GuiScreen
     public void initGui() {
         super.initGui();
         this.sr = new ScaledResolution(Minecraft.getMinecraft());
+        
+        // Modules location elements (for drag & drop)
         this.elements.clear();
         for (final Module module : ModuleManager.INSTANCE.modules) {
             if (module.isRender() && ModuleConfig.INSTANCE.isEnabled(module)) {
@@ -48,13 +54,40 @@ public class GuiHUDEditor extends GuiScreen
                 }));
             }
         }
+        
         this.components.clear();
-        this.components.add(new ComponentToolbar(this.width / 2 - 36, this.height - 25, this.width / 2 + 36, this.height - 7, 13, 14, ComponentToolbar.Layout.HORIZONTAL).setOffset(2, 2).required(new ElementButtonIcon(14, 14, "icons/home.png", element -> this.mc.displayGuiScreen(this.parentScreen)), ComponentToolbar.Position.POSITIVE).optional(new ElementButtonIcon(14, 14, "icons/edit.png", element -> {}), ComponentToolbar.Position.POSITIVE, false).optional(new ElementButtonIcon(14, 14, "icons/settings.png", element -> {}), ComponentToolbar.Position.POSITIVE, false));
+        this.buttonList.clear();
+        
+        // Thêm 3 nút điều hướng mới ở gần logo trung tâm
+        int btnW = 90;
+        int btnH = 20;
+        int spacing = 10;
+        int totalW = btnW * 3 + spacing * 2;
+        int startX = this.width / 2 - totalW / 2;
+        int yPos = this.height / 2 + 70; // Dưới logo 1 chút
+        
+        this.buttonList.add(new GuiButton(0, startX, yPos, btnW, btnH, "< COSMETIC"));
+        this.buttonList.add(new GuiButton(1, startX + btnW + spacing, yPos, btnW, btnH, "MODULES"));
+        this.buttonList.add(new GuiButton(2, startX + (btnW + spacing) * 2, yPos, btnW, btnH, "X (CLOSE)"));
     }
     
     @Override
     public void drawScreen(final int mouseX, final int mouseY, final float partialTicks) {
-        GuiUtils.drawRect(0, 0, this.width, this.height, new Color(0, 0, 0, 100).getRGB());
+        // Draw centered logo (Mờ mờ để ko rối)
+        int logoSize = 100;
+        GlStateManager.enableBlend();
+        GlStateManager.color(1f, 1f, 1f, 0.25f);
+        this.mc.getTextureManager().bindTexture(logoLocation);
+        net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(
+            this.width / 2 - logoSize / 2, 
+            this.height / 2 - logoSize / 2 - 10, 
+            0, 0, logoSize, logoSize, logoSize, logoSize
+        );
+        GlStateManager.color(1f, 1f, 1f, 1f);
+
+        // Nền tối xíu
+        GuiUtils.drawRect(0, 0, this.width, this.height, new Color(0, 0, 0, 40).getRGB());
+
         if (this.dragging != null && Mouse.isButtonDown(0)) {
             this.updateModulePosition(mouseX, mouseY);
         }
@@ -66,28 +99,28 @@ public class GuiHUDEditor extends GuiScreen
     }
     
     @Override
+    protected void actionPerformed(GuiButton button) throws IOException {
+        super.actionPerformed(button);
+        if (button.id == 0) {
+            this.mc.displayGuiScreen(new me.ethan.sceclient.cosmetics.gui.GuiCosmetics(this.parentScreen));
+        } else if (button.id == 1) {
+            this.mc.displayGuiScreen(new GuiModules(this.parentScreen, -1));
+        } else if (button.id == 2) {
+            this.mc.displayGuiScreen(this.parentScreen);
+        }
+    }
+    
+    @Override
     protected void keyTyped(final char typedChar, final int keyCode) throws IOException {
         super.keyTyped(typedChar, keyCode);
         if (GuiHUDEditor.lastDragging != null) {
             float xOffset = 0.0f;
             float yOffset = 0.0f;
             switch (keyCode) {
-                case 203: {
-                    --xOffset;
-                    break;
-                }
-                case 205: {
-                    ++xOffset;
-                    break;
-                }
-                case 200: {
-                    --yOffset;
-                    break;
-                }
-                case 208: {
-                    ++yOffset;
-                    break;
-                }
+                case 203: { --xOffset; break; }
+                case 205: { ++xOffset; break; }
+                case 200: { --yOffset; break; }
+                case 208: { ++yOffset; break; }
             }
             final float x = ModuleConfig.INSTANCE.getPosition(GuiHUDEditor.lastDragging).getX() + xOffset;
             final float y = ModuleConfig.INSTANCE.getPosition(GuiHUDEditor.lastDragging).getY() + yOffset;

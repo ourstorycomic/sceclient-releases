@@ -1,18 +1,19 @@
 {
   "welcome": {
     "sounds": [
-      {
-        "name": "sceclient:welcome",
-        "stream": false
-      }
+      "welcome"
     ]
   },
   "bgmusic": {
     "sounds": [
-      {
-        "name": "sceclient:bgmusic",
-        "stream": true
-      }
-    ]
+      "bgmusic"
+    ],
+    "stream": true
+  },
+  "bgmusicsao": {
+    "sounds": [
+      "bgmusicsao"
+    ],
+    "stream": true
   }
 }

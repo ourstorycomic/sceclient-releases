@@ -55,6 +55,10 @@ public class SupabaseClient {
 
     public boolean isReady() { return ready; }
 
+    public String getUrl() { return url; }
+
+    public String getAnonKey() { return anonKey; }
+
     // ── Public API ────────────────────────────────────────────────────────────
 
     /**

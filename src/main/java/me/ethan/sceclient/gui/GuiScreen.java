@@ -9,6 +9,8 @@ import java.util.concurrent.*;
 import org.lwjgl.opengl.*;
 import me.ethan.sceclient.gui.elements.*;
 import net.minecraft.client.gui.*;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.input.Keyboard;
 import me.ethan.sceclient.gui.settings.*;
 
 public abstract class GuiScreen extends net.minecraft.client.gui.GuiScreen
@@ -16,7 +18,7 @@ public abstract class GuiScreen extends net.minecraft.client.gui.GuiScreen
     public final List<Element> elements;
     public final List<Component> components;
     private ScheduledExecutorService executorService;
-    private GuiScrolling scroll;
+    protected GuiScrolling scroll;
     private int xPosition;
     private int yPosition;
     private int scissorX;
@@ -61,10 +63,10 @@ public abstract class GuiScreen extends net.minecraft.client.gui.GuiScreen
     }
     
     public void handleMouseInput() throws IOException {
-        super.handleMouseInput();
         if (this.scroll != null && this.enableInput) {
             this.scroll.handleMouseInput();
         }
+        super.handleMouseInput();
     }
     
     public void drawScreen(final int mouseX, final int mouseY, final float partialTicks) {
@@ -108,6 +110,28 @@ public abstract class GuiScreen extends net.minecraft.client.gui.GuiScreen
             return;
         });
         this.components.forEach(component -> component.render(mouseX, mouseY, partialTicks));
+        
+        // Hỗ trợ vừa di chuyển vừa sử dụng Menu Client
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer != null && me.ethan.sceclient.features.SettingsManager.INSTANCE.moveInGui.getBoolean()) {
+            this.allowUserInput = true; // Kích hoạt biến nhận Input của Vanilla
+            net.minecraft.client.settings.KeyBinding[] moveKeys = {
+                mc.gameSettings.keyBindForward, mc.gameSettings.keyBindBack,
+                mc.gameSettings.keyBindLeft, mc.gameSettings.keyBindRight,
+                mc.gameSettings.keyBindJump
+            };
+            for (net.minecraft.client.settings.KeyBinding key : moveKeys) {
+                int keyCode = key.getKeyCode();
+                boolean isDown = keyCode < 0 ? org.lwjgl.input.Mouse.isButtonDown(keyCode + 100) : Keyboard.isKeyDown(keyCode);
+                net.minecraft.client.settings.KeyBinding.setKeyBindState(keyCode, isDown);
+            }
+            if (Keyboard.isKeyDown(Keyboard.KEY_UP)) mc.thePlayer.rotationPitch -= 2.5f;
+            if (Keyboard.isKeyDown(Keyboard.KEY_DOWN)) mc.thePlayer.rotationPitch += 2.5f;
+            if (Keyboard.isKeyDown(Keyboard.KEY_LEFT)) mc.thePlayer.rotationYaw -= 2.5f;
+            if (Keyboard.isKeyDown(Keyboard.KEY_RIGHT)) mc.thePlayer.rotationYaw += 2.5f;
+        } else {
+            this.allowUserInput = false;
+        }
     }
     
     protected void scissorFunc(final ScaledResolution sr, final int x, final int y, final int width, final int height) {

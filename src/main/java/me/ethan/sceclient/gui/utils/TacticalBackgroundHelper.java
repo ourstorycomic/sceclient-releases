@@ -37,6 +37,16 @@ public class TacticalBackgroundHelper {
             GlStateManager.disableBlend();
         }
         drawOverlay(w, h);
+
+        // Draw dimmed logo in center (matches GuiTacticalMainMenu & MixinGuiScreen)
+        GlStateManager.pushMatrix();
+        GlStateManager.enableBlend();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 0.1F);
+        mc.getTextureManager().bindTexture(new net.minecraft.util.ResourceLocation("sceclient/icons/logo.png"));
+        int logoW = 256, logoH = 128;
+        Gui.drawModalRectWithCustomSizedTexture((w - logoW) / 2, (h - logoH) / 2, 0, 0, logoW, logoH, logoW, logoH);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.popMatrix();
     }
 
     /**

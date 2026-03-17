@@ -74,7 +74,8 @@ public class MixinRenderEntityItem {
         if (entity.onGround) { 
             entity.rotationPitch = 0.0f;
         } else {
-            entity.rotationPitch = (entity.ticksExisted + partialTicks) * 4.0f;
+            // Fixed: Sử dụng getAge() thay vì biến age (private)
+            entity.rotationPitch = (entity.getAge() + partialTicks) * 4.0f;
         }
 
         // ── texture / blend state ─────────────────────────────────────────────

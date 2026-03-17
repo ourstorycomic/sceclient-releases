@@ -28,7 +28,7 @@ import java.net.UnknownHostException;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-
+import java.util.concurrent.ThreadPoolExecutor;
 /**
  * Custom Multiplayer screen matching GuiTacticalMainMenu visual style.
  * Includes account dropdown (disabled when in-game) and live server pinging.
@@ -68,6 +68,11 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
 
     // Button IDs
     private static final int B_JOIN=0,B_DIRECT=1,B_ADD=2,B_EDIT=3,B_DELETE=4,B_REFRESH=5,B_CANCEL=6;
+    
+    // State tracking for confirmClicked
+    private boolean addingServer = false;
+    private boolean directConnecting = false;
+    private ServerData pendingServerData = null;
 
     public GuiCustomMultiplayer(net.minecraft.client.gui.GuiScreen parent) {
         this.parentScreen = parent;
@@ -136,15 +141,25 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
                     joinServer(serverList.getServerData(selectedIndex));
                 break;
             case B_DIRECT:
-                mc.displayGuiScreen(new net.minecraft.client.gui.GuiScreenServerList(this, new ServerData("", "", false)));
+                directConnecting = true;
+                addingServer = false;
+                pendingServerData = new ServerData("", "", false);
+                mc.displayGuiScreen(new net.minecraft.client.gui.GuiScreenServerList(this, pendingServerData));
                 break;
             case B_ADD:
+                addingServer = true;
+                directConnecting = false;
                 selectedIndex = -1;
-                mc.displayGuiScreen(new GuiScreenAddServer(this, new ServerData("", "", false)));
+                pendingServerData = new ServerData("", "", false);
+                mc.displayGuiScreen(new net.minecraft.client.gui.GuiScreenAddServer(this, pendingServerData));
                 break;
             case B_EDIT:
-                if (selectedIndex >= 0 && selectedIndex < n)
-                    mc.displayGuiScreen(new GuiScreenAddServer(this, serverList.getServerData(selectedIndex)));
+                if (selectedIndex >= 0 && selectedIndex < n) {
+                    addingServer = false;
+                    directConnecting = false;
+                    pendingServerData = serverList.getServerData(selectedIndex);
+                    mc.displayGuiScreen(new net.minecraft.client.gui.GuiScreenAddServer(this, pendingServerData));
+                }
                 break;
             case B_DELETE:
                 if (selectedIndex >= 0 && selectedIndex < n) {
@@ -167,29 +182,57 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
         }
     }
 
-    /** Called by GuiScreenAddServer Done/Cancel. */
+    /** Called by GuiScreenAddServer and GuiScreenServerList. */
     @Override
     public void confirmClicked(boolean result, int id) {
-        this.serverList.loadServerList();
+        if (result && pendingServerData != null) {
+            if (addingServer) {
+                // Add new server to list
+                serverList.addServerData(pendingServerData);
+                serverList.saveServerList();
+                addingServer = false;
+            } else if (directConnecting) {
+                // Join server directly
+                directConnecting = false;
+                joinServer(pendingServerData);
+                return; // Don't switch GUI, joinServer handles it
+            }
+        }
+        // Reset state
+        addingServer = false;
+        directConnecting = false;
+        pendingServerData = null;
+        
+        // Reload and refresh
+        serverList.loadServerList();
         selectedIndex = -1;
         updateButtonState();
-        if (result) refreshPings();
+        refreshPings();
         mc.displayGuiScreen(this);
     }
 
     private void joinServer(ServerData server) {
-        if (mc.theWorld != null) mc.theWorld.sendQuittingDisconnectingPacket();
-        NetHandlerPlayClient nh = mc.getNetHandler();
-        if (nh != null) nh.getNetworkManager().closeChannel(new ChatComponentText(""));
+        if (this.mc.theWorld != null) {
+            this.mc.theWorld.sendQuittingDisconnectingPacket();
+            this.mc.loadWorld(null); // Rất quan trọng: Dọn sạch World cũ để tránh lỗi state/disconnect khi sang server mới
+        } else if (this.mc.getNetHandler() != null) {
+            this.mc.getNetHandler().getNetworkManager().closeChannel(new ChatComponentText(""));
+        }
         mc.displayGuiScreen(new GuiConnecting(this, mc, server));
     }
 
     // ── Pinging ───────────────────────────────────────────────────────────
 
     private void refreshPings() {
-        new Thread(() -> {
-            for (int i = 0; i < serverList.countServers(); i++) {
-                ServerData sd = serverList.getServerData(i);
+        for (int i = 0; i < serverList.countServers(); i++) {
+            ServerData sd = serverList.getServerData(i);
+            
+            // Set trạng thái hiển thị thành "Pinging..." trước khi lấy dữ liệu
+            sd.pingToServer = -2L;
+            sd.serverMOTD = "";
+            sd.populationInfo = "";
+            
+            new Thread(() -> {
                 try {
                     oldServerPinger.ping(sd);
                 } catch (UnknownHostException e) {
@@ -199,8 +242,8 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
                     sd.pingToServer = -1L;
                     sd.serverMOTD = EnumChatFormatting.DARK_RED + "Can't connect to server.";
                 }
-            }
-        }, "ServerPingerThread").start();
+            }).start();
+        }
     }
 
     private void checkIcons() {
@@ -254,8 +297,9 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
         TacticalBackgroundHelper.drawBackground(mc, width, height);
         checkIcons();
 
+        int theme = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor() & 0x00FFFFFF;
         drawRect(0, 0, width, 35, 0x88000000);
-        drawRect(0, 35, width, 36, 0x4400CCCC);
+        drawRect(0, 35, width, 36, 0x44000000 | theme);
 
         // Removed "Multiplayer Server List" title to save space on small screens
 
@@ -287,8 +331,8 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
             int tw = fontRendererObj.getStringWidth(tip) + 8;
             int tx = Math.min(tooltipX + 4, width - tw - 2), ty = tooltipY - 16;
             drawRect(tx-2, ty-2, tx+tw, ty+10, 0xEE000000);
-            drawRect(tx-2, ty-2, tx+tw, ty-1,  0xFF00CCCC);
-            fontRendererObj.drawStringWithShadow(tip, tx+2, ty, 0xFF00CCCC);
+            drawRect(tx-2, ty-2, tx+tw, ty-1,  0xFF000000 | theme);
+            fontRendererObj.drawStringWithShadow(tip, tx+2, ty, 0xFF000000 | theme);
         }
     }
 
@@ -300,11 +344,12 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
         scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, n - maxRows)));
         int pingColX = tableX + colInfoW + COL_ONLINE_W;
 
+        int theme = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor() & 0x00FFFFFF;
         drawRect(tableX, tableY, tableX+tableW, tableY+headerH, 0xCC000000);
-        drawRect(tableX, tableY, tableX+1, tableY+headerH+maxRows*ROW_H, 0xFF00CCCC);
-        drawRect(tableX, tableY, tableX+tableW, tableY+1, 0xFF00CCCC);
-        drawRect(tableX+tableW-1, tableY, tableX+tableW, tableY+headerH+maxRows*ROW_H, 0x4400CCCC);
-        drawRect(tableX, tableY+headerH, tableX+tableW, tableY+headerH+1, 0x4400CCCC);
+        drawRect(tableX, tableY, tableX+1, tableY+headerH+maxRows*ROW_H, 0xFF000000 | theme);
+        drawRect(tableX, tableY, tableX+tableW, tableY+1, 0xFF000000 | theme);
+        drawRect(tableX+tableW-1, tableY, tableX+tableW, tableY+headerH+maxRows*ROW_H, 0x44000000 | theme);
+        drawRect(tableX, tableY+headerH, tableX+tableW, tableY+headerH+1, 0x44000000 | theme);
 
         fontRendererObj.drawStringWithShadow("Server Info / MOTD", tableX+ICON_SIZE+10, tableY+6, 0xCCCCCC);
         fontRendererObj.drawStringWithShadow("Online", tableX+colInfoW+4, tableY+6, 0xCCCCCC);
@@ -318,7 +363,7 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
             
             // Background
             drawRect(tableX + 1, ry, tableX + tableW - 1, ry + ROW_H, sel ? 0x99003333 : hov ? 0x55001A1A : i % 2 == 0 ? 0x44000000 : 0x33111111);
-            if (sel) drawRect(tableX, ry, tableX + 2, ry + ROW_H, 0xFF00CCCC);
+            if (sel) drawRect(tableX, ry, tableX + 2, ry + ROW_H, 0xFF000000 | theme);
 
             // Icon
             int ix = tableX + 4, iy = ry + (ROW_H - ICON_SIZE) / 2;
@@ -361,7 +406,7 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
             drawRect(tableX + 1, ry + ROW_H - 1, tableX + tableW - 1, ry + ROW_H, 0x22FFFFFF);
             ry += ROW_H;
         }
-        drawRect(tableX, ry, tableX + tableW, ry + 1, 0x4400CCCC);
+        drawRect(tableX, ry, tableX + tableW, ry + 1, 0x44000000 | theme);
     }
 
     private void drawScrollbar() {
@@ -374,10 +419,11 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
         int sh = maxRows * ROW_H;
         int sw = 4;
 
+        int theme = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor() & 0x00FFFFFF;
         drawRect(sx, sy, sx + sw, sy + sh, 0x44000000);
         float barH = (float) sh * maxRows / n;
         float barY = (float) sh * scrollOffset / n;
-        drawRect(sx, (int)(sy + barY), sx + sw, (int)(sy + barY + barH), 0xFF00CCCC);
+        drawRect(sx, (int)(sy + barY), sx + sw, (int)(sy + barY + barH), 0xFF000000 | theme);
     }
 
     private void drawPingBars(int x,int y,long ping){
@@ -432,11 +478,12 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
         final int ddTop=48, rowH=20, headerH=18, sepH=5, footerPad=6;
         int ddH = headerH + (accs.size()+2)*rowH + sepH + footerPad;
 
+        int theme = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor() & 0x00FFFFFF;
         drawRect(ddLeft,ddTop,ddRight,ddTop+ddH,0xEE080C0C);
-        drawRect(ddLeft,ddTop,ddLeft+2,ddTop+ddH,0xFF00CCCC);
-        drawRect(ddLeft,ddTop,ddRight,ddTop+1,0x88009999);
-        drawRect(ddLeft,ddTop+ddH-1,ddRight,ddTop+ddH,0x44009999);
-        drawRect(ddRight-1,ddTop,ddRight,ddTop+ddH,0x44009999);
+        drawRect(ddLeft,ddTop,ddLeft+2,ddTop+ddH,0xFF000000 | theme);
+        drawRect(ddLeft,ddTop,ddRight,ddTop+1,0x88000000 | theme);
+        drawRect(ddLeft,ddTop+ddH-1,ddRight,ddTop+ddH,0x44000000 | theme);
+        drawRect(ddRight-1,ddTop,ddRight,ddTop+ddH,0x44000000 | theme);
         fontRendererObj.drawStringWithShadow("\u00a7bAccounts",ddLeft+7,ddTop+4,0xFFFFFF);
         drawRect(ddLeft+4,ddTop+14,ddRight-4,ddTop+15,0x33AAAAAA);
 

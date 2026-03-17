@@ -5,6 +5,7 @@ import me.ethan.sceclient.utils.*;
 import me.ethan.sceclient.gui.*;
 import java.util.function.*;
 import me.ethan.sceclient.*;
+import net.minecraft.client.Minecraft;
 
 public class SettingElement extends Element
 {
@@ -41,8 +42,16 @@ public class SettingElement extends Element
     }
     
     protected void drawString() {
-        // 0xFFC8C8C8 = rgba(200,200,200,255) — must include alpha or CustomFontRenderer renders transparent
-        Client.titleRenderer.drawString(this.setting.getDescription(), this.x + (this.front ? 0 : (this.width + 7)), this.getY() + (this.height - 10) / 2.0f + this.yOffset, 0xFFC8C8C8);
+        int labelX = this.x + (this.front ? 0 : (this.width + 7));
+        int maxWidth = (parent.width - 20) - labelX; // Dựa vào màn hình thay vì contentWidth để linh hoạt
+        
+        // Trim description nếu quá dài
+        String desc = this.setting.getDescription();
+        if (Client.titleRenderer.getWidth(desc) > maxWidth) {
+            desc = Minecraft.getMinecraft().fontRendererObj.trimStringToWidth(desc, maxWidth - 5) + "...";
+        }
+        
+        Client.titleRenderer.drawString(desc, labelX, this.getY() + (this.height - 10) / 2.0f + this.yOffset, 0xFFC8C8C8);
     }
     
     @Override

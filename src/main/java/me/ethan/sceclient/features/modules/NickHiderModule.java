@@ -12,7 +12,7 @@ public class NickHiderModule extends Module
     public final Setting nick;
 
     public NickHiderModule() {
-        super("Nick Hider", 16);
+        super("Nick Hider", Module.Category.UTILITY, 16);
         INSTANCE = this;
         this.nick = new Setting(this, "Nick Name", "nick.name").setDefault("Player");
     }

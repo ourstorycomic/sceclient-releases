@@ -29,13 +29,61 @@ public class GuiLeaderboard extends GuiScreen {
 
     private List<Map.Entry<String, Integer>> localEntries;
 
+    private net.minecraft.client.gui.GuiTextField searchField;
+    private String myRankText = "Loading...";
+
     @Override
     public void initGui() {
         this.buttonList.clear();
-        this.buttonList.add(new GuiButton(BUTTON_BACK,   this.width / 2 - 105, this.height - 30, 100, 20, "Back"));
-        this.buttonList.add(new GuiButton(BUTTON_RELOAD, this.width / 2 + 5,   this.height - 30, 100, 20, "Refresh"));
+        
+        int totalH = 245;
+        int startY = Math.max(5, this.height / 2 - totalH / 2);
+        int buttonY = startY + 220;
+        
+        this.buttonList.add(new GuiButton(BUTTON_BACK,   this.width / 2 - 105, buttonY, 100, 20, "Back"));
+        this.buttonList.add(new GuiButton(BUTTON_RELOAD, this.width / 2 + 5,   buttonY, 100, 20, "Refresh"));
         localEntries = KillTracker.getLeaderboard();
+
+        int panelW = 280;
+        int panelX = this.width / 2 - panelW / 2;
+        this.searchField = new net.minecraft.client.gui.GuiTextField(2, this.mc.fontRendererObj, panelX, startY + 15, panelW, 16);
+        this.searchField.setMaxStringLength(50);
+        this.searchField.setFocused(true);
+
+        updateMyRank();
         startFetch();
+    }
+
+    private void updateMyRank() {
+        if (this.mc == null || this.mc.getSession() == null) return;
+        String myName = this.mc.getSession().getUsername();
+        int myElo = KillTracker.getElo(myName);
+        int rank = -1;
+
+        if (loaded && !remoteNames.isEmpty()) {
+            for (int i = 0; i < remoteNames.size(); i++) {
+                if (remoteNames.get(i).equalsIgnoreCase(myName)) {
+                    rank = i + 1;
+                    myElo = (int) remoteEntries.get(i)[0];
+                    break;
+                }
+            }
+        } else if (localEntries != null) {
+            for (int i = 0; i < localEntries.size(); i++) {
+                if (localEntries.get(i).getKey().equalsIgnoreCase(myName)) {
+                    rank = i + 1;
+                    myElo = localEntries.get(i).getValue();
+                    break;
+                }
+            }
+        }
+
+        String rankStr = me.ethan.sceclient.utils.KillTracker.getRank(myName);
+        if (rank != -1) {
+            myRankText = "Your Rank: #" + rank + " - " + myElo + " ELO (" + rankStr + ")";
+        } else {
+            myRankText = "Your Rank: Unranked - " + myElo + " ELO (" + rankStr + ")";
+        }
     }
 
     private void startFetch() {
@@ -51,34 +99,52 @@ public class GuiLeaderboard extends GuiScreen {
                 for (int i = 0; i < rows.size(); i++) {
                     JsonObject row = rows.get(i).getAsJsonObject();
                     remoteNames.add(row.has("player_name") ? row.get("player_name").getAsString() : "?");
-                    remoteEntries.add(new long[]{ row.has("kills") ? row.get("kills").getAsLong() : 0 });
+                    remoteEntries.add(new long[]{ row.has("elo") ? row.get("elo").getAsLong() : 1000 });
                 }
             }
             loading = false;
             loaded  = true;
+            
+            Minecraft.getMinecraft().addScheduledTask(this::updateMyRank);
         }, "Leaderboard-Fetch").start();
     }
 
     @Override
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        int panelX = this.width / 2 - 140;
-        int panelY = 30;
-        int panelW = 280;
-        int panelH = 180;
+    public void updateScreen() {
+        super.updateScreen();
+        if (this.searchField != null) this.searchField.updateCursorCounter();
+    }
 
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        int totalH = 245;
+        int startY = Math.max(5, this.height / 2 - totalH / 2);
+        int panelX = this.width / 2 - 140;
+        int panelY = startY + 36;
+        int panelW = 280;
+        int panelH = 150;
+
+        String title = "Top ELO Ratings";
+        int tx = this.width / 2 - (int) me.ethan.sceclient.Client.titleRenderer.getWidth(title) / 2;
+        me.ethan.sceclient.Client.titleRenderer.drawString(title, tx, startY, 0xFFFFFFFF);
+
+        if (this.searchField != null) {
+            this.searchField.drawTextBox();
+            if (this.searchField.getText().isEmpty() && !this.searchField.isFocused()) {
+                this.mc.fontRendererObj.drawStringWithShadow("Search player...", panelX + 4, startY + 19, 0x888888);
+            }
+        }
+
+        int theme = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor() & 0x00FFFFFF;
         // Background + subtle border similar to changelog
         this.drawRect(panelX, panelY, panelX + panelW, panelY + panelH, 0xAA000000);
-        this.drawRect(panelX, panelY, panelX + panelW, panelY + 1, 0xFF00CCCC);           // top accent
-        this.drawRect(panelX, panelY, panelX + 1, panelY + panelH, 0x4400CCCC);           // left
-        this.drawRect(panelX + panelW - 1, panelY, panelX + panelW, panelY + panelH, 0x4400CCCC); // right
-        this.drawRect(panelX, panelY + panelH - 1, panelX + panelW, panelY + panelH, 0x3300CCCC); // bottom
+        this.drawRect(panelX, panelY, panelX + panelW, panelY + 1, 0xFF000000 | theme);           // top accent
+        this.drawRect(panelX, panelY, panelX + 1, panelY + panelH, 0x44000000 | theme);           // left
+        this.drawRect(panelX + panelW - 1, panelY, panelX + panelW, panelY + panelH, 0x44000000 | theme); // right
+        this.drawRect(panelX, panelY + panelH - 1, panelX + panelW, panelY + panelH, 0x33000000 | theme); // bottom
 
-        String title = "Top Kills";
-        int tx = this.width / 2 - (int) me.ethan.sceclient.Client.titleRenderer.getWidth(title) / 2;
-        me.ethan.sceclient.Client.titleRenderer.drawString(title, tx, 20, 0xFFFFFFFF);
-
-        int contentTop = panelY + 16;
-        int contentBottom = panelY + panelH - 10;
+        int contentTop = panelY + 8;
+        int contentBottom = panelY + panelH - 8;
         int rowH = me.ethan.sceclient.Client.textRenderer.FONT_HEIGHT + 4;
 
         if (loading) {
@@ -123,9 +189,22 @@ public class GuiLeaderboard extends GuiScreen {
             int y = contentTop;
             for (int i = start; i < end; i++) {
                 if (y + rowH > contentBottom) break;
-                String line = (i + 1) + ". " + names.get(i) + " - " + kills.get(i) + " kills";
+                
+                int realRank = -1;
+                if (loaded && !remoteNames.isEmpty()) {
+                    realRank = remoteNames.indexOf(names.get(i)) + 1;
+                } else if (localEntries != null) {
+                    for (int j = 0; j < localEntries.size(); j++) {
+                        if (localEntries.get(j).getKey().equals(names.get(i))) {
+                            realRank = j + 1; break;
+                        }
+                    }
+                }
+                
+                String rankName = me.ethan.sceclient.utils.elo.RankTier.getTierByElo(kills.get(i).intValue()).getName();
+                String line = ((realRank != -1) ? realRank : (i + 1)) + ". [" + rankName + "] " + names.get(i) + " - " + kills.get(i) + " ELO";
                 int lx = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(line) / 2;
-                int color = i == 0 ? 0xFFFFD700 : i == 1 ? 0xFFC0C0C0 : i == 2 ? 0xFFCD7F32 : 0xFFFFFFFF;
+                int color = realRank == 1 ? 0xFFFFD700 : realRank == 2 ? 0xFFC0C0C0 : realRank == 3 ? 0xFFCD7F32 : 0xFFFFFFFF;
                 me.ethan.sceclient.Client.textRenderer.drawString(line, lx, y, color);
                 y += rowH;
             }
@@ -139,11 +218,22 @@ public class GuiLeaderboard extends GuiScreen {
                 int barY = barAreaTop + areaH * scrollOffset / Math.max(1, maxOffset);
 
                 // Track
-                drawRect(panelX + panelW - 6, barAreaTop, panelX + panelW - 4, barAreaBottom, 0x3300CCCC);
+            drawRect(panelX + panelW - 6, barAreaTop, panelX + panelW - 4, barAreaBottom, 0x33000000 | theme);
                 // Thumb
-                drawRect(panelX + panelW - 6, barY, panelX + panelW - 4, barY + barH, 0xFF00CCCC);
+            drawRect(panelX + panelW - 6, barY, panelX + panelW - 4, barY + barH, 0xFF000000 | theme);
             }
         }
+
+        // Vẽ Panel Your Rank
+        int ry = panelY + panelH + 8;
+        this.drawRect(panelX, ry, panelX + panelW, ry + 22, 0xAA000000);
+        this.drawRect(panelX, ry, panelX + panelW, ry + 1, 0xFF000000 | theme);
+        this.drawRect(panelX, ry, panelX + 1, ry + 22, 0x44000000 | theme);
+        this.drawRect(panelX + panelW - 1, ry, panelX + panelW, ry + 22, 0x44000000 | theme);
+        this.drawRect(panelX, ry + 21, panelX + panelW, ry + 22, 0x33000000 | theme);
+
+        int mxRank = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(myRankText) / 2;
+        me.ethan.sceclient.Client.textRenderer.drawString(myRankText, mxRank, ry + 7, 0xFFFFFFFF);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
@@ -161,6 +251,12 @@ public class GuiLeaderboard extends GuiScreen {
     }
 
     @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        if (this.searchField != null) this.searchField.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         if (button.id == BUTTON_BACK) {
             this.mc.displayGuiScreen(new GuiTacticalMainMenu());
@@ -172,6 +268,14 @@ public class GuiLeaderboard extends GuiScreen {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if (this.searchField != null && this.searchField.isFocused()) {
+            if (keyCode == 1) { // Phím ESC để tắt
+                this.mc.displayGuiScreen(new GuiTacticalMainMenu());
+                return;
+            }
+            this.searchField.textboxKeyTyped(typedChar, keyCode);
+            return;
+        }
         if (keyCode == 1) {
             this.mc.displayGuiScreen(new GuiTacticalMainMenu());
         } else {

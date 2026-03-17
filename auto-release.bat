@@ -22,10 +22,10 @@ if errorlevel 1 (
 )
 
 echo [2/5] Cap nhat version trong build.gradle...
-powershell -Command "(Get-Content build.gradle) -replace '^version = \".*\"', 'version = \"%VERSION%\"' | Set-Content build.gradle"
+powershell -Command "(Get-Content build.gradle) -replace '^version = .*', ('version = ' + [char]34 + '%VERSION%' + [char]34) | Set-Content build.gradle"
 
 echo [3/5] Cap nhat CURRENT_VERSION trong UpdateChecker.java...
-powershell -Command "(Get-Content 'src/main/java/me/ethan/sceclient/updater/UpdateChecker.java') -replace 'CURRENT_VERSION = \"[^\"]*\"', 'CURRENT_VERSION = \"%VERSION%\"' | Set-Content 'src/main/java/me/ethan/sceclient/updater/UpdateChecker.java'"
+powershell -Command "(Get-Content 'src/main/java/me/ethan/sceclient/updater/UpdateChecker.java') -replace 'CURRENT_VERSION = .*', ('CURRENT_VERSION = ' + [char]34 + '%VERSION%' + [char]34 + ';') | Set-Content 'src/main/java/me/ethan/sceclient/updater/UpdateChecker.java'"
 
 echo [4/5] Commit + Tag...
 git add build.gradle "src/main/java/me/ethan/sceclient/updater/UpdateChecker.java"

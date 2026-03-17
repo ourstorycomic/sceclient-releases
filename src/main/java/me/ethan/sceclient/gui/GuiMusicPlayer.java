@@ -5,6 +5,9 @@ import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.ResourceLocation;
 import me.ethan.sceclient.utils.IButtonSize;
 import org.lwjgl.input.Keyboard;
 
@@ -43,16 +46,12 @@ public class GuiMusicPlayer extends GuiScreen {
     // -- colours ------------------------------------------------------------
     private static final int COL_BG        = new Color( 18,  18,  18, 230).getRGB();
     private static final int COL_PANEL     = new Color( 24,  24,  24, 240).getRGB();
-    private static final int COL_ACCENT    = 0xFF1DB954;   // green
     private static final int COL_BTN_BG    = new Color( 30,  30,  30, 230).getRGB();
-    private static final int COL_BTN_HOV   = new Color( 50,  50,  50, 240).getRGB();
-    private static final int COL_PROGRESS  = 0xFF1DB954;
     private static final int COL_PROG_BG   = new Color( 40,  40,  40, 200).getRGB();
     private static final int COL_TEXT      = 0xFFFFFFFF;
     private static final int COL_SUBTEXT   = 0xFFBBBBBB;
     private static final int COL_STATUS    = 0xFF88FF99;
     private static final int COL_PAUSED    = 0xFFFF7766;
-    private static final int COL_QUEUE_HOV = new Color( 45,  45,  45, 180).getRGB();
 
     // -- button IDs ---------------------------------------------------------
     private static final int BTN_LOAD       = 1;
@@ -60,8 +59,7 @@ public class GuiMusicPlayer extends GuiScreen {
     private static final int BTN_SKIP       = 3;
     private static final int BTN_REW        = 4;   // -10 s
     private static final int BTN_FFW        = 5;   // +10 s
-    private static final int BTN_VOL_DOWN   = 6;
-    private static final int BTN_VOL_UP     = 7;
+    private static final int BTN_CLOSE      = 7;   // Nút đóng/quay về
 
     // -- relative Y offsets inside the panel --------------------------------
     private static final int Y_URL    = 28;    // URL field top
@@ -81,6 +79,14 @@ public class GuiMusicPlayer extends GuiScreen {
     private String       statusLine       = "";
     private boolean      draggingProgress = false;
     private GuiButton    btnPlayPause;
+    private GuiMusicVolumeSlider volumeSlider;
+
+    private int getThemeColor() {
+        if (me.ethan.sceclient.features.SettingsManager.INSTANCE != null && me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor != null) {
+            return me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor();
+        }
+        return 0xFF1DB954;
+    }
 
     // -----------------------------------------------------------------------
 
@@ -109,14 +115,16 @@ public class GuiMusicPlayer extends GuiScreen {
         buttonList.add(new GuiButton(BTN_SKIP,       ctrlX0 + 128, ctrlY, 50, 18, "Skip"));
         buttonList.add(new GuiButton(BTN_FFW,        ctrlX0 + 182, ctrlY, 50, 18, "+10s"));
 
-        // volume row
-        int volY = py + Y_VOL;
-        buttonList.add(new GuiButton(BTN_VOL_DOWN, ctrlX0,      volY, 38, 16, "Vol-"));
-        buttonList.add(new GuiButton(BTN_VOL_UP,   ctrlX0 + 98, volY, 38, 16, "Vol+"));
+        // Volume slider 
+        volumeSlider = new GuiMusicVolumeSlider(6, ctrlX0, py + Y_VOL, 160, 20);
+        buttonList.add(volumeSlider);
 
         // Load button next to URL field
         buttonList.add(new GuiButton(BTN_LOAD,
                 px + panelW - 68, py + Y_URL - 2, 58, 18, "Load"));
+                
+        // Back / Close button (bottom right)
+        buttonList.add(new GuiButton(BTN_CLOSE, px + panelW - 60, py + panelH - 26, 52, 18, "Back"));
     }
 
     // -- rendering ----------------------------------------------------------
@@ -140,11 +148,11 @@ public class GuiMusicPlayer extends GuiScreen {
 
         // Outer panel + accent top border
         drawRect(px, py, px + panelW, py + panelH, COL_PANEL);
-        drawRect(px, py, px + panelW, py + 2, COL_ACCENT);
+        drawRect(px, py, px + panelW, py + 2, getThemeColor());
 
         // Title
         drawCenteredString(mc.fontRendererObj, "\u266B  Music Player",
-                px + panelW / 2, py + 9, COL_ACCENT);
+                px + panelW / 2, py + 9, getThemeColor());
 
         // URL field background
         int urlW = panelW - 80;
@@ -169,10 +177,7 @@ public class GuiMusicPlayer extends GuiScreen {
         // Now-playing block (title, author, progress bar)
         drawNowPlayingSection(mouseX, mouseY);
 
-        // Volume label centred between the two volume buttons
-        int vol = MusicManager.get().getVolume();
-        drawCenteredString(mc.fontRendererObj, "Vol: " + vol,
-                px + 12 + 68, py + Y_VOL + 1, COL_TEXT);
+        // Volume slider is drawn via buttonList automatically
 
         // Queue section below volume row
         drawQueue(mouseX, mouseY);
@@ -180,12 +185,6 @@ public class GuiMusicPlayer extends GuiScreen {
         // Style + draw buttons
         styleButtons(mouseX, mouseY);
         super.drawScreen(mouseX, mouseY, partialTicks);
-
-        // Close hint (bottom-right)
-        String hint = "Press ESC to close";
-        drawString(mc.fontRendererObj, hint,
-                px + panelW - 10 - mc.fontRendererObj.getStringWidth(hint),
-                py + panelH - 9, COL_SUBTEXT);
     }
 
     // -- sub-renders --------------------------------------------------------
@@ -199,7 +198,7 @@ public class GuiMusicPlayer extends GuiScreen {
         drawRect(px + 8, py + Y_NP_TOP, px + panelW - 8, py + Y_NP_TOP + 52, COL_BG);
 
         // Status label
-        int    labelColor = isPlaying ? (isPaused ? COL_PAUSED : COL_ACCENT) : COL_SUBTEXT;
+        int    labelColor = isPlaying ? (isPaused ? COL_PAUSED : getThemeColor()) : COL_SUBTEXT;
         String npLabel    = isPlaying ? (isPaused ? "|| Paused" : "> Now Playing") : "Nothing Playing";
         drawString(mc.fontRendererObj, npLabel, px + 14, py + Y_LABEL, labelColor);
 
@@ -224,7 +223,7 @@ public class GuiMusicPlayer extends GuiScreen {
         drawRect(barX, barY, barX + barW, barY + Y_BAR_H, COL_PROG_BG);
         if (progress > 0) {
             int fillW = (int)(barW * progress);
-            drawRect(barX, barY, barX + fillW, barY + Y_BAR_H, COL_PROGRESS);
+            drawRect(barX, barY, barX + fillW, barY + Y_BAR_H, getThemeColor());
             // Scrubber dot
             drawRect(barX + fillW - 2, barY - 1,
                      barX + fillW + 2, barY + Y_BAR_H + 1, COL_TEXT);
@@ -246,13 +245,13 @@ public class GuiMusicPlayer extends GuiScreen {
         int qy     = py + Y_QUEUE;
         int qw     = panelW - 16;
         int rowH   = 14;
-        // Leave 12 px at bottom for the ESC hint
-        int availH  = panelH - Y_QUEUE - 14;
+        // Chừa khoảng trống phía dưới cho nút Back
+        int availH  = panelH - Y_QUEUE - 30;
         int maxRows = Math.max(1, (availH - 14) / rowH);
 
         // Thin divider + header
         drawRect(px + 8, qy - 2, px + panelW - 8, qy - 1, 0x44FFFFFF);
-        drawString(mc.fontRendererObj, "Up Next", qx + 4, qy + 2, COL_ACCENT);
+        drawString(mc.fontRendererObj, "Up Next", qx + 4, qy + 2, getThemeColor());
 
         List<AudioTrack> queue = new ArrayList<>(MusicManager.get().scheduler.queue);
 
@@ -273,9 +272,9 @@ public class GuiMusicPlayer extends GuiScreen {
             int rowY   = textStartY + i * rowH;
             boolean hovered = mouseX >= qx && mouseX <= qx + qw
                            && mouseY >= rowY && mouseY <= rowY + rowH - 1;
-            if (hovered) drawRect(qx, rowY, qx + qw, rowY + rowH - 1, COL_QUEUE_HOV);
+            if (hovered) drawRect(qx, rowY, qx + qw, rowY + rowH - 1, (getThemeColor() & 0x00FFFFFF) | 0x44000000);
             drawString(mc.fontRendererObj, label, qx + 4, rowY + 2,
-                    hovered ? COL_ACCENT : COL_SUBTEXT);
+                    hovered ? getThemeColor() : COL_SUBTEXT);
         }
 
         if (queue.size() > maxRows) {
@@ -290,20 +289,24 @@ public class GuiMusicPlayer extends GuiScreen {
      * button renderer runs (called from drawScreen just before super.drawScreen).
      */
     private void styleButtons(int mouseX, int mouseY) {
+        int hoverBg = (getThemeColor() & 0x00FFFFFF) | 0x66000000;
         for (Object obj : buttonList) {
             GuiButton btn = (GuiButton) obj;
             if (!btn.visible) continue;
             boolean hovered = btn.isMouseOver();
-            int bg = hovered ? COL_BTN_HOV : COL_BTN_BG;
-            IButtonSize btnSize = (IButtonSize) btn;
-            int bw = btnSize.getButtonWidth();
-            int bh = btnSize.getButtonHeight();
+            int bg = hovered ? hoverBg : COL_BTN_BG;
+            int bw = 200; // Kích thước mặc định phòng hờ
+            int bh = 20;  // Kích thước mặc định phòng hờ
+            if (btn instanceof IButtonSize) {
+                bw = ((IButtonSize) btn).getButtonWidth();
+                bh = ((IButtonSize) btn).getButtonHeight();
+            }
             drawRect(btn.xPosition, btn.yPosition,
                      btn.xPosition + bw, btn.yPosition + bh, bg);
             // Thin accent top-border on play/pause
             if (btn.id == BTN_PLAY_PAUSE) {
                 drawRect(btn.xPosition, btn.yPosition,
-                         btn.xPosition + bw, btn.yPosition + 1, COL_ACCENT);
+                         btn.xPosition + bw, btn.yPosition + 1, getThemeColor());
             }
         }
     }
@@ -330,12 +333,10 @@ public class GuiMusicPlayer extends GuiScreen {
             case BTN_FFW:
                 MusicManager.get().seekRelative(+10_000L);
                 break;
-            case BTN_VOL_DOWN:
-                MusicManager.get().setVolume(MusicManager.get().getVolume() - 10);
+            case BTN_CLOSE:
+                mc.displayGuiScreen(parentScreen);
                 break;
-            case BTN_VOL_UP:
-                MusicManager.get().setVolume(MusicManager.get().getVolume() + 10);
-                break;
+
         }
     }
 
@@ -378,7 +379,7 @@ public class GuiMusicPlayer extends GuiScreen {
         int qy       = py + Y_QUEUE;
         int qw       = panelW - 16;
         int rowH     = 14;
-        int availH   = panelH - Y_QUEUE - 14;
+        int availH   = panelH - Y_QUEUE - 30;
         int maxRows  = Math.max(1, (availH - 14) / rowH);
         int textStartY = qy + 14;
 

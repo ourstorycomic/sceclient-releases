@@ -72,11 +72,18 @@ public class GuiPlayerTabOverlay extends Gui
 
         for (NetworkPlayerInfo networkplayerinfo : list)
         {
-            int k = this.mc.fontRendererObj.getStringWidth(this.getPlayerName(networkplayerinfo));
+            String cleanName = this.getPlayerName(networkplayerinfo);
+            // Lọc khoảng trắng thừa ở đầu chuỗi (giữ lại mã màu) để tránh gap ảo từ Server
+            cleanName = cleanName.replaceAll("^((?:§[0-9a-fk-orA-FK-OR])*)\\s+", "$1");
+            int k = this.mc.fontRendererObj.getStringWidth(cleanName);
+            
             // Reserve space for player head (8px head + 1px gap)
             k += 9;
-            // Reserve space for SCE badge icon (8px icon + 2px gap)
-            if (SceClientDetector.INSTANCE.isDetected(networkplayerinfo.getGameProfile().getId())) k += 10;
+            
+            boolean isSceUser = SceClientDetector.INSTANCE.isDetected(networkplayerinfo.getGameProfile().getId()) || 
+                                (this.mc.thePlayer != null && networkplayerinfo.getGameProfile().getId().equals(this.mc.thePlayer.getUniqueID()));
+            if (isSceUser) k += 11; // 10px logo + 1px khoảng cách
+            
             i = Math.max(i, k);
 
             if (scoreObjectiveIn != null && scoreObjectiveIn.getRenderType() != IScoreObjectiveCriteria.EnumRenderType.HEARTS)
@@ -191,34 +198,44 @@ public class GuiPlayerTabOverlay extends Gui
                     Gui.drawScaledCustomSizeModalRect(j2, k2, 40.0F, (float)j3, 8, k3, 8, 8, 64.0F, 64.0F);
                 }
 
-                j2 += 9;
+                // nameStartX là điểm gốc cố định (cách head 1 pixel) dùng cho căn lề cột ping/score
+                int nameStartX = j2 + 9;
+                int textDrawX = nameStartX;
 
-                if (networkplayerinfo1.getGameType() == WorldSettings.GameType.SPECTATOR)
-                {
-                    s1 = EnumChatFormatting.ITALIC + s1;
-                    this.mc.fontRendererObj.drawStringWithShadow(s1, (float)j2, (float)k2, -1862270977);
-                }
-                else
-                {
-                    this.mc.fontRendererObj.drawStringWithShadow(s1, (float)j2, (float)k2, -1);
-                }
+                boolean isSceUser = SceClientDetector.INSTANCE.isDetected(gameprofile.getId()) || 
+                                    (this.mc.thePlayer != null && gameprofile.getId().equals(this.mc.thePlayer.getUniqueID()));
+                
+                // Lọc khoảng trắng thừa do Server chèn vào (giữ nguyên màu sắc)
+                s1 = s1.replaceAll("^((?:§[0-9a-fk-orA-FK-OR])*)\\s+", "$1");
 
-                // Draw SCE logo badge after the name for detected SCE-Client users
-                if (SceClientDetector.INSTANCE.isDetected(gameprofile.getId()))
+                if (isSceUser)
                 {
-                    int nameW = this.mc.fontRendererObj.getStringWidth(s1);
                     GlStateManager.enableTexture2D();
                     GlStateManager.enableBlend();
                     GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
                     GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
                     this.mc.getTextureManager().bindTexture(Client.LOGO);
-                    Gui.drawScaledCustomSizeModalRect(j2 + nameW + 2, k2, 0.0f, 0.0f, 350, 350, 8, 8, 350.0f, 350.0f);
-                    GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+                    
+                    // Vẽ Logo ngay sát cạnh phải của Head
+                    Gui.drawScaledCustomSizeModalRect(textDrawX, k2 - 1, 0.0f, 0.0f, 350, 350, 10, 10, 350.0f, 350.0f);
+                    
+                    // Đẩy toạ độ text dịch sang phải (10px kích thước logo + 1px khoảng cách)
+                    textDrawX += 11;
+                }
+
+                if (networkplayerinfo1.getGameType() == WorldSettings.GameType.SPECTATOR)
+                {
+                    s1 = EnumChatFormatting.ITALIC + s1;
+                    this.mc.fontRendererObj.drawStringWithShadow(s1, (float)textDrawX, (float)k2, -1862270977);
+                }
+                else
+                {
+                    this.mc.fontRendererObj.drawStringWithShadow(s1, (float)textDrawX, (float)k2, -1);
                 }
 
                 if (scoreObjectiveIn != null && networkplayerinfo1.getGameType() != WorldSettings.GameType.SPECTATOR)
                 {
-                    int k5 = j2 + i + 1;
+                    int k5 = nameStartX + i + 1; // Sử dụng nameStartX để cố định lề phải cho cột score
                     int l5 = k5 + l;
 
                     if (l5 - k5 > 5)
@@ -227,7 +244,8 @@ public class GuiPlayerTabOverlay extends Gui
                     }
                 }
 
-                this.drawPing(i1, j2 - 9, k2, networkplayerinfo1);
+                // Giữ nguyên j2 gốc cho ping (Ping được vẽ tính từ mép phải của ô tablist)
+                this.drawPing(i1, j2, k2, networkplayerinfo1);
             }
         }
 
@@ -404,7 +422,17 @@ public class GuiPlayerTabOverlay extends Gui
         {
             ScorePlayerTeam scoreplayerteam = p_compare_1_.getPlayerTeam();
             ScorePlayerTeam scoreplayerteam1 = p_compare_2_.getPlayerTeam();
-            return ComparisonChain.start().compareTrueFirst(p_compare_1_.getGameType() != WorldSettings.GameType.SPECTATOR, p_compare_2_.getGameType() != WorldSettings.GameType.SPECTATOR).compare(scoreplayerteam != null ? scoreplayerteam.getRegisteredName() : "", scoreplayerteam1 != null ? scoreplayerteam1.getRegisteredName() : "").compare(p_compare_1_.getGameProfile().getName(), p_compare_2_.getGameProfile().getName()).result();
+            Minecraft mc = Minecraft.getMinecraft();
+            boolean isSce1 = SceClientDetector.INSTANCE.isDetected(p_compare_1_.getGameProfile().getId()) || 
+                             (mc.thePlayer != null && p_compare_1_.getGameProfile().getId().equals(mc.thePlayer.getUniqueID()));
+            boolean isSce2 = SceClientDetector.INSTANCE.isDetected(p_compare_2_.getGameProfile().getId()) || 
+                             (mc.thePlayer != null && p_compare_2_.getGameProfile().getId().equals(mc.thePlayer.getUniqueID()));
+            
+            return ComparisonChain.start()
+                .compareTrueFirst(p_compare_1_.getGameType() != WorldSettings.GameType.SPECTATOR, p_compare_2_.getGameType() != WorldSettings.GameType.SPECTATOR)
+                .compareTrueFirst(isSce1, isSce2)
+                .compare(scoreplayerteam != null ? scoreplayerteam.getRegisteredName() : "", scoreplayerteam1 != null ? scoreplayerteam1.getRegisteredName() : "")
+                .compare(p_compare_1_.getGameProfile().getName(), p_compare_2_.getGameProfile().getName()).result();
         }
     }
 }

@@ -1,52 +1,109 @@
 package me.ethan.sceclient.discord;
 
-import com.jagrosh.discordipc.*;
-import com.jagrosh.discordipc.exceptions.*;
-import me.ethan.sceclient.*;
-import com.jagrosh.discordipc.entities.pipe.*;
-import com.jagrosh.discordipc.entities.*;
-import java.time.*;
-import org.json.*;
+import com.jagrosh.discordipc.IPCClient;
+import com.jagrosh.discordipc.IPCListener;
+import com.jagrosh.discordipc.entities.RichPresence;
+import com.jagrosh.discordipc.exceptions.NoDiscordClientException;
+import net.minecraft.client.Minecraft;
 
-public class DiscordIPC implements IPCListener
-{
-    public static final DiscordIPC INSTANCE;
-    private IPCClient client;
-    
-    public void init() {
-        (this.client = new IPCClient(814512771873767484L)).setListener(this);
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+
+public class DiscordIPC {
+    private static IPCClient client;
+    private static long startTimestamp = 0;
+    private static boolean isRunning = false;
+
+    public static void init() {
+        client = new IPCClient(1482203156543967242L); 
+
+        client.setListener(new IPCListener() {
+            @Override
+            public void onReady(IPCClient client) {
+                startTimestamp = System.currentTimeMillis() / 1000;
+                isRunning = true;
+                startUpdaterThread();
+            }
+        });
+
         try {
-            this.client.connect();
-        }
-        catch (NoDiscordClientException e) {
+            client.connect();
+        } catch (NoDiscordClientException | RuntimeException e) {
+            // Bắt lỗi pipe để không báo đỏ console khi người dùng không bật Discord
+            System.out.println("[SCE Client] Discord IPC: Discord is not running.");
+        } catch (Exception e) {
             e.printStackTrace();
         }
-        catch (Exception e2) {
-            Client.error("UNKOWN ERROR");
-            e2.printStackTrace();
-        }
-        Client.info("IPC {} -> {}", this.client.getStatus(), this.client.getDiscordBuild());
     }
-    
-    public void shutdown() {
-        if (this.client != null && this.client.getStatus() == PipeStatus.CONNECTED) {
-            this.client.close();
-            Client.info("Discord IPC closed!");
-        }
+
+    private static void startUpdaterThread() {
+        Thread thread = new Thread(() -> {
+            while (isRunning) {
+                try {
+                    updatePresence();
+                    Thread.sleep(2000); // Cập nhật mỗi 2 giây
+                } catch (InterruptedException ignored) {}
+            }
+        }, "Discord-RPC");
+        thread.setDaemon(true);
+        thread.start();
     }
-    
-    public void onReady(final IPCClient client) {
-        final RichPresence.Builder builder = new RichPresence.Builder().setState("Idle").setDetails("Minecraft 1.8.9").setLargeImage("logo", "sce Client 1.8.9").setStartTimestamp(OffsetDateTime.now());
+
+    private static void updatePresence() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null) return;
+
+        String details = "In The Main Menu";
+        String state = "Preparing for battle";
+        String largeImageKey = "logo";
+        String largeImageText = "S.C.E Client 1.8.9";
+        String smallImageKey = "";
+        String smallImageText = "";
+
+        // 1. Kiểm tra trạng thái Thế Giới / Server
+        if (mc.theWorld != null) {
+            if (mc.isSingleplayer()) {
+                details = "Playing Singleplayer";
+                state = "World: " + (mc.getIntegratedServer() != null ? mc.getIntegratedServer().getWorldName() : "Unknown");
+            } else if (mc.getCurrentServerData() != null) {
+                String ip = mc.getCurrentServerData().serverIP;
+                details = "Playing Multiplayer";
+                state = "IP: " + ip;
+                
+                // Lấy Logo của Server Minecraft thông qua API bên thứ 3
+                largeImageKey = "https://api.mcsrvstat.us/icon/" + ip;
+                largeImageText = "Server: " + ip;
+            }
+        }
+
+        // 2. Lấy thông tin In-Game Name và Đầu của Player (Avatar)
+        if (mc.getSession() != null) {
+            String username = mc.getSession().getUsername();
+            smallImageText = "IGN: " + username;
+            
+            // Dùng Minotar API để lấy avatar 3D của Player hiển thị vào ô ảnh nhỏ
+            smallImageKey = "https://minotar.net/helm/" + username + "/100.png";
+        }
+
+        // 3. Build & Gửi lên Discord
+        RichPresence.Builder builder = new RichPresence.Builder()
+                .setDetails(details)
+                .setState(state)
+                .setLargeImage(largeImageKey, largeImageText)
+                .setStartTimestamp(OffsetDateTime.ofInstant(Instant.ofEpochSecond(startTimestamp), ZoneId.systemDefault()));
+
+        if (!smallImageKey.isEmpty()) {
+            builder.setSmallImage(smallImageKey, smallImageText);
+        }
+
         client.sendRichPresence(builder.build());
     }
-    
-    public void onClose(final IPCClient client, final JSONObject json) {
-    }
-    
-    public void onDisconnect(final IPCClient client, final Throwable t) {
-    }
-    
-    static {
-        INSTANCE = new DiscordIPC();
+
+    public static void shutdown() {
+        isRunning = false;
+        if (client != null) {
+            client.close();
+        }
     }
 }

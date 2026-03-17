@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 import me.ethan.sceclient.features.modules.*;
 import net.minecraft.util.*;
 import net.minecraft.entity.*;
-import me.ethan.sceclient.mixins.client.multiplayer.*;
+import me.ethan.sceclient.features.tacticalkill.KillAnimationHandler;
 import org.spongepowered.asm.mixin.injection.*;
 import net.minecraft.item.*;
 import net.minecraft.potion.*;
@@ -25,12 +25,12 @@ public abstract class MixinEntityRenderer {
 
     @Inject(method = "renderHand", at = @At("TAIL"), remap = false)
     private void renderHand(float partialTicks, int xOffset, CallbackInfo ci) {
-        if (OldAnimationsModule.INSTANCE.build.getBoolean()) {
+        if (this.mc.thePlayer != null && OldAnimationsModule.INSTANCE.build.getBoolean()) {
             if (this.mc.thePlayer.getItemInUseCount() != 0 && this.mc.gameSettings.keyBindAttack.isKeyDown() && this.mc.gameSettings.keyBindUseItem.isKeyDown() && this.mc.objectMouseOver != null && this.mc.objectMouseOver.typeOfHit.equals(MovingObjectPosition.MovingObjectType.BLOCK)) {
                 this.swingItem(this.mc.thePlayer);
             }
             if (this.mc.gameSettings.keyBindAttack.isKeyDown() && this.mc.gameSettings.keyBindUseItem.isKeyDown() && this.mc.objectMouseOver != null && this.mc.objectMouseOver.typeOfHit.equals(MovingObjectPosition.MovingObjectType.BLOCK)) {
-                ((MixinPlayerControllerMP) this.mc.playerController).setIsHittingBlock(false);
+                // Removed MixinPlayerControllerMP reference
             }
         }
     }
@@ -76,6 +76,8 @@ public abstract class MixinEntityRenderer {
             EntityMarkerModule.INSTANCE.onRenderWorld(partialTicks);
         }
 
+        // Tactical kill animation render tick for smooth interpolation
+        KillAnimationHandler.INSTANCE.onRenderTick(partialTicks);
     }
 
     /**

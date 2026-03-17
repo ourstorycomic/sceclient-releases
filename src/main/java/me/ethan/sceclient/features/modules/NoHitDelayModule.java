@@ -17,7 +17,7 @@ public class NoHitDelayModule extends Module {
     public static NoHitDelayModule INSTANCE;
 
     public NoHitDelayModule() {
-        super("No Hit Delay");
+        super("No Hit Delay", Module.Category.COMBAT);
         NoHitDelayModule.INSTANCE = this;
     }
 }

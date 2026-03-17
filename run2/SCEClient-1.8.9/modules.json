@@ -1,0 +1,687 @@
+{
+  "version": 0.1,
+  "ARMORHUD": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "ORIENTATION": 0,
+      "SCALE": 1.5,
+      "SPACING": 2,
+      "SHOWHELMET": true,
+      "SHOWCHEST": true,
+      "SHOWLEGS": true,
+      "SHOWBOOTS": true,
+      "DURABILITY": true,
+      "BACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1677721600
+      }
+    }
+  },
+  "CHAT": {
+    "enabled": false,
+    "posX": 2.0,
+    "posY": -48.0,
+    "anchorPoint": "BOTTOM_LEFT",
+    "properties": {
+      "COLOR": {
+        "value": 838860800
+      },
+      "SHADOW": true,
+      "SHOWBACKGROUND": true,
+      "INFINITEHISTORY": true,
+      "TOPDOWN": false
+    }
+  },
+  "COMPASS": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BARWIDTH": 240,
+      "BARHEIGHT": 20,
+      "ACCENTCOLOR": {
+        "value": -44976
+      },
+      "SHOWDEGREES": true
+    }
+  },
+  "COORDINATES": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1258291200
+      },
+      "BACKGROUNDWIDTH": 5,
+      "BACKGROUNDHEIGHT": 5,
+      "TEXTSHADOW": false,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "SHOWTEXT": true
+    }
+  },
+  "CPSDISPLAY": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1258291200
+      },
+      "BACKGROUNDWIDTH": 5,
+      "BACKGROUNDHEIGHT": 5,
+      "TEXTSHADOW": false,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "SHOWTEXT": true,
+      "MODE": 2
+    }
+  },
+  "FPS": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1258291200
+      },
+      "BACKGROUNDWIDTH": 5,
+      "BACKGROUNDHEIGHT": 5,
+      "TEXTSHADOW": false,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "SHOWTEXT": true
+    }
+  },
+  "ITEMHIGHLIGHT": {
+    "enabled": false,
+    "posX": 5.0,
+    "posY": 40.0,
+    "anchorPoint": "TOP_LEFT",
+    "properties": {
+      "DIAMOND": true,
+      "EMERALD": true,
+      "IRON": true,
+      "GOLD": true,
+      "GENTIMERS": true,
+      "SHOWLABELS": true,
+      "SCALE": 1.5,
+      "BGCOLOR": {
+        "value": 2013265920
+      },
+      "MAXDISTANCE": 64
+    }
+  },
+  "KEYSTROKES": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BOXCOLOR": {
+        "value": 838860800
+      },
+      "BOXPRESSEDCOLOR": {
+        "value": 1694498815
+      },
+      "BOXSIZE": 20.0,
+      "FADE": 250,
+      "SHOWCPS": true,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "PRESSEDTEXTCOLOR": {
+        "value": -16777216
+      },
+      "OUTLINE": false,
+      "OUTLINECOLOR": {
+        "value": 1677721600
+      },
+      "SHOWWASD": true,
+      "SHOWSPACE": true,
+      "SHOWLMB": true,
+      "SHOWRMB": true
+    }
+  },
+  "MEMORYUSAGE": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1258291200
+      },
+      "BACKGROUNDWIDTH": 5,
+      "BACKGROUNDHEIGHT": 5,
+      "TEXTSHADOW": false,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "SHOWTEXT": true
+    }
+  },
+  "MODULELIST": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "SHOWBACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1342177280
+      },
+      "TEXTSHADOW": true,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "LINEHEIGHT": 12,
+      "PADDING": 3,
+      "SHOWNUMBERS": false,
+      "SORTBYLENGTH": true
+    }
+  },
+  "MOUSESTROKE": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "LENGTH": 30,
+      "COLOR": {
+        "value": -603914241
+      },
+      "THICKNESS": 1.5
+    }
+  },
+  "MOUSETRACKER": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "PADWIDTH": 90,
+      "PADHEIGHT": 50,
+      "RING": {
+        "value": -587202561
+      },
+      "RINGRADIUS": 7,
+      "TRAILLENGTH": 20,
+      "BACKGROUND": {
+        "value": -2113929216
+      },
+      "SENSITIVITY": 0.4,
+      "RETURNSPEED": 0.1,
+      "SHOWCPS": true,
+      "FLIPHORIZONTAL": false,
+      "FLIPVERTICAL": false
+    }
+  },
+  "MUSICPLAYER": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "SHOWHUD": true,
+      "BACKGROUND": true,
+      "BGCOLOR": {
+        "value": -1946157056
+      },
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "PROGRESSBAR": true,
+      "OPENKEY": 50
+    }
+  },
+  "PACKOVERLAY": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "SHOWICON": true,
+      "SHOWDESCRIPTION": true,
+      "SHOWBACKGROUND": true
+    }
+  },
+  "PINGDISPLAY": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1258291200
+      },
+      "BACKGROUNDWIDTH": 5,
+      "BACKGROUNDHEIGHT": 5,
+      "TEXTSHADOW": false,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "SHOWTEXT": true
+    }
+  },
+  "POTIONHUD": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "TEXTSHADOW": true,
+      "BLINK": true
+    }
+  },
+  "RADAR": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "RANGE(BLOCKS)": 80,
+      "SIZE(PX)": 90,
+      "SWEEPSPEED": 3.0,
+      "SHOWNAMES": false,
+      "SHOWBACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": -1609952246
+      },
+      "ENEMYCOLOR": {
+        "value": -53971
+      }
+    }
+  },
+  "SCOREBOARD": {
+    "enabled": false,
+    "posX": -1.0,
+    "posY": 45.0,
+    "anchorPoint": "CENTER_RIGHT",
+    "properties": {
+      "HIDESIDEBAR": false,
+      "HIDEBACKGROUND": false,
+      "HIDENUMBERS": false,
+      "BGCOLOR": {
+        "value": 1677721600
+      },
+      "SCALE": 1.0
+    }
+  },
+  "SOUNDALERT": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "ENEMYALERT": true,
+      "PROJECTILEALERT": true,
+      "SHOWVISUALWAVE": true,
+      "SHOWLABEL": false,
+      "DETECTEMERALD": true,
+      "DETECTDIAMOND": true,
+      "DETECTGOLD": false,
+      "DETECTIRON": false,
+      "DETECTRADIUS": 10.0,
+      "ITEMCOOLDOWN(S)": 15.0
+    }
+  },
+  "SPEEDOMETER": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1258291200
+      },
+      "BACKGROUNDWIDTH": 5,
+      "BACKGROUNDHEIGHT": 5,
+      "TEXTSHADOW": false,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "SHOWTEXT": true,
+      "DECIMALPOINTS": 2,
+      "UNIT": 0
+    }
+  },
+  "TEAMHEALTH": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "TEXTSHADOW": false,
+      "SHOWSELF": false,
+      "BACKGROUND": true,
+      "BGCOLOR": {
+        "value": 1342177280
+      },
+      "BARWIDTH": 60,
+      "ENTRYHEIGHT": 10,
+      "HEALTHYCOLOR": {
+        "value": -11483056
+      },
+      "WARNCOLOR": {
+        "value": -2308046
+      },
+      "CRITICALCOLOR": {
+        "value": -2343876
+      }
+    }
+  },
+  "TIMEDISPLAY": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1258291200
+      },
+      "BACKGROUNDWIDTH": 5,
+      "BACKGROUNDHEIGHT": 5,
+      "TEXTSHADOW": false,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "SHOWTEXT": true,
+      "24HMODE": false,
+      "SHOWSECONDS": false,
+      "SHOWLABEL": false
+    }
+  },
+  "TOGGLESPRINT": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "BACKGROUND": true,
+      "BACKGROUNDCOLOR": {
+        "value": 1258291200
+      },
+      "BACKGROUNDWIDTH": 5,
+      "BACKGROUNDHEIGHT": 5,
+      "TEXTSHADOW": false,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "SHOWTEXT": true
+    }
+  },
+  "VOICEAI": {
+    "enabled": false,
+    "posX": 0.0,
+    "posY": 0.0,
+    "anchorPoint": "TOP_CENTER",
+    "properties": {
+      "voice.apikey": "",
+      "VOLUME": 100,
+      "voice.keybind": 47,
+      "voice.model": 0
+    }
+  },
+  "AUTOFRIEND": {
+    "enabled": false
+  },
+  "AUTOGG": {
+    "enabled": false
+  },
+  "AUTOGLHF": {
+    "enabled": false
+  },
+  "AUTOTEXT": {
+    "enabled": false
+  },
+  "BLOCKOVERLAY": {
+    "enabled": false,
+    "properties": {
+      "COLOR": {
+        "value": 1677721600
+      },
+      "WIDTH": 2.0,
+      "IGNOREDEPTH": false,
+      "PERSISTENT": false,
+      "FILL": false,
+      "FILLCOLOR": {
+        "value": -1778384896
+      }
+    }
+  },
+  "BWSHOPHIGHLIGHT": {
+    "enabled": false,
+    "properties": {
+      "HIGHLIGHT": true,
+      "AFFORDCOLOR": {
+        "value": -2147431424
+      },
+      "DENYCOLOR": {
+        "value": -2134114304
+      }
+    }
+  },
+  "CROSSHAIR": {
+    "enabled": false,
+    "properties": {
+      "MODE": 0,
+      "COLOR": {
+        "value": -1
+      },
+      "SIZE": 16,
+      "GAP": 4,
+      "THICKNESS": 2.0,
+      "DOT": false,
+      "DOTCOLOR": {
+        "value": -1
+      },
+      "ENABLECUSTOM": false,
+      "CUSTOMCELLSIZE": 8,
+      "EDITORCOLOR": {
+        "value": -1
+      },
+      "HITBOXCOLORENABLED": false,
+      "HITBOXCOLOR": {
+        "value": -65536
+      },
+      "SHOWINTHIRDPERSONVIEW": false
+    }
+  },
+  "ENCHANTDISPLAY": {
+    "enabled": false,
+    "properties": {
+      "MODE": 0,
+      "COLOR": {
+        "value": -10197761
+      },
+      "OPACITY": 100
+    }
+  },
+  "ENTITYMARKER": {
+    "enabled": false,
+    "properties": {
+      "entitymarker.key": 50,
+      "COLOR": {
+        "value": -65536
+      },
+      "SHOWNAME": true
+    }
+  },
+  "FULLBRIGHT": {
+    "enabled": false
+  },
+  "HEALTHINDICATOR": {
+    "enabled": false,
+    "properties": {
+      "MODE": 0,
+      "SIZE": 1.0,
+      "BACKGROUND": true,
+      "TEXTCOLOR": {
+        "value": -1
+      },
+      "SCOREBOARDBYPASS": true
+    }
+  },
+  "HITDIRECTION": {
+    "enabled": false,
+    "properties": {
+      "COLOR": {
+        "value": -1258356736
+      },
+      "DURATION": 400
+    }
+  },
+  "HOTBAR": {
+    "enabled": false,
+    "properties": {
+      "SHOWHELDITEMATTACKDAMAGE": false,
+      "SHOWHELDITEMENCHANTMENTS": false
+    }
+  },
+  "INVENTORYVIEWER": {
+    "enabled": false,
+    "properties": {
+      "invviewer.keybind": 44,
+      "BACKGROUND": {
+        "value": -1610612736
+      },
+      "TITLECOLOR": {
+        "value": -11141121
+      }
+    }
+  },
+  "INVMOVE": {
+    "enabled": false
+  },
+  "ITEMPHYSICS": {
+    "enabled": false,
+    "properties": {
+      "SIZE": 0.75
+    }
+  },
+  "LEAN": {
+    "enabled": false,
+    "properties": {
+      "LEANLEFT": 16,
+      "LEANRIGHT": 18,
+      "MAXROLL": 14.0,
+      "MOVEOFFSET": 0.4,
+      "LEANSPEED": 12.0
+    }
+  },
+  "NICKHIDER": {
+    "enabled": false,
+    "properties": {
+      "nick.name": "Player"
+    }
+  },
+  "NIGHTVISION": {
+    "enabled": false,
+    "properties": {
+      "TOGGLEKEY(LWJGLCODE)": 49
+    }
+  },
+  "NOHITDELAY": {
+    "enabled": false
+  },
+  "OLDANIMATIONS": {
+    "enabled": false,
+    "properties": {
+      "BLOCKHIT": false,
+      "EATING": false,
+      "BOW": false,
+      "BUILD": false,
+      "ROD": false,
+      "SWING": false,
+      "BLOCK": false,
+      "DAMAGE": false,
+      "HITCOLOR": {
+        "value": 16711680
+      }
+    }
+  },
+  "PERSPECTIVE": {
+    "enabled": false,
+    "properties": {
+      "freelook.keybind": 47,
+      "freelook.view": 0,
+      "infront.keybind": 56,
+      "infront.view": 1,
+      "sideview.keybind": 45,
+      "sideview.view": 2
+    }
+  },
+  "PROJECTILETRAIL": {
+    "enabled": false,
+    "properties": {
+      "ARROWS": true,
+      "SNOWBALLS": true,
+      "COLOR": {
+        "value": -16733441
+      },
+      "RAINBOW": false,
+      "WIDTH": 2.0,
+      "LENGTH(S)": 3.0,
+      "OCCLUDEBLOCKS": true
+    }
+  },
+  "THROWPREVIEW": {
+    "enabled": false,
+    "properties": {
+      "BOW": true,
+      "SNOWBALL/EGG": true,
+      "ENDERPEARL": true,
+      "POTIONTHROW": true,
+      "FIREBALL": true,
+      "DASHLENGTH": 2.5
+    }
+  },
+  "TIMECHANGER": {
+    "enabled": false,
+    "properties": {
+      "TIME": 0
+    }
+  },
+  "TNTTIMER": {
+    "enabled": false,
+    "properties": {
+      "SHADOW": true,
+      "COLORMODE": 0
+    }
+  },
+  "WEAPONWHEEL": {
+    "enabled": false,
+    "properties": {
+      "weaponwheel.key": 19,
+      "AUTOPOPULATE": true
+    }
+  },
+  "ZOOM": {
+    "enabled": false,
+    "properties": {
+      "zoom.keybind": 46,
+      "ZOOMSPEED": 8,
+      "BOWZOOM": true,
+      "SMOOTHNESS": 0.15
+    }
+  }
+}

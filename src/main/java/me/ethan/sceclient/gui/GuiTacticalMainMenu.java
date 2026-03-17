@@ -31,26 +31,36 @@ import java.io.IOException;
 public class GuiTacticalMainMenu extends GuiScreen {
 
     private final ResourceLocation logo = new ResourceLocation("sceclient/icons/logo.png");
-    private long initTime = 0;
 
     // Background music sound instance (main menu only)
-    private ISound bgMusic;
+    private static volatile ISound bgMusic;
 
     // ---- Account dropdown state ----
     private boolean ddOpen      = false;
     private volatile boolean ddSwitching = false;
     private volatile String  ddStatus    = null;
     private volatile long    ddStatusAt  = 0;
+    
+    // ---- Caching for optimization ----
+    private ResourceLocation cachedSkin = null;
+    private String lastPlayerId = null;
 
     @Override
     public void initGui() {
         this.buttonList.clear();
-        this.initTime = System.currentTimeMillis();
 
         // Start background music (only once per menu open)
         if (bgMusic == null) {
-            bgMusic = PositionedSoundRecord.create(new ResourceLocation("sceclient:bgmusic"), 1.0F);
-            this.mc.getSoundHandler().playSound(bgMusic);
+            ResourceLocation musicLocation = new ResourceLocation("sceclient", "bgmusic");
+
+            if (this.mc.getSoundHandler().getSound(musicLocation) != null) {
+                bgMusic = PositionedSoundRecord.create(musicLocation, 1.0F);
+                try {
+                    this.mc.getSoundHandler().playSound(bgMusic);
+                } catch (Exception ignored) {}
+            } else {
+                Client.info("Main menu: failed to find sound event {}", musicLocation);
+            }
         }
 
         int fw = this.width;
@@ -114,12 +124,25 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int txtY = startY + spH + 15;
         this.buttonList.add(new GuiTextButton(4, startX, txtY, txtBtnW * 2 + 10, 20, "Video Settings"));
 
-        // Changelog button (bottom-left, above version text)
-        int changelogY = fh - 45;
-        this.buttonList.add(new GuiTextButton(98, 10, changelogY, 80, 18, "Changelog"));
+        // Changelog button (Đặt thẳng hàng ngay bên cạnh Video Settings)
+        int changelogX = startX + (txtBtnW * 2 + 10) + 5;
+        this.buttonList.add(new GuiTextButton(98, changelogX, txtY, 80, 20, "Changelog"));
 
         // Exit Button (Bottom Right Corner)
         this.buttonList.add(new GuiTextButton(99, fw - 60, fh - 40, 40, 20, "EXIT"));
+    }
+
+    @Override
+    public void updateScreen() {
+        super.updateScreen();
+        if (bgMusic != null && this.mc != null && this.mc.getSoundHandler() != null) {
+            if (this.mc.theWorld != null) {
+                try {
+                    this.mc.getSoundHandler().stopSound(bgMusic);
+                } catch (Exception ignored) {}
+                bgMusic = null;
+            }
+        }
     }
 
     @Override
@@ -161,6 +184,13 @@ public class GuiTacticalMainMenu extends GuiScreen {
                             this.mc.displayGuiScreen(new GuiScreenResourcePacks(this));
                             break;
                         case "Music":
+                            // Tắt nhạc nền nếu người chơi mở Music Player
+                            if (bgMusic != null) {
+                                try {
+                                    this.mc.getSoundHandler().stopSound(bgMusic);
+                                } catch (Exception ignored) {}
+                                bgMusic = null;
+                            }
                             this.mc.displayGuiScreen(new GuiMusicPlayer());
                             break;
                     }
@@ -178,7 +208,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
             GlStateManager.color(0.4f, 0.4f, 0.4f, 1.0f); // Dimmed background
             Gui.drawModalRectWithCustomSizedTexture(0, 0, 0, 0, width, height, width, height);
         } catch (Exception ignored) {
-            this.drawRect(0, 0, width, height, 0xFF101010);
+            Gui.drawRect(0, 0, width, height, 0xFF101010);
         }
 
         // 2. Ambient Tactical Effects (Scanlines/Grid)
@@ -211,15 +241,24 @@ public class GuiTacticalMainMenu extends GuiScreen {
             int avatarY = 20;
 
             ResourceLocation skin = DefaultPlayerSkin.getDefaultSkinLegacy();
-            if (session.getProfile() != null && session.getProfile().getId() != null) {
-                skin = DefaultPlayerSkin.getDefaultSkin(session.getProfile().getId());
-            }
-            try {
-                Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = mc.getSkinManager().loadSkinFromCache(session.getProfile());
-                if (map.containsKey(MinecraftProfileTexture.Type.SKIN)) {
-                    skin = mc.getSkinManager().loadSkin(map.get(MinecraftProfileTexture.Type.SKIN), MinecraftProfileTexture.Type.SKIN);
+            String playerId = (session.getProfile() != null && session.getProfile().getId() != null) 
+                    ? session.getProfile().getId().toString() : "";
+            
+            if (this.cachedSkin != null && playerId.equals(this.lastPlayerId)) {
+                skin = this.cachedSkin;
+            } else {
+                if (session.getProfile() != null && session.getProfile().getId() != null) {
+                    skin = DefaultPlayerSkin.getDefaultSkin(session.getProfile().getId());
                 }
-            } catch (Exception ignored) {}
+                try {
+                    Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = mc.getSkinManager().loadSkinFromCache(session.getProfile());
+                    if (map.containsKey(MinecraftProfileTexture.Type.SKIN)) {
+                        skin = mc.getSkinManager().loadSkin(map.get(MinecraftProfileTexture.Type.SKIN), MinecraftProfileTexture.Type.SKIN);
+                    }
+                } catch (Exception ignored) {}
+                this.cachedSkin = skin;
+                this.lastPlayerId = playerId;
+            }
             mc.getTextureManager().bindTexture(skin);
             // Draw base head
             Gui.drawScaledCustomSizeModalRect(avatarX, avatarY, 8, 8, 8, 8, size, size, 64, 64);
@@ -242,7 +281,11 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 GlStateManager.enableBlend();
                 GlStateManager.disableTexture2D();
                 GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-                GlStateManager.color(0.0f, 1.0f, 1.0f, 0.35f);
+                int theme = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor();
+                float r = ((theme >> 16) & 0xFF) / 255.0f;
+                float g = ((theme >> 8) & 0xFF) / 255.0f;
+                float b = (theme & 0xFF) / 255.0f;
+                GlStateManager.color(r, g, b, 0.35f);
                 GL11.glLineWidth(1.5f);
                 GL11.glBegin(GL11.GL_LINE_LOOP);
                 GL11.glVertex2f(avatarX - 1, avatarY - 1);
@@ -301,19 +344,19 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
     private void drawAccountDropdown(int mx, int my) {
         List<AccountStorage.SavedAccount> accs = AccountStorage.getInstance().getAccounts();
-        String activeUuids = AccountStorage.getInstance().getActiveUuid();
         String currentUuid = mc.getSession() != null ? mc.getSession().getPlayerID() : null;
 
         final int ddW   = 192, ddRight = width - 8, ddLeft = ddRight - ddW;
         final int ddTop = 48, rowH = 20, headerH = 18, sepH = 5, footerPad = 6;
         int ddH = headerH + (accs.size() + 2) * rowH + sepH + footerPad;
 
+        int theme = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor() & 0x00FFFFFF;
         // Background + borders
         drawRect(ddLeft,     ddTop,     ddRight, ddTop + ddH, 0xEE080C0C);
-        drawRect(ddLeft,     ddTop,     ddLeft + 2, ddTop + ddH, 0xFF00CCCC); // left accent
-        drawRect(ddLeft,     ddTop,     ddRight, ddTop + 1,   0x88009999); // top
-        drawRect(ddLeft,     ddTop + ddH - 1, ddRight, ddTop + ddH, 0x44009999); // bottom
-        drawRect(ddRight - 1, ddTop,    ddRight, ddTop + ddH, 0x44009999); // right
+        drawRect(ddLeft,     ddTop,     ddLeft + 2, ddTop + ddH, 0xFF000000 | theme); // left accent
+        drawRect(ddLeft,     ddTop,     ddRight, ddTop + 1,   0x88000000 | theme); // top
+        drawRect(ddLeft,     ddTop + ddH - 1, ddRight, ddTop + ddH, 0x44000000 | theme); // bottom
+        drawRect(ddRight - 1, ddTop,    ddRight, ddTop + ddH, 0x44000000 | theme); // right
 
         // Header
         mc.fontRendererObj.drawStringWithShadow("\u00a7bAccounts", ddLeft + 7, ddTop + 4, 0xFFFFFF);
@@ -449,7 +492,6 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
         ddSwitching = true;
         ddStatus    = null;
-        final String uuid         = acc.uuid;
         final String refreshToken = acc.refreshToken;
 
         Thread t = new Thread(() -> {
@@ -480,13 +522,9 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
     @Override
     public void onGuiClosed() {
-        // Stop main-menu background music when leaving the menu
-        if (bgMusic != null) {
-            try {
-                this.mc.getSoundHandler().stopSound(bgMusic);
-            } catch (Throwable ignored) {}
-            bgMusic = null;
-        }
+        // Đã xóa lệnh tắt nhạc ở đây. 
+        // Nhạc nền giờ sẽ giữ nguyên khi duyệt qua các Options, Multiplayer...
+        // và sẽ tự động tắt thông qua luồng ngầm khi người chơi join vào world.
     }
 
     @Override
@@ -537,7 +575,11 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
         // Draw scanning line
         float scanY = height * scroll;
-        GlStateManager.color(0.0f, 1.0f, 1.0f, 0.1f); // Cyan scanline
+        int theme = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor();
+        float r = ((theme >> 16) & 0xFF) / 255f;
+        float g = ((theme >> 8) & 0xFF) / 255f;
+        float b = (theme & 0xFF) / 255f;
+        GlStateManager.color(r, g, b, 0.1f); // theme scanline
         GL11.glBegin(GL11.GL_QUADS);
         GL11.glVertex2f(0, scanY);
         GL11.glVertex2f(width, scanY);

@@ -1,0 +1,26 @@
+{
+  "welcome": {
+    "sounds": [
+      {
+        "name": "welcome",
+        "stream": false
+      }
+    ]
+  },
+  "bgmusic": {
+    "sounds": [
+      {
+        "name": "bgmusic",
+        "stream": true
+      }
+    ]
+  },
+  "bgmusicsao": {
+    "sounds": [
+      {
+        "name": "bgmusicsao",
+        "stream": true
+      }
+    ]
+  }
+}

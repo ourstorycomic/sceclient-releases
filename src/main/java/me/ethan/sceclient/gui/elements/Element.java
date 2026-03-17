@@ -12,6 +12,8 @@ public abstract class Element
     public int y;
     public int width;
     public int height;
+    public void setX(int x) { this.x = x; }
+    public void setY(int y) { this.y = y; }
     public final boolean shouldScissor;
     protected final Consumer<Element> consumer;
     public final GuiScreen parent;

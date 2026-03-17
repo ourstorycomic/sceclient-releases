@@ -111,6 +111,7 @@ public final class MusicManager {
         initSpotifyCredentials();
 
         player    = playerManager.createPlayer();
+        // Fixed: Đã xóa startAudioPumpThread() thừa ở đây
         player.setVolume(80);
         scheduler = new TrackScheduler(player);
         player.addListener(scheduler);
