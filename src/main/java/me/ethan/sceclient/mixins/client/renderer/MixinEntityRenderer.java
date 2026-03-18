@@ -115,19 +115,11 @@ public abstract class MixinEntityRenderer {
     private void zoomFovHead(float partialTicks, boolean useFOVSetting,
                              CallbackInfoReturnable<Float> cir) {
         if (BowZoomModule.INSTANCE == null || !BowZoomModule.INSTANCE.isZooming()) return;
-        // When no scroll zoom has been applied yet (currentFovMult ≈ 1.0), let vanilla
-        // run its own bow-charge FOV so the initial zoom matches default Minecraft behaviour.
-        // The RETURN hook (modifyFov) will not touch it since mult ≈ 1.0.
-        if (BowZoomModule.INSTANCE.currentFovMult >= 0.999f) return;
         // Clean up in case OptiFine's zoom had been activated previously (e.g. key conflict).
         if (Config.zoomMode) {
             Config.zoomMode = false;
             mc.gameSettings.smoothCamera = Config.zoomSmoothCamera;
         }
-        // Use fovSetting as the base for world render; 70 for hand/other passes.
-        float base = useFOVSetting ? mc.gameSettings.fovSetting : 70.0f;
-        cir.setReturnValue(base * BowZoomModule.INSTANCE.currentFovMult);
-        cir.cancel();
     }
 
     /**

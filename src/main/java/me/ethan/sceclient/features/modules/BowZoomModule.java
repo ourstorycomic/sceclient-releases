@@ -93,20 +93,15 @@ public class BowZoomModule extends Module {
 
         if (zooming) {
             if (!wasZooming) {
-                // Fresh entry: key zoom starts at 1.0; bow-only snaps to no-zoom instantly
-                if (keyHeld) {
-                    scrollFactor = 1.0f;
-                } else {
-                    scrollFactor = 0.0f;
-                    currentFovMult = 1.0f; // snap — no carry-over from previous zoom
-                }
+                // Fresh entry: key zoom starts at a default magnfication (1.0 scrollFactor); 
+                // bow-only starts at vanilla (0.0 scrollFactor).
+                scrollFactor = keyHeld ? 1.0f : 0.0f;
             } else if (keyHeld && !wasKeyZoom) {
-                // C pressed while bow already drawn
+                // C pressed while bow already drawn: add magnification
                 scrollFactor = Math.max(scrollFactor, 1.0f);
             } else if (!keyHeld && wasKeyZoom) {
-                // C released while bow still drawn: snap back to no-zoom bow mode
+                // C released while bow still drawn: drop back to bow magnification
                 scrollFactor = 0.0f;
-                currentFovMult = 1.0f;
             }
 
             int dWheel    = Mouse.getDWheel();
