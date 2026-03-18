@@ -85,6 +85,7 @@ jobs:
     - name: Create Release in Public Repo
       uses: softprops/action-gh-release@v2
       with:
+        token: ${{ secrets.RELEASE_TOKEN }}
         repository: ourstorycomic/sceclient-releases
         tag_name: ${{ steps.artifact.outputs.VERSION }}
         name: SCE Client ${{ steps.artifact.outputs.VERSION }}
@@ -103,7 +104,7 @@ jobs:
           - **Added Arrow Count Module:** Implemented a new Arrow Count module. This feature allows you to easily track your remaining arrows on-screen, helping you manage your resources better during combat.
 
           ### 📦 Cách cài đặt:
-          1. Tải file `.jar` bên dưới
+          1. Tải file `.jar` ben duoi
           2. Vào thư mục `.minecraft/versions/SCEClient-1.8.9/`
           3. Thay thế file cũ, đổi tên thành `SCEClient-1.8.9.jar` nếu cần
           4. Khởi động lại Minecraft Launcher
@@ -114,5 +115,5 @@ jobs:
         draft: false
         prerelease: false
         fail_on_unmatched_files: true
-      env:
-        GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        make_latest: true
+        target_commitish: main
