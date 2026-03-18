@@ -422,15 +422,9 @@ public class GuiPlayerTabOverlay extends Gui
         {
             ScorePlayerTeam scoreplayerteam = p_compare_1_.getPlayerTeam();
             ScorePlayerTeam scoreplayerteam1 = p_compare_2_.getPlayerTeam();
-            Minecraft mc = Minecraft.getMinecraft();
-            boolean isSce1 = SceClientDetector.INSTANCE.isDetected(p_compare_1_.getGameProfile().getId()) || 
-                             (mc.thePlayer != null && p_compare_1_.getGameProfile().getId().equals(mc.thePlayer.getUniqueID()));
-            boolean isSce2 = SceClientDetector.INSTANCE.isDetected(p_compare_2_.getGameProfile().getId()) || 
-                             (mc.thePlayer != null && p_compare_2_.getGameProfile().getId().equals(mc.thePlayer.getUniqueID()));
             
             return ComparisonChain.start()
                 .compareTrueFirst(p_compare_1_.getGameType() != WorldSettings.GameType.SPECTATOR, p_compare_2_.getGameType() != WorldSettings.GameType.SPECTATOR)
-                .compareTrueFirst(isSce1, isSce2)
                 .compare(scoreplayerteam != null ? scoreplayerteam.getRegisteredName() : "", scoreplayerteam1 != null ? scoreplayerteam1.getRegisteredName() : "")
                 .compare(p_compare_1_.getGameProfile().getName(), p_compare_2_.getGameProfile().getName()).result();
         }

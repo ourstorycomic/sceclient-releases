@@ -12,11 +12,10 @@ import net.minecraft.scoreboard.*;
 import me.ethan.sceclient.config.ModuleConfig;
 import me.ethan.sceclient.Client;
 import me.ethan.sceclient.utils.KillTracker;
-import me.ethan.sceclient.utils.SceClientDetector;
 
 public class NametagRenderer
 {
-    public static void renderTag(final String tag, final double x, final double y, final double z) {
+    public static void renderTag(final String tag, final double x, final double y, final double z, boolean drawLogo) {
         final Minecraft mc = Minecraft.getMinecraft();
         final Entity entity = mc.getRenderManager().livingPlayer;
         if (entity != null && entity.getDisplayName() != null) {
@@ -62,7 +61,7 @@ public class NametagRenderer
                 fontrenderer.drawString(tag, -fontrenderer.getStringWidth(tag) / 2, 0, 553648127);
             }
             // Draw SCE badge to the left of the name
-            {
+            if (drawLogo) {
                 float padding = 4f;  // Khoảng cách an toàn để Logo không dính vào Ingame Name
                 float size = 9f;     // Kích thước chuẩn của Logo
                 float lx2 = -i - padding;
@@ -105,9 +104,9 @@ public class NametagRenderer
         final ScoreObjective scoreobjective = scoreboard.getObjectiveInDisplaySlot(2);
         if (scoreobjective != null && !mc.thePlayer.isSneaking()) {
             final Score score = scoreboard.getValueFromObjective(mc.thePlayer.getName(), scoreobjective);
-            renderTag(score.getScorePoints() + " " + scoreobjective.getDisplayName(), x, y, z);
+            renderTag(score.getScorePoints() + " " + scoreobjective.getDisplayName(), x, y, z, false);
             y += mc.fontRendererObj.FONT_HEIGHT * 1.15f * 0.02666667;
         }
-        renderTag(displayName, x, y, z);
+        renderTag(displayName, x, y, z, true);
     }
 }

@@ -32,8 +32,10 @@ public abstract class MixinNetworkPlayerInfo {
                 current = new ChatComponentText(ScorePlayerTeam.formatPlayerName(this.getPlayerTeam(), this.getGameProfile().getName()));
             }
             int elo = KillTracker.getElo(this.getGameProfile().getName());
-            // Thêm 3 khoảng trắng (spaces) ở đầu để chừa chỗ vẽ Logo Texture
-            IChatComponent newComponent = new ChatComponentText("   ").appendSibling(current.createCopy()).appendSibling(new ChatComponentText(" \u00a7b[" + elo + " ELO]"));
+            // Loại bỏ 3 khoảng trắng vì Logo được vẽ thủ công trong GuiPlayerTabOverlay
+            // Việc thêm khoảng trắng vào IChatComponent làm hỏng prefix color detection của TeamHealthModule
+            IChatComponent newComponent = current.createCopy();
+            newComponent.appendSibling(new ChatComponentText(" \u00a7b[" + elo + " ELO]"));
             cir.setReturnValue(newComponent);
         }
     }

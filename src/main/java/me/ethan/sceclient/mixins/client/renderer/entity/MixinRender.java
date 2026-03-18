@@ -98,26 +98,6 @@ public abstract class MixinRender<T extends Entity>
             GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
             fontrenderer.drawString(displayStr, -fontrenderer.getStringWidth(displayStr) / 2, i, -1);
-            // Draw SCE Client logo badge next to nametag for detected SCE users
-            if (!isScoreboard && entityIn instanceof EntityPlayer
-                    && SceClientDetector.INSTANCE.isDetected(((EntityPlayer) entityIn).getUniqueID())) {
-                float hw = fontrenderer.getStringWidth(displayStr) / 2f;
-                float padding = 4f;  // Khoảng cách an toàn để Logo không dính vào Ingame Name
-                float size = 9f;     // Kích thước chuẩn của Logo
-                float lx2 = -hw - padding;
-                float lx1 = lx2 - size;
-                float ly1 = (float) i;
-                float ly2 = ly1 + size;
-                GlStateManager.enableTexture2D();
-                GlStateManager.color(1f, 1f, 1f, 1f);
-                Minecraft.getMinecraft().getTextureManager().bindTexture(me.ethan.sceclient.Client.LOGO);
-                worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX);
-                worldrenderer.pos(lx1, ly2, 0).tex(0, 1).endVertex();
-                worldrenderer.pos(lx2, ly2, 0).tex(1, 1).endVertex();
-                worldrenderer.pos(lx2, ly1, 0).tex(1, 0).endVertex();
-                worldrenderer.pos(lx1, ly1, 0).tex(0, 0).endVertex();
-                tessellator.draw();
-            }
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
             GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);

@@ -31,24 +31,33 @@ echo [4/5] Commit + Tag...
 git add build.gradle "src/main/java/me/ethan/sceclient/updater/UpdateChecker.java"
 git diff --cached --quiet
 if errorlevel 1 (
-    git commit -m "Release v%VERSION%"
+    git commit -m "Release %VERSION%"
 ) else (
     echo Khong co thay doi de commit, tiep tuc tao tag...
 )
 
-:: Xoa tag cu neu da ton tai (de re-tag)
-git tag -d "v%VERSION%" >nul 2>&1
-git push origin ":refs/tags/v%VERSION%" >nul 2>&1
+:: Xac dinh tag name (mac dinh co 'v', tru khi version bat dau bang chu cai nhu 'beta')
+set TAG=v%VERSION%
+echo %VERSION%| findstr /r "^[a-zA-Z]" >nul
+if %errorlevel% equ 0 (
+    set TAG=%VERSION%
+)
 
-git tag "v%VERSION%"
+echo Dang su dung tag: %TAG%
+
+:: Xoa tag cu neu da ton tai (de re-tag)
+git tag -d "%TAG%" >nul 2>&1
+git push origin ":refs/tags/%TAG%" >nul 2>&1
+
+git tag "%TAG%"
 if errorlevel 1 (
-    echo LOI: Khong the tao tag v%VERSION%
+    echo LOI: Khong the tao tag %TAG%
     exit /b 1
 )
 
 echo [5/5] Push len GitHub (se kich hoat GitHub Actions)...
 git push origin main
-git push origin "v%VERSION%"
+git push origin "%TAG%"
 if errorlevel 1 (
     echo LOI: Push that bai! Kiem tra:
     echo  - Ket noi internet

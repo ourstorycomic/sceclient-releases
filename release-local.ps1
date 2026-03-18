@@ -79,7 +79,12 @@ $sizeMB = [math]::Round((Get-Item $distJar).Length / 1MB, 2)
 Write-Host "  JAR: $distJar ($sizeMB MB)" -ForegroundColor Green
 
 # ── 3. Create GitHub Release ──────────────────────────────────────────────────
-Write-Host "[3/4] Tao release v$Version trong $RELEASES_REPO..." -ForegroundColor Cyan
+$Tag = "v$Version"
+if ($Version -match "^[a-zA-Z]") {
+    $Tag = $Version
+}
+
+Write-Host "[3/4] Tao release $Tag trong $RELEASES_REPO..." -ForegroundColor Cyan
 
 $releaseBody = @"
 ## SCE Client $Version
@@ -97,7 +102,7 @@ $Notes
 "@
 
 $releasePayload = @{
-    tag_name         = "v$Version"
+    tag_name         = $Tag
     target_commitish = "main"
     name             = "SCE Client $Version"
     body             = $releaseBody
@@ -117,9 +122,9 @@ try {
 catch {
     $statusCode = $_.Exception.Response.StatusCode.value__
     if ($statusCode -eq 422) {
-        Write-Host "  Release v$Version da ton tai, se upload file..." -ForegroundColor Yellow
+        Write-Host "  Release $Tag da ton tai, se upload file..." -ForegroundColor Yellow
         $release = Invoke-RestMethod `
-            -Uri "https://api.github.com/repos/$RELEASES_REPO/releases/tags/v$Version" `
+            -Uri "https://api.github.com/repos/$RELEASES_REPO/releases/tags/$Tag" `
             -Method GET `
             -Headers $Headers
     }

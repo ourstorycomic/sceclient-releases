@@ -344,8 +344,34 @@ public class TeamHealthModule extends IModuleRenderer {
                 : net.minecraft.scoreboard.ScorePlayerTeam.formatPlayerName(
                         info.getPlayerTeam(),
                         info.getGameProfile().getName());
-        if (formatted != null && formatted.length() >= 2 && formatted.charAt(0) == '\u00a7') {
-            return formatted.substring(0, 2);
+        if (formatted != null) {
+            // Tìm phần prefix nằm ngay trước tên thật của người chơi
+            int nameIdx = formatted.indexOf(name);
+            String prefixPart = nameIdx >= 0 ? formatted.substring(0, nameIdx) : formatted;
+            String lastColor = null;
+            
+            // Quét để lấy mã màu (chỉ màu sắc, bỏ qua các định dạng như in đậm l, m, n, r)
+            for (int i = 0; i < prefixPart.length() - 1; i++) {
+                if (prefixPart.charAt(i) == '\u00a7') {
+                    char c = prefixPart.charAt(i + 1);
+                    if ("0123456789abcdefABCDEF".indexOf(c) != -1) {
+                        lastColor = "\u00a7" + c;
+                    }
+                }
+            }
+            if (lastColor != null) {
+                return lastColor;
+            }
+            
+            // Fallback: Tìm mã màu đầu tiên trong toàn bộ chuỗi nếu prefix trống
+            for (int i = 0; i < formatted.length() - 1; i++) {
+                if (formatted.charAt(i) == '\u00a7') {
+                    char c = formatted.charAt(i + 1);
+                    if ("0123456789abcdefABCDEF".indexOf(c) != -1) {
+                        return "\u00a7" + c;
+                    }
+                }
+            }
         }
         return null;
     }
