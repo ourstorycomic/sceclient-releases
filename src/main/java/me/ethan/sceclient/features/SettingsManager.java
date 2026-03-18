@@ -24,6 +24,7 @@ public class SettingsManager extends Module
     public final Setting animationKillKeybind;
     public final Setting animationKillMode;
     public final Setting testAnimKillKeybind;
+    public final Setting eloNotify;
     
     public SettingsManager() {
         super("General Settings", -1, false);
@@ -49,6 +50,8 @@ public class SettingsManager extends Module
         this.animationKillKeybind = new Setting(this, "Anim Kill Keybind").setDefault(new me.ethan.sceclient.utils.KeyBinding(0));
         this.animationKillMode = new Setting(this, "Anim Kill Mode").setDefault(0).setRange("Tactical Kill", "Pistol Kill");
         this.testAnimKillKeybind = new Setting(this, "Test Anim Kill").setDefault(new me.ethan.sceclient.utils.KeyBinding(0));
+        new Setting(this, "ELO Options");
+        this.eloNotify = new Setting(this, "Show ELO Change").setDefault(true);
     }
     
     static {

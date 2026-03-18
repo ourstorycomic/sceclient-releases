@@ -1,7 +1,7 @@
 package me.ethan.sceclient.features.modules;
 
+import me.ethan.sceclient.features.SettingsManager;
 import me.ethan.sceclient.features.modules.utils.IModuleRenderer;
-import me.ethan.sceclient.utils.Setting;
 import net.minecraft.client.renderer.GlStateManager;
 
 import java.util.ArrayList;
@@ -16,16 +16,14 @@ public class EloNotifyModule extends IModuleRenderer {
     public static EloNotifyModule INSTANCE;
 
     private final List<EloNotification> notifications = new ArrayList<>();
-    public final Setting showChange;
 
     public EloNotifyModule() {
         super("Elo Notify", 14);
-        this.showChange = new Setting(this, "Show ELO Change").setDefault(true);
         EloNotifyModule.INSTANCE = this;
     }
 
     public static void addNotification(int change) {
-        if (INSTANCE == null || !INSTANCE.showChange.getBoolean()) return;
+        if (INSTANCE == null || !SettingsManager.INSTANCE.eloNotify.getBoolean()) return;
         INSTANCE.notifications.add(new EloNotification(change));
     }
 
