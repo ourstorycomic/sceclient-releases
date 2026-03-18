@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.scoreboard.*;
 import me.ethan.sceclient.config.ModuleConfig;
 import me.ethan.sceclient.Client;
-import me.ethan.sceclient.utils.KillTracker;
 
 public class NametagRenderer
 {

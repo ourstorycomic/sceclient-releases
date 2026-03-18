@@ -23,11 +23,17 @@ public class SettingElementMode extends SettingElement
         parent.elements.add(this.prev = new SettingElementModeButton(this.getX(), btnY, 10, 10, false, setting, (n, n1) -> {
             --this.mode;
             this.updateMode();
+            if (this.consumer != null) {
+                this.consumer.accept(this.setting, this);
+            }
             return;
         }));
         parent.elements.add(this.next = new SettingElementModeButton(this.getX() + width - 10, btnY, 10, 10, true, setting, (n, n1) -> {
             ++this.mode;
             this.updateMode();
+            if (this.consumer != null) {
+                this.consumer.accept(this.setting, this);
+            }
             return;
         }));
         this.updateMode();
