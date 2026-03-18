@@ -89,20 +89,50 @@ public class UpdateChecker {
      * So sánh version (hỗ trợ format: 1.2.0, 1.2.0-BETA, etc.)
      */
     private boolean isNewerVersion(String current, String latest) {
+        if (current == null || latest == null) return false;
+        if (current.equals(latest)) return false;
+
         try {
-            String[] currentParts = current.split("-")[0].split("\\.");
-            String[] latestParts = latest.split("-")[0].split("\\.");
+            // Tách phần version chính (bỏ phần đuôi -BETA, -1.0, etc. nếu có)
+            String currentBase = current.split("-")[0];
+            String latestBase = latest.split("-")[0];
+
+            String[] currentParts = currentBase.split("\\.");
+            String[] latestParts = latestBase.split("\\.");
             
             for (int i = 0; i < Math.max(currentParts.length, latestParts.length); i++) {
-                int currentNum = i < currentParts.length ? Integer.parseInt(currentParts[i]) : 0;
-                int latestNum = i < latestParts.length ? Integer.parseInt(latestParts[i]) : 0;
+                int currentNum = 0;
+                int latestNum = 0;
+
+                try {
+                    currentNum = i < currentParts.length ? Integer.parseInt(currentParts[i].replaceAll("[^0-9]", "")) : 0;
+                } catch (NumberFormatException e) {
+                    // Nếu không phải số, giữ nguyên 0 hoặc xử lý tùy ý
+                }
+
+                try {
+                    latestNum = i < latestParts.length ? Integer.parseInt(latestParts[i].replaceAll("[^0-9]", "")) : 0;
+                } catch (NumberFormatException e) {
+                    // Nếu không phải số, giữ nguyên 0
+                }
                 
                 if (latestNum > currentNum) return true;
                 if (latestNum < currentNum) return false;
             }
-            return false;
+
+            // Nếu phần số giống nhau, kiểm tra xem có bản nào là beta/alpha không
+            // Quy tắc: 1.6.0 (final) > 1.6.0-beta (pre-release)
+            boolean currentIsPre = current.contains("-");
+            boolean latestIsPre = latest.contains("-");
+
+            if (currentIsPre && !latestIsPre) return true; // beta -> final
+            if (!currentIsPre && latestIsPre) return false; // final -> beta (không update lùi)
+
+            // Nếu cả hai cùng là beta hoặc cùng là final, so sánh chuỗi
+            return latest.compareTo(current) > 0;
         } catch (Exception e) {
-            return false;
+            // Trường hợp lỗi nặng, nếu chuỗi khác nhau thì cho phép update (safety fallback)
+            return !current.equals(latest);
         }
     }
     

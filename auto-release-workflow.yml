@@ -4,10 +4,11 @@ on:
   push:
     tags:
       - 'v*'
+      - 'beta-*'
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (e.g., 1.3.1)'
+        description: 'Version to release (e.g., 1.3.1 or beta-1.0)'
         required: true
         type: string
 
@@ -35,10 +36,13 @@ jobs:
       id: version
       run: |
         if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-          echo "VERSION=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          VERSION="${{ github.event.inputs.version }}"
         else
-          echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+          # Remove 'v' prefix if exists, otherwise keep as is
+          VERSION="${GITHUB_REF#refs/tags/}"
+          VERSION="${VERSION#v}"
         fi
+        echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
       
     - name: Find JAR file
       id: jar
