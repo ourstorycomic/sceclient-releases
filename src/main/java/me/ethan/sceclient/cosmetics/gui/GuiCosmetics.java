@@ -3,7 +3,6 @@ package me.ethan.sceclient.cosmetics.gui;
 import me.ethan.sceclient.cosmetics.CosmeticManager;
 import me.ethan.sceclient.gui.settings.GuiSceBase;
 import me.ethan.sceclient.gui.utils.GLRectUtils;
-import me.ethan.sceclient.features.tacticalkill.TacticalKillManager;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -207,10 +206,6 @@ public class GuiCosmetics extends GuiSceBase {
         else if (groupIndex == 3) CosmeticManager.INSTANCE.selectedBackpack = c;
         else if (groupIndex == 4) {
             CosmeticManager.INSTANCE.selectedAnimation = c;
-            // Đồng bộ trực tiếp với System Setting và TacticalKill
-            if (me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKillMode != null) {
-                me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKillMode.setValue(c.name.contains("Pistol") ? 1 : 0);
-            }
             me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.updateFromSelection();
         }
         CosmeticManager.INSTANCE.onCosmeticsChanged();

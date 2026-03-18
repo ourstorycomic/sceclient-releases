@@ -22,14 +22,13 @@ public class SettingsManager extends Module
     public final Setting buttonFont;
     public final Setting animationKill;
     public final Setting animationKillKeybind;
-    public final Setting animationKillMode;
-    public final Setting testAnimKillKeybind;
     public final Setting eloNotify;
     
     public SettingsManager() {
         super("General Settings", -1, false);
         new Setting(this, "General Options");
         this.showName = new Setting(this, "Show name in F5").setDefault(false);
+        this.eloNotify = new Setting(this, "Show ELO Change").setDefault(true);
         this.fixNametagRot = new Setting(this, "Fix nametag rotation").setDefault(true);
         this.borderlessWindow = new Setting(this, "Borderless Window").setDefault(false);
         this.moveInGui = new Setting(this, "Move in GUI").setDefault(true);
@@ -48,10 +47,6 @@ public class SettingsManager extends Module
         new Setting(this, "Animation Kill");
         this.animationKill = new Setting(this, "Animation Kill").setDefault(true);
         this.animationKillKeybind = new Setting(this, "Anim Kill Keybind").setDefault(new me.ethan.sceclient.utils.KeyBinding(0));
-        this.animationKillMode = new Setting(this, "Anim Kill Mode").setDefault(0).setRange("Tactical Kill", "Pistol Kill");
-        this.testAnimKillKeybind = new Setting(this, "Test Anim Kill").setDefault(new me.ethan.sceclient.utils.KeyBinding(0));
-        new Setting(this, "ELO Options");
-        this.eloNotify = new Setting(this, "Show ELO Change").setDefault(true);
     }
     
     static {

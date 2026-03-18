@@ -68,25 +68,14 @@ public class TacticalKillManager {
     public void updateFromSelection() {
         String selected = "Tactical Kill";
         try {
-            if (me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKillMode != null) {
-                int modeInt = -1;
-                try { modeInt = me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKillMode.getInt(); } catch (Exception e) {}
-                
-                String modeStr = "";
-                try {
-                    Object obj = me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKillMode.getObject();
-                    if (obj != null) modeStr = String.valueOf(obj);
-                } catch (Exception e) {}
-                
-                if (modeStr.startsWith("[")) modeStr = ""; // Bỏ qua nếu là dạng List [Tactical Kill, Pistol Kill]
-                
-                if (modeInt == 1 || modeStr.equalsIgnoreCase("Pistol Kill") || modeStr.equals("1") || modeStr.equals("1.0") || modeStr.contains("Pistol")) {
-                    selected = "Pistol Kill";
-                }
+            if (me.ethan.sceclient.cosmetics.CosmeticManager.INSTANCE.selectedAnimation != null) {
+                selected = me.ethan.sceclient.cosmetics.CosmeticManager.INSTANCE.selectedAnimation.name;
             }
         } catch (Exception e) {
             System.err.println("[TacticalKill] Safe parse setting failed");
         }
+        
+        if (selected.equals("None")) selected = "Tactical Kill";
         
         if (!selected.equals(currentAnimation) || !animCache.containsKey(selected)) {
             System.out.println("[TacticalKill] Mode changed to: " + selected + ". Reloading JSON...");
@@ -177,8 +166,7 @@ public class TacticalKillManager {
      */
     public boolean onPlayerKill(Entity victim, String victimName) {
         boolean enabled = me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKill != null && me.ethan.sceclient.features.SettingsManager.INSTANCE.animationKill.getBoolean();
-        if (!enabled) {
-            System.out.println("[AnimationKill] Disabled, returning");
+        if (!enabled || me.ethan.sceclient.cosmetics.CosmeticManager.INSTANCE.selectedAnimation == null || "None".equals(me.ethan.sceclient.cosmetics.CosmeticManager.INSTANCE.selectedAnimation.name)) {
             return false;
         }
         
