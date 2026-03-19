@@ -256,7 +256,7 @@ public class ThrowPreviewModule extends Module {
         for (int i = 0; i < nPts; i++) {
             float prog  = (float) i / (nPts - 1);       
             float alpha = 1.0f - prog * 0.72f;          
-            GL11.glColor4f(1.0f, 0.08f + prog * 0.08f, 0.08f, alpha);
+            GlStateManager.color(1.0f, 0.08f + prog * 0.08f, 0.08f, alpha);
             // Render perfectly aligned to camera
             GL11.glVertex3d(pts[i * 3] - renderX, pts[i * 3 + 1] - renderY, pts[i * 3 + 2] - renderZ);
         }
@@ -270,13 +270,13 @@ public class ThrowPreviewModule extends Module {
             final double NUD = 0.002;   
 
             GL11.glBegin(GL11.GL_QUADS);
-            GL11.glColor4f(1.0f, 0.18f, 0.18f, 0.35f);
+            GlStateManager.color(1.0f, 0.18f, 0.18f, 0.35f);
             renderFaceQuad(hx, hy, hz, HS, NUD, hitFace);
             GL11.glEnd();
 
             GL11.glLineWidth(1.5f);
             GL11.glBegin(GL11.GL_LINE_LOOP);
-            GL11.glColor4f(1.0f, 0.30f, 0.30f, 0.90f);
+            GlStateManager.color(1.0f, 0.30f, 0.30f, 0.90f);
             renderFaceQuad(hx, hy, hz, HS, NUD, hitFace);
             GL11.glEnd();
         }

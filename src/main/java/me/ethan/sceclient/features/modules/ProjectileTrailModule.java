@@ -292,9 +292,9 @@ public class ProjectileTrailModule extends Module {
                     float hue = ((now % 3000L) / 3000f);
                     hue = ((hue % 1f) + 1f) % 1f;
                     Color c0 = new Color(Color.HSBtoRGB(hue, 1f, 1f));
-                    GL11.glColor4f(c0.getRed() / 255f, c0.getGreen() / 255f, c0.getBlue() / 255f, a);
+                    GlStateManager.color(c0.getRed() / 255f, c0.getGreen() / 255f, c0.getBlue() / 255f, a);
                 } else {
-                    GL11.glColor4f(r, g, b, a);
+                    GlStateManager.color(r, g, b, a);
                 }
                 GL11.glVertex3d(headX - cx, headY - cy, headZ - cz);
             }
@@ -328,9 +328,9 @@ public class ProjectileTrailModule extends Module {
                         float hue = ((now % 3000L) / 3000f) - prog * 0.25f;
                         hue = ((hue % 1f) + 1f) % 1f;
                         Color c = new Color(Color.HSBtoRGB(hue, 1f, 1f));
-                        GL11.glColor4f(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, alpha);
+                        GlStateManager.color(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, alpha);
                     } else {
-                        GL11.glColor4f(r, g, b, alpha);
+                        GlStateManager.color(r, g, b, alpha);
                     }
                     GL11.glVertex3d(pos[0] - cx, pos[1] - cy, pos[2] - cz);
                 }
