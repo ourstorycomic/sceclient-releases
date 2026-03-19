@@ -79,7 +79,7 @@ public class GuiModuleSettings extends GuiSceBase
             switch (t) {
                 case COLOR: {
                     final AtomicBoolean found = new AtomicBoolean(false);
-                    element = new SettingElementColor(x + 1, y + 1, 10, 10, colWidth - 40, 0, setting, (mainElement, expanded) -> {
+                    element = new SettingElementColor(x + 1, y + 1, 10, 10, 10, 0, setting, (mainElement, expanded) -> {
                         if (expanded) {
                             this.expandScroll(37);
                         } else {
@@ -94,37 +94,38 @@ public class GuiModuleSettings extends GuiSceBase
                             }
                         });
                     }, (module, settingElement) -> setting.setValue(new ColorObject(GuiUtils.getRGB(((SettingElementColor)settingElement).color, ((SettingElementColor)settingElement).alpha), ((SettingElementColor)settingElement).chroma.active, (int)((SettingElementColor)settingElement).chromaSpeed.getDenormalized())), this);
+                    element.setXOffset(170);
                     break;
                 }
                 case CHECKBOX: {
-                    element = new SettingElementCheckbox(x + 1, y + 5, 10, 10, setting, (module, settingElement) -> setting.setValue(!setting.getBoolean()), this);
-                    element.setXOffset(colWidth - 35); // Right-align checkbox
+                    element = new SettingElementCheckbox(x + 1, y + 7, 10, 10, setting, (module, settingElement) -> setting.setValue(!setting.getBoolean()), this);
+                    element.setXOffset(170);
                     break;
                 }
                 case INT_SLIDER: {
-                    element = new SettingElementSlider(x + 1, y + 4, 75, 5, setting.getRange(0), setting.getRange(1), setting.getRange(2), setting.getInt(), setting, (module, settingElement) -> setting.setValue((int)MathUtil.denormalizeValue(((SettingElementSlider) settingElement).sliderValue, setting.getRange(0), setting.getRange(1), setting.getRange(2))), this);
-                    element.setXOffset((int)Client.titleRenderer.getWidth(setting.getDescription()) + 6);
+                    element = new SettingElementSlider(x + 1, y + 9, 75, 5, setting.getRange(0), setting.getRange(1), setting.getRange(2), setting.getInt(), setting, (module, settingElement) -> setting.setValue((int)MathUtil.denormalizeValue(((SettingElementSlider) settingElement).sliderValue, setting.getRange(0), setting.getRange(1), setting.getRange(2))), this);
+                    element.setXOffset(170);
                     break;
                 }
                 case FLOAT_SLIDER: {
-                    element = new SettingElementSlider(x + 1, y + 4, 75, 5, setting.getRange(0), setting.getRange(1), setting.getRange(2), setting.getFloat(), setting, (module, settingElement) -> setting.setValue(MathUtil.denormalizeValue(((SettingElementSlider) settingElement).sliderValue, setting.getRange(0), setting.getRange(1), setting.getRange(2))), this);
-                    element.setXOffset((int)Client.titleRenderer.getWidth(setting.getDescription()) + 6);
+                    element = new SettingElementSlider(x + 1, y + 9, 75, 5, setting.getRange(0), setting.getRange(1), setting.getRange(2), setting.getFloat(), setting, (module, settingElement) -> setting.setValue(MathUtil.denormalizeValue(((SettingElementSlider) settingElement).sliderValue, setting.getRange(0), setting.getRange(1), setting.getRange(2))), this);
+                    element.setXOffset(170);
                     break;
                 }
                 case KEYBIND: {
-                    element = new SettingElementKeybind(x + 1, y + 1, 10, 10, setting, (s, settingElement) -> setting.setValue(new me.ethan.sceclient.utils.KeyBinding(((SettingElementKeybind) settingElement).keycode)), this);
-                    element.setXOffset(colWidth - 25 - element.width); // Right-align keybind
+                    element = new SettingElementKeybind(x + 1, y + 7, 10, 10, setting, (s, settingElement) -> setting.setValue(new me.ethan.sceclient.utils.KeyBinding(((SettingElementKeybind) settingElement).keycode)), this);
+                    element.setXOffset(170);
                     break;
                 }
                 case MODE: {
                     int mode = setting.getInt();
-                    int maxIndex = setting.getValue().size() - 2; 
+                    int maxIndex = setting.getValue().size() - 2;
                     if (mode < 0) mode = 0;
                     if (mode > maxIndex) {
                         mode = Math.max(0, maxIndex);
-                        setting.setValue(mode); 
+                        setting.setValue(mode);
                     }
-                    element = new SettingElementMode(x + 1, y + 1, 0, colWidth - 25, 20, mode, setting, (module, settingElement) -> setting.setValue(((SettingElementMode) settingElement).mode), this);
+                    element = new SettingElementMode(x + 1, y + 1, 170, Math.max(10, colWidth - 175), 20, mode, setting, (s, settingElement) -> setting.setValue(((SettingElementMode) settingElement).mode), this);
                     break;
                 }
                 case DEFAULT: {
@@ -136,7 +137,7 @@ public class GuiModuleSettings extends GuiSceBase
                         }
                     };
                     ((ElementTextfield)element).setShowIcon(false);
-                    element.setXOffset((int)Client.titleRenderer.getWidth(setting.getDescription()) + 6);
+                    element.setXOffset(170);
                     break;
                 }
             }

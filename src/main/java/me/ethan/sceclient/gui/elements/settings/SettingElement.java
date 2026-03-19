@@ -47,14 +47,20 @@ public class SettingElement extends Element
         // Title should ALWAYS be at the start of the row (this.x), NOT getX()
         // This ensures consistent alignment across all setting types (Color, Keybind, Mode)
         int labelX = this.x + 5; 
-        int maxWidth = (parent.width - 20) - this.getX(); 
+        
+        // Calculate maxWidth as the distance between labelX and the actual start of the element (getX())
+        int maxWidth = this.getX() - labelX - 10;
+        if (maxWidth < 40) maxWidth = (parent.width - 20) - labelX; // Fallback if element is on top of text
         
         String desc = this.setting.getDescription();
         if (Client.titleRenderer.getWidth(desc) > maxWidth) {
             desc = Minecraft.getMinecraft().fontRendererObj.trimStringToWidth(desc, maxWidth - 5) + "...";
         }
         
-        Client.titleRenderer.drawString(desc, labelX, this.getY() + (this.height - 10) / 2.0f + this.yOffset, 0xFFFFFFFF);
+        // getY() already includes yOffset, so don't add it again.
+        // Center text in a 10px high area (this.height - 10) / 2
+        float labelY = this.getY() + (this.height - 10) / 2.0f;
+        Client.titleRenderer.drawString(desc, labelX, labelY, 0xFFFFFFFF);
     }
     
     @Override

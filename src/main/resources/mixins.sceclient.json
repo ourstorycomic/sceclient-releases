@@ -49,6 +49,7 @@
     "world.chunk.storage.MixinAnvilChunkLoader",
     "client.network.MixinNetworkPlayerInfo",
     "client.gui.MixinGuiPlayerTabOverlay",
-    "client.renderer.entity.MixinRendererLivingEntityELO"
+    "client.renderer.entity.MixinRendererLivingEntityELO",
+    "client.gui.MixinGuiMultiplayer"
   ]
 }

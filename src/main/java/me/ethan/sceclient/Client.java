@@ -92,6 +92,23 @@ public class Client
         
         // kick off update checker as soon as possible (before menu)
         startUpdateChecker();
+
+        // ── OptiFine Zoom Decoupling ─────────────────────────────────────────
+        // We explicitly remove OptiFine's built-in zoom keybind from the settings
+        // array so it doesn't appear in Controls and doesn't steal focus from 
+        // the SCE Client zoom (BowZoomModule).
+        if (this.mc.gameSettings != null && this.mc.gameSettings.keyBindings != null) {
+            java.util.List<net.minecraft.client.settings.KeyBinding> filtered = new java.util.ArrayList<>();
+            for (net.minecraft.client.settings.KeyBinding kb : this.mc.gameSettings.keyBindings) {
+                // of.key.zoom is the internal description used by OptiFine 1.8.9
+                if ("of.key.zoom".equals(kb.getKeyDescription())) {
+                    System.out.println("[SCE] Removed OptiFine zoom keybind from controls.");
+                    continue; 
+                }
+                filtered.add(kb);
+            }
+            this.mc.gameSettings.keyBindings = filtered.toArray(new net.minecraft.client.settings.KeyBinding[0]);
+        }
     }
     
     public void onKeyPress(final int keycode) {

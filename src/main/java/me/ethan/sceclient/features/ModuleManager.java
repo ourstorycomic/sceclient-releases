@@ -19,39 +19,50 @@ public class ModuleManager
     }
     
     public void init() {
-        final Set<Class<? extends Module>> modules = new Reflections("me.ethan.sceclient.features.modules").getSubTypesOf(Module.class);
-        modules.forEach(module -> {
-            if (module == IModuleRenderer.class || module == DefaultModuleRenderer.class) {
-                return;
-            }
-            else {
-                try {
-                    module.newInstance();
+        System.out.println("[SCE] ModuleManager.init() starting...");
+        try {
+            final Set<Class<? extends Module>> modules = new Reflections("me.ethan.sceclient.features.modules").getSubTypesOf(Module.class);
+            modules.forEach(module -> {
+                if (module == IModuleRenderer.class || module == DefaultModuleRenderer.class) {
+                    return;
                 }
-                catch (InstantiationException | IllegalAccessException e) {
-                    e.printStackTrace();
+                else {
+                    try {
+                        module.newInstance();
+                    }
+                    catch (InstantiationException | IllegalAccessException e) {
+                        e.printStackTrace();
+                    }
+                    return;
                 }
-                return;
-            }
-        });
+            });
 
-        // Manually register VoiceModule if reflection failed to pick it up
-        if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.VoiceModule)) {
-            new me.ethan.sceclient.features.modules.VoiceModule();
-            System.out.println("VoiceModule registered manually.");
+            this.modules = this.modules.stream().sorted((o1, o2) -> {
+                if (o1.isRender() && !o2.isRender()) {
+                    return -1;
+                }
+                else if (!o1.isRender() && o2.isRender()) {
+                    return 1;
+                }
+                else {
+                    return o1.getKey().compareTo(o2.getKey());
+                }
+            }).collect(Collectors.toCollection(LinkedHashSet::new));
+
+            // 3. Manually register modules that reflection consistently misses
+            if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.VoiceModule)) {
+                new me.ethan.sceclient.features.modules.VoiceModule();
+                System.out.println("VoiceModule registered manually.");
+            }
+            
+            if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.BowZoomModule)) {
+                new me.ethan.sceclient.features.modules.BowZoomModule();
+                System.out.println("BowZoomModule registered manually.");
+            }
+        } catch (Throwable t) {
+            System.err.println("[SCE] CRITICAL ERROR DURING MODULE INIT:");
+            t.printStackTrace();
         }
-
-        this.modules = this.modules.stream().sorted((o1, o2) -> {
-            if (o1.isRender() && !o2.isRender()) {
-                return -1;
-            }
-            else if (!o1.isRender() && o2.isRender()) {
-                return 1;
-            }
-            else {
-                return o1.getKey().compareTo(o2.getKey());
-            }
-        }).collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     /**

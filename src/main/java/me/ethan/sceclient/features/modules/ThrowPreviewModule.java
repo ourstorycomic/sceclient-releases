@@ -282,6 +282,7 @@ public class ThrowPreviewModule extends Module {
         }
 
         // ── 4. PREVENT GL LEAK (RED SCREEN FIX) ────────────────────────────────
+        GlStateManager.resetColor();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         

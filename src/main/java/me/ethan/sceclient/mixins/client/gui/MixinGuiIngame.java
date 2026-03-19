@@ -26,6 +26,14 @@ public class MixinGuiIngame extends Gui {
     @Final
     private Minecraft mc;
 
+    @Inject(method = "renderGameOverlay", at = @At("HEAD"))
+    private void preRenderOverlay(float partialTicks, CallbackInfo ci) {
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.enableAlpha();
+        GlStateManager.enableBlend();
+        GlStateManager.disableLighting();
+    }
+
     @Inject(method = "renderGameOverlay", at = @At("RETURN"))
     private void renderGameOverlay(float partialTicks, CallbackInfo ci) {
         Client.INSTANCE.onRenderOverlay();

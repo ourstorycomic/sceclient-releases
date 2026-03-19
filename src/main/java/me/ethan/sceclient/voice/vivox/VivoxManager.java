@@ -3,6 +3,7 @@ package me.ethan.sceclient.voice.vivox;
 import me.ethan.sceclient.Client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.MathHelper;
+import com.sun.jna.ptr.PointerByReference;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -18,11 +19,16 @@ public class VivoxManager {
     private final ScheduledExecutorService ticker = Executors.newSingleThreadScheduledExecutor();
 
     private boolean initialized = false;
+    private boolean connectorCreated = false;
+    private boolean loggedIn = false;
+    private boolean channelJoined = false;
     private String currentSessionHandle = "main_session";
+    private String connectorHandle = "default_connector";
     
     private VivoxTokenGenerator tokenGenerator;
     private String issuer;
     private String domain;
+    private String lastRoomHash = "";
 
     private VivoxManager() {
         loadConfig();
@@ -30,8 +36,17 @@ public class VivoxManager {
 
     private void loadConfig() {
         try {
-            java.io.File file = new java.io.File("vivox_config.json");
-            if (file.exists()) {
+            String[] paths = {"vivox_config.json", "run/SCEClient-1.8.9/vivox_config.json"};
+            java.io.File file = null;
+            for (String p : paths) {
+                java.io.File f = new java.io.File(p);
+                if (f.exists()) {
+                    file = f;
+                    break;
+                }
+            }
+
+            if (file != null) {
                 String content = new String(java.nio.file.Files.readAllBytes(file.toPath()));
                 com.google.gson.JsonObject json = new com.google.gson.JsonParser().parse(content).getAsJsonObject();
                 this.issuer = json.get("vivox_issuer").getAsString();
@@ -39,7 +54,9 @@ public class VivoxManager {
                 String key = json.get("vivox_token_key").getAsString();
                 
                 this.tokenGenerator = new VivoxTokenGenerator(issuer, domain, key);
-                Client.info("[Vivox] Configuration loaded.");
+                Client.info("[Vivox] Configuration loaded from " + file.getPath());
+            } else {
+                Client.error("[Vivox] Configuration file NOT found!");
             }
         } catch (Exception e) {
             Client.error("[Vivox] Failed to load config: " + e.getMessage());
@@ -51,20 +68,83 @@ public class VivoxManager {
         return instance;
     }
 
-    public void init() {
+    public synchronized void init() {
         if (initialized) return;
         try {
+            Client.info("[Vivox] Initializing SDK...");
             VivoxLib.vx_sdk_config_t config = new VivoxLib.vx_sdk_config_t();
             int result = VivoxLib.INSTANCE.vx_initialize(config);
             if (result == 0) {
                 initialized = true;
-                Client.info("[Vivox] SDK Initialized.");
-                startPositionLoop();
+                Client.info("[Vivox] SDK Initialized successfully.");
+                
+                // Start polling loop early to catch connector response
+                startPolling();
+
+                // Create connector immediately via XML
+                String serverUrl = "https://" + domain + "/api2";
+                String xml = String.format(
+                    "<Request action=\"connector_create\">" +
+                    "<server_url>%s</server_url>" +
+                    "<connector_handle>%s</connector_handle>" +
+                    "</Request>",
+                    serverUrl, connectorHandle
+                );
+                
+                result = VivoxLib.INSTANCE.vx_issue_request(xml);
+                if (result == 0) {
+                    connectorCreated = true;
+                    Client.info("[Vivox] Connector created (XML).");
+                    startPositionLoop();
+                } else {
+                    Client.error("[Vivox] Failed to create connector (XML): " + result);
+                }
             } else {
                 Client.error("[Vivox] Failed to initialize SDK: " + result);
             }
         } catch (UnsatisfiedLinkError e) {
-            Client.error("[Vivox] vivoxsdk.dll not found in natives!");
+            Client.error("[Vivox] vivoxsdk.dll link error: " + e.getMessage());
+        } catch (Exception e) {
+            Client.error("[Vivox] Init error: " + e.getMessage());
+        }
+    }
+
+    private void startPolling() {
+        ticker.scheduleAtFixedRate(this::pollMessages, 0, 100, TimeUnit.MILLISECONDS);
+    }
+
+    private void pollMessages() {
+        if (!initialized) return;
+        try {
+            com.sun.jna.ptr.PointerByReference msgRef = new com.sun.jna.ptr.PointerByReference();
+            while (VivoxLib.INSTANCE.vx_get_message(msgRef) == 0) {
+                com.sun.jna.Pointer msg = msgRef.getValue();
+                if (msg == null) break;
+                
+                try {
+                    String xml = msg.getString(0);
+                    if (xml != null && !xml.isEmpty()) {
+                        Client.info("[Vivox] Msg received: " + (xml.length() > 200 ? xml.substring(0, 200) + "..." : xml));
+                        
+                        if (xml.contains("return_code=\"0\"")) {
+                            if (xml.contains("action=\"account_login\"")) {
+                                loggedIn = true;
+                                Client.info("[Vivox] Login SUCCESS.");
+                            }
+                            if (xml.contains("action=\"session_create\"")) {
+                                channelJoined = true;
+                                Client.info("[Vivox] Channel join SUCCESS.");
+                            }
+                        } else if (xml.contains("return_code=\"")) {
+                            Client.error("[Vivox] SDK Error Response: " + xml);
+                        }
+                    }
+                } finally {
+                    VivoxLib.INSTANCE.vx_destroy_message(msg);
+                }
+            }
+        } catch (Throwable t) {
+            // Error logged once per session usually
         }
     }
 
@@ -73,13 +153,12 @@ public class VivoxManager {
     }
 
     private void update3DPosition() {
-        if (mc.thePlayer == null || !initialized) return;
+        if (mc.thePlayer == null || !initialized || currentSessionHandle == null) return;
 
         double x = mc.thePlayer.posX;
         double y = mc.thePlayer.posY;
         double z = mc.thePlayer.posZ;
 
-        // Calculate "At" vector from Yaw/Pitch
         float yaw = mc.thePlayer.rotationYaw * 0.017453292F;
         float pitch = mc.thePlayer.rotationPitch * 0.017453292F;
         
@@ -87,33 +166,86 @@ public class VivoxManager {
         double atY = -MathHelper.sin(pitch);
         double atZ = MathHelper.cos(yaw) * MathHelper.cos(pitch);
 
-        VivoxLib.vx_3d_position_t pos = new VivoxLib.vx_3d_position_t(x, y, z);
-        VivoxLib.vx_3d_position_t at = new VivoxLib.vx_3d_position_t(atX, atY, atZ);
-        VivoxLib.vx_3d_position_t up = new VivoxLib.vx_3d_position_t(0, 1, 0);
+        String xml = String.format(
+            "<Request action=\"session_set_3d_position\" session_handle=\"%s\">" +
+            "<speaker_position x=\"%.3f\" y=\"%.3f\" z=\"%.3f\" />" +
+            "<listener_position x=\"%.3f\" y=\"%.3f\" z=\"%.3f\" />" +
+            "<listener_at_orientation x=\"%.3f\" y=\"%.3f\" z=\"%.3f\" />" +
+            "<listener_up_orientation x=\"0\" y=\"1\" z=\"0\" />" +
+            "</Request>",
+            currentSessionHandle, x, y, z, x, y, z, atX, atY, atZ
+        );
 
-        // Update Vivox 3D State
-        VivoxLib.INSTANCE.vx_set_3d_position(currentSessionHandle, pos, pos, at, up);
+        VivoxLib.INSTANCE.vx_issue_request(xml);
     }
 
-    public void login(String username) {
-        if (!initialized || tokenGenerator == null) return;
+    public synchronized void login(String username) {
+        if (!initialized || !connectorCreated || tokenGenerator == null || loggedIn) return;
         
-        String token = tokenGenerator.generateLoginToken(username);
         String accountHandle = "sip:." + issuer + "." + username + ".@" + domain;
+        String token = tokenGenerator.generateLoginToken(username);
         
-        Client.info("[Vivox] Issuing login for " + username + " with token: " + (token.length() > 20 ? token.substring(0, 20) + "..." : "ERR"));
-        // JNA call: vx_issue_account_login(connector_handle, account_handle, username, password/token, request_handle)
+        String xml = String.format(
+            "<Request action=\"account_login\">" +
+            "<connector_handle>%s</connector_handle>" +
+            "<account_handle>%s</account_handle>" +
+            "<account_name>%s</account_name>" +
+            "<accessToken>%s</accessToken>" +
+            "</Request>",
+            connectorHandle, accountHandle, username, token
+        );
+
+        int result = VivoxLib.INSTANCE.vx_issue_request(xml);
+        if (result == 0) {
+            loggedIn = true;
+            Client.info("[Vivox] Login requested for " + username);
+        } else {
+            Client.error("[Vivox] Login failed (XML): " + result);
+        }
     }
 
-    public void joinChannel(String roomHash) {
-        if (!initialized || tokenGenerator == null) return;
-        
+    public synchronized void joinChannel(String roomHash) {
+        if (!initialized || !connectorCreated || !loggedIn || tokenGenerator == null) return;
+        if (roomHash.equals(lastRoomHash)) return;
+
         String playerName = mc.getSession().getUsername();
+        String channelUri = "sip:confctl-g-" + roomHash + "@" + domain;
         String token = tokenGenerator.generateJoinPositionalToken(playerName, roomHash);
         
-        Client.info("[Vivox] Issuing join for room " + roomHash);
-        this.currentSessionHandle = roomHash;
-        // JNA call: vx_issue_session_create(roomHash, token, ...)
+        // In XML API, session_create automatically creates the session group if needed
+        String xml = String.format(
+            "<Request action=\"session_create\">" +
+            "<connector_handle>%s</connector_handle>" +
+            "<sessiongroup_handle>%s</sessiongroup_handle>" +
+            "<session_handle>%s</session_handle>" +
+            "<uri>%s</uri>" +
+            "<accessToken>%s</accessToken>" +
+            "</Request>",
+            connectorHandle, roomHash, roomHash, channelUri, token
+        );
+
+        int result = VivoxLib.INSTANCE.vx_issue_request(xml);
+        if (result == 0) {
+            this.currentSessionHandle = roomHash;
+            this.lastRoomHash = roomHash;
+            Client.info("[Vivox] Join requested for room " + roomHash);
+        } else {
+            Client.error("[Vivox] Join failed (XML): " + result);
+        }
+    }
+
+    public void setMuted(boolean muted) {
+        if (!initialized || !connectorCreated) return;
+        String xml = String.format(
+            "<Request action=\"connector_mute_local_mic\">" +
+            "<connector_handle>%s</connector_handle>" +
+            "<mute>%d</mute>" +
+            "</Request>",
+            connectorHandle, muted ? 1 : 0
+        );
+        try {
+            VivoxLib.INSTANCE.vx_issue_request(xml);
+        } catch (Exception e) {}
     }
 
     public void shutdown() {

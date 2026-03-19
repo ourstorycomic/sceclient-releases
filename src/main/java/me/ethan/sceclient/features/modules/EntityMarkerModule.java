@@ -226,6 +226,7 @@ public class EntityMarkerModule extends Module {
             GlStateManager.depthMask(true);
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
+            GlStateManager.resetColor();
             GlStateManager.color(1f, 1f, 1f, 1f);
             GlStateManager.popMatrix();
         }

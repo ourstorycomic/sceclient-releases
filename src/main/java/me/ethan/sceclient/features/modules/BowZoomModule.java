@@ -16,6 +16,7 @@ import org.lwjgl.input.Mouse;
  */
 public class BowZoomModule extends Module {
     public static BowZoomModule INSTANCE;
+    public static int lastDWheel = 0;
 
     public final Setting keybind;
     /** Zoom level: 1 = 1× (no zoom), higher = more zoom (smaller FOV divisor). */
@@ -40,7 +41,7 @@ public class BowZoomModule extends Module {
         this.zoomSpeed  = new Setting(this, "Zoom Speed").setDefault(8).setRange(2, 20, 1);
         this.bowZoom    = new Setting(this, "Bow Zoom").setDefault(true);
         this.smoothness = new Setting(this, "Smoothness").setDefault(0.15f).setRange(0.05f, 1.0f, 0.05f);
-        this.setEnabled(true);
+        ModuleConfig.INSTANCE.setEnabled(this, true);
         BowZoomModule.INSTANCE = this;
     }
 
@@ -107,18 +108,24 @@ public class BowZoomModule extends Module {
 
             // Using passed dWheel
             float minScroll = bowOnly ? 0f : 0.5f;
-            if (dWheel > 0) scrollFactor = Math.min(scrollFactor + 0.5f, 30f);
-            else if (dWheel < 0) scrollFactor = Math.max(scrollFactor - 0.5f, minScroll);
+            
+            if (dWheel != 0) {
+                scrollFactor = Math.max(minScroll, Math.min(30f, scrollFactor + (dWheel / 120.0f) * 2.5f));
+            }
+
+            // Force normal rotation speed (disable Cinematic Camera)
+            mc.gameSettings.smoothCamera = false;
 
             float target = (scrollFactor == 0f)
                     ? 1.0f
                     : 1f / (1f + scrollFactor * (zoomSpeed.getInt() - 1) / 9f);
             
-            // ALWAYS lerp currentFovMult to avoid jarring jumps
-            currentFovMult = lerp(currentFovMult, target, smoothness.getFloat());
+            // Faster lerp for responsiveness
+            float speed = smoothness.getFloat() * 3.0f; 
+            currentFovMult = lerp(currentFovMult, target, Math.min(1.0f, speed));
         } else {
             scrollFactor   = 0f;
-            currentFovMult = lerp(currentFovMult, 1.0f, smoothness.getFloat());
+            currentFovMult = lerp(currentFovMult, 1.0f, 0.2f);
         }
 
         wasZooming = zooming;

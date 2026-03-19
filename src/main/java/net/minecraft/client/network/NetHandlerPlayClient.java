@@ -1756,6 +1756,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
     public void handleTeams(S3EPacketTeams packetIn)
     {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
+        if (this.clientWorldController == null) return;
         Scoreboard scoreboard = this.clientWorldController.getScoreboard();
         ScorePlayerTeam scoreplayerteam;
 
@@ -1768,7 +1769,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
             scoreplayerteam = scoreboard.getTeam(packetIn.getName());
         }
 
-        if (packetIn.getAction() == 0 || packetIn.getAction() == 2)
+        if (scoreplayerteam != null && (packetIn.getAction() == 0 || packetIn.getAction() == 2))
         {
             scoreplayerteam.setTeamName(packetIn.getDisplayName());
             scoreplayerteam.setNamePrefix(packetIn.getPrefix());

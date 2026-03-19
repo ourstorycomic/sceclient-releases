@@ -13,6 +13,7 @@ import me.ethan.sceclient.features.modules.TriggerSoundModule;
 import me.ethan.sceclient.features.modules.VoiceModule;
 import me.ethan.sceclient.features.tacticalkill.KillAnimationHandler;
 import me.ethan.sceclient.features.modules.HitDirectionModule;
+import me.ethan.sceclient.features.modules.BowZoomModule;
 import org.lwjgl.input.*;
 import net.minecraft.client.gui.*;
 import org.spongepowered.asm.mixin.injection.*;
@@ -56,8 +57,9 @@ public abstract class MixinMinecraft
     private void onRunTick(final CallbackInfo ci) {
         // remember world for menu model rendering (store in helper)
         if (Minecraft.getMinecraft().theWorld instanceof net.minecraft.client.multiplayer.WorldClient) {
-            me.ethan.sceclient.utils.MenuWorldHolder.world =
-                    (net.minecraft.client.multiplayer.WorldClient)Minecraft.getMinecraft().theWorld;
+            me.ethan.sceclient.utils.MenuWorldHolder.world = (net.minecraft.client.multiplayer.WorldClient)Minecraft.getMinecraft().theWorld;
+        } else {
+            me.ethan.sceclient.utils.MenuWorldHolder.world = null;
         }
 
         if (NoHitDelayModule.INSTANCE != null && ModuleConfig.INSTANCE.isEnabled(NoHitDelayModule.INSTANCE)) {
@@ -79,9 +81,17 @@ public abstract class MixinMinecraft
         if (VoiceModule.INSTANCE != null && ModuleConfig.INSTANCE.isEnabled(VoiceModule.INSTANCE)) {
             VoiceModule.INSTANCE.onTick();
         }
-        
+
         // Tactical kill animation tick handler
         KillAnimationHandler.INSTANCE.onClientTick();
+    }
+
+    @Inject(method = "runTick", at = @At("HEAD"), remap = false)
+    private void captureWheel(CallbackInfo ci) {
+        int d = Mouse.getDWheel();
+        if (d != 0) {
+            BowZoomModule.lastDWheel += d;
+        }
     }
 
     @Inject(method = { "startGame" }, at = { @At("HEAD") })

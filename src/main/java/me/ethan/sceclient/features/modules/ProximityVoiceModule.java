@@ -35,10 +35,18 @@ public class ProximityVoiceModule extends IModuleRenderer {
         if (mc.thePlayer == null) return;
         
         // Ensure Vivox is initialized
-        VivoxManager.get().init();
+        VivoxManager vm = VivoxManager.get();
+        vm.init();
+
+        // Handle Login
+        String playerName = mc.getSession().getUsername();
+        vm.login(playerName);
 
         // Handle Room/Channel Joining (Hash of IP + Scoreboard)
         long roomId = getCurrentRoomId();
+        if (roomId != 0) {
+            vm.joinChannel(String.valueOf(roomId));
+        }
         
         // Handle Push-to-Talk vs Always On
         if (voiceMode.getInt() == 1) { // Always On
@@ -47,8 +55,8 @@ public class ProximityVoiceModule extends IModuleRenderer {
             isHoldingPtt = Keyboard.isKeyDown(pttKey.getInt());
         }
 
-        // TODO: Map isHoldingPtt to Vivox muting/capture
-        // VivoxManager.get().setMuted(!isHoldingPtt);
+        // Map isHoldingPtt to Vivox mute state (muted = !isHoldingPtt)
+        vm.setMuted(!isHoldingPtt);
     }
 
     private long getCurrentRoomId() {

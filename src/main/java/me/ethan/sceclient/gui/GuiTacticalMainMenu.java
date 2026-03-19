@@ -602,8 +602,8 @@ public class GuiTacticalMainMenu extends GuiScreen {
                     }
                 }
             }
-        } catch (Exception e) {
-            // Silent catch
+        } catch (Throwable t) {
+            // Silent catch to prevent menu breakage
         }
     }
 }

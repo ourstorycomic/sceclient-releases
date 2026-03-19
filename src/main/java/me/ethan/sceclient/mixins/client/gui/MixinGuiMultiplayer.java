@@ -17,17 +17,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiMultiplayer.class)
 public abstract class MixinGuiMultiplayer extends GuiScreen {
 
-    @Inject(method = "connectToServer", at = @At("HEAD"), remap = false)
-    private void connectToServer(ServerData server, CallbackInfo ci) {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld != null) {
-            mc.theWorld.sendQuittingDisconnectingPacket();
-        }
-        NetHandlerPlayClient nh = mc.getNetHandler();
-        if (nh != null) {
-            nh.getNetworkManager().closeChannel(new ChatComponentText(""));
-        }
-    }
 
     /**
      * Draw Client.BACKGROUND before GuiSlot renders its own dirt background.

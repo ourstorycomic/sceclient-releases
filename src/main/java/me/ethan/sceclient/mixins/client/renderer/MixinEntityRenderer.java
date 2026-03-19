@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import net.minecraft.item.*;
 import net.minecraft.potion.*;
 import net.minecraft.src.Config;
-@Mixin({EntityRenderer.class})
+@Mixin(value = {EntityRenderer.class}, priority = 10000)
 public abstract class MixinEntityRenderer {
     @Shadow
     private Minecraft mc;
@@ -99,19 +99,13 @@ public abstract class MixinEntityRenderer {
      * before any getFOVModifier calls happen. This guarantees the lerp runs
      * exactly once per frame regardless of how many FOV queries occur.
      */
-    // Store wheel value so we only poll it once per frame and it's stable across passes
-    private int dWheelThisFrame = 0;
-    private long lastFrameNano = 0;
 
     @Inject(method = "renderWorldPass", at = @At("HEAD"), remap = false)
     private void onZoomTick(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
         if (BowZoomModule.INSTANCE != null && this.mc.thePlayer != null) {
-            // Only poll Mouse.getDWheel once per frame across all world passes
-            if (finishTimeNano != lastFrameNano) {
-                dWheelThisFrame = org.lwjgl.input.Mouse.getDWheel();
-                lastFrameNano = finishTimeNano;
-            }
-            BowZoomModule.INSTANCE.tick(partialTicks, dWheelThisFrame);
+            // System.out.println("[SCE-Renderer] onZoomTick with valid INSTANCE and Player");
+            BowZoomModule.INSTANCE.tick(partialTicks, BowZoomModule.lastDWheel);
+            BowZoomModule.lastDWheel = 0;
         }
     }
 
@@ -142,7 +136,9 @@ public abstract class MixinEntityRenderer {
         if (BowZoomModule.INSTANCE == null || Config.zoomMode) return;
         float mult = BowZoomModule.INSTANCE.currentFovMult;
         if (Math.abs(mult - 1.0f) > 0.001f) {
-            cir.setReturnValue(cir.getReturnValue() * mult);
+            float oldVal = cir.getReturnValue();
+            float newVal = oldVal * mult;
+            cir.setReturnValue(newVal);
         }
     }
 }
