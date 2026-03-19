@@ -71,6 +71,17 @@ public class VivoxManager {
     public synchronized void init() {
         if (initialized) return;
         try {
+            // Ensure configuration is loaded (allows creating config file after client start)
+            if (tokenGenerator == null || issuer == null || domain == null || domain.trim().isEmpty()) {
+                loadConfig();
+            }
+
+            // If still not configured, bail out gracefully
+            if (tokenGenerator == null || issuer == null || domain == null || domain.trim().isEmpty()) {
+                Client.error("[Vivox] Cannot initialize SDK: configuration is missing or invalid.");
+                return;
+            }
+
             Client.info("[Vivox] Initializing SDK...");
             VivoxLib.vx_sdk_config_t config = new VivoxLib.vx_sdk_config_t();
             int result = VivoxLib.INSTANCE.vx_initialize(config);
