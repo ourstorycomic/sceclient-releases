@@ -93,7 +93,24 @@ public class VivoxManager {
                 startPolling();
 
                 // Create connector immediately via XML
-                String serverUrl = "https://" + domain + "/api2";
+                // Vivox expects an acct_mgmt_server like "https://mt1s.www.vivox.com/api2/"
+                String serverUrl;
+                if (domain.endsWith(".vivox.com")) {
+                    // Insert ".www" before ".vivox.com" if not already present
+                    if (domain.contains(".www.vivox.com")) {
+                        serverUrl = "https://" + domain + "/api2/";
+                    } else {
+                        String prefix = domain.substring(0, domain.indexOf(".vivox.com"));
+                        serverUrl = "https://" + prefix + ".www.vivox.com/api2/";
+                    }
+                } else {
+                    // Fallback: assume full URL or host without vivox.com
+                    if (domain.startsWith("http://") || domain.startsWith("https://")) {
+                        serverUrl = domain;
+                    } else {
+                        serverUrl = "https://" + domain + "/api2/";
+                    }
+                }
                 String xml = String.format(
                     "<Request action=\"connector_create\">" +
                     "<server_url>%s</server_url>" +
