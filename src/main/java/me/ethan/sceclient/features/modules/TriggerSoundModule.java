@@ -242,14 +242,17 @@ public class TriggerSoundModule extends IModuleRenderer {
                 // Skip naked players (no armor + no held item) — likely NPCs / lobby bots
                 if (!hasAnyEquipment(ep)) continue;
 
-                // Trigger
-                if (self.getDistanceSqToEntity(ep) <= radius * radius) {
-                    totalEnemies++;
-                    if (!trackedEnemies.contains(ep.getUniqueID())) {
-                        trackedEnemies.add(ep.getUniqueID());
-                        newEnemies++;
+                    // Trigger
+                    if (self.getDistanceSqToEntity(ep) <= radius * radius) {
+                        totalEnemies++;
+                        if (!trackedEnemies.contains(ep.getUniqueID())) {
+                            trackedEnemies.add(ep.getUniqueID());
+                            // Suppress alert sound if we just joined the world
+                            if (self.ticksExisted > 40) {
+                                newEnemies++;
+                            }
+                        }
                     }
-                }
             }
             if (newEnemies > 0) {
                 if (totalEnemies == 1 && alertHostile.getBoolean()) trigger("hostile.wav");
@@ -311,6 +314,12 @@ public class TriggerSoundModule extends IModuleRenderer {
                     // Others: only if moving toward player
                     boolean shouldAlert = isTNT || isMovingToward(ent, self);
                     if (shouldAlert) {
+                        // Silently track existing projectiles on world join to avoid spam
+                        if (self.ticksExisted < 40) {
+                            trackedProjectiles.add(ent.getEntityId());
+                            continue;
+                        }
+                        
                         lastProjectileAlertTime = nowMs;
                         if (isFireball || isTNT) {
                             if (alertExplosive.getBoolean()) trigger("Explosive Object Incoming.wav");
