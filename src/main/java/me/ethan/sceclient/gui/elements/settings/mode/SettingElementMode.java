@@ -5,11 +5,13 @@ import me.ethan.sceclient.utils.*;
 import java.util.function.*;
 import me.ethan.sceclient.gui.*;
 import me.ethan.sceclient.*;
+import me.ethan.sceclient.gui.utils.*;
+import me.ethan.sceclient.gui.settings.GuiSceBase;
+import net.minecraft.client.renderer.GlStateManager;
+import org.lwjgl.opengl.GL11;
 
 public class SettingElementMode extends SettingElement
 {
-    private final SettingElementModeButton prev;
-    private final SettingElementModeButton next;
     public int mode;
     
     public SettingElementMode(final int x, final int y, final int xOffset, final int width, final int height, final int mode, final Setting setting, final BiConsumer<Setting, SettingElement> consumer, final GuiScreen parent) {
