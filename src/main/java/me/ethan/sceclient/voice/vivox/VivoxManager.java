@@ -19,8 +19,32 @@ public class VivoxManager {
 
     private boolean initialized = false;
     private String currentSessionHandle = "main_session";
+    
+    private VivoxTokenGenerator tokenGenerator;
+    private String issuer;
+    private String domain;
 
-    private VivoxManager() {}
+    private VivoxManager() {
+        loadConfig();
+    }
+
+    private void loadConfig() {
+        try {
+            java.io.File file = new java.io.File("vivox_config.json");
+            if (file.exists()) {
+                String content = new String(java.nio.file.Files.readAllBytes(file.toPath()));
+                com.google.gson.JsonObject json = new com.google.gson.JsonParser().parse(content).getAsJsonObject();
+                this.issuer = json.get("vivox_issuer").getAsString();
+                this.domain = json.get("vivox_domain").getAsString();
+                String key = json.get("vivox_token_key").getAsString();
+                
+                this.tokenGenerator = new VivoxTokenGenerator(issuer, domain, key);
+                Client.info("[Vivox] Configuration loaded.");
+            }
+        } catch (Exception e) {
+            Client.error("[Vivox] Failed to load config: " + e.getMessage());
+        }
+    }
 
     public static VivoxManager get() {
         if (instance == null) instance = new VivoxManager();
@@ -68,20 +92,28 @@ public class VivoxManager {
         VivoxLib.vx_3d_position_t up = new VivoxLib.vx_3d_position_t(0, 1, 0);
 
         // Update Vivox 3D State
-        // In Vivox, we set both the speaker position (for our own voice) 
-        // and the listener position (where we hear from).
         VivoxLib.INSTANCE.vx_set_3d_position(currentSessionHandle, pos, pos, at, up);
     }
 
     public void login(String username) {
-        // TODO: Issue vx_issue_account_login with provided credentials
-        Client.info("[Vivox] Logging in as " + username);
+        if (!initialized || tokenGenerator == null) return;
+        
+        String token = tokenGenerator.generateLoginToken(username);
+        String accountHandle = "sip:." + issuer + "." + username + ".@" + domain;
+        
+        Client.info("[Vivox] Issuing login for " + username + " with token: " + (token.length() > 20 ? token.substring(0, 20) + "..." : "ERR"));
+        // JNA call: vx_issue_account_login(connector_handle, account_handle, username, password/token, request_handle)
     }
 
-    public void joinChannel(String channelName) {
-        // TODO: Issue vx_issue_session_create for positional channel
-        Client.info("[Vivox] Joining channel: " + channelName);
-        this.currentSessionHandle = channelName;
+    public void joinChannel(String roomHash) {
+        if (!initialized || tokenGenerator == null) return;
+        
+        String playerName = mc.getSession().getUsername();
+        String token = tokenGenerator.generateJoinPositionalToken(playerName, roomHash);
+        
+        Client.info("[Vivox] Issuing join for room " + roomHash);
+        this.currentSessionHandle = roomHash;
+        // JNA call: vx_issue_session_create(roomHash, token, ...)
     }
 
     public void shutdown() {
