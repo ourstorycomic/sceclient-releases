@@ -57,19 +57,19 @@ public class MixinGuiMainMenu extends net.minecraft.client.gui.GuiScreen impleme
         }
     }
 
-    @Inject(method = "updateScreen", at = @At("HEAD"), remap = false)
-    private void onUpdateScreen(CallbackInfo ci) {
-        if (!sce$queuedSwitch) return;
-        sce$queuedSwitch = false;
-        try {
-            this.mc.displayGuiScreen(new GuiTacticalMainMenu());
-        } catch (Throwable ignored) {
-            // If switching fails, we keep the lightweight fallback drawScreen below.
-        }
-    }
-
     @Inject(method = "drawScreen", at = @At("HEAD"), cancellable = true)
     private void onDrawScreen(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+        // Ensure we always transfer control to the tactical menu.
+        // Doing this here avoids relying on updateScreen mappings/call order.
+        if (sce$queuedSwitch) {
+            sce$queuedSwitch = false;
+            try {
+                this.mc.displayGuiScreen(new GuiTacticalMainMenu());
+            } catch (Throwable ignored) {}
+            ci.cancel();
+            return;
+        }
+
         // simple background + noise + logo; everything else is handled by the
         // tactical menu class once we transfer control.
         try {
