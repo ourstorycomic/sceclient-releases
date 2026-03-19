@@ -35,27 +35,23 @@ public class Setting
     public Setting setDefault(final KeyBinding keyBinding) {
         this.type = Type.KEYBIND;
         this.replaceIndex(0, keyBinding);
-        this.module.settings.add(this);
         return this;
     }
     
     public Setting setDefault(final String s) {
         this.type = Type.DEFAULT;
         this.replaceIndex(0, s);
-        this.module.settings.add(this);
         return this;
     }
     
     public Setting setDefault(final Number n) {
         this.replaceIndex(0, n);
-        this.module.settings.add(this);
         return this;
     }
     
     public Setting setDefault(final boolean b) {
         this.type = Type.CHECKBOX;
         this.replaceIndex(0, b);
-        this.module.settings.add(this);
         return this;
     }
     

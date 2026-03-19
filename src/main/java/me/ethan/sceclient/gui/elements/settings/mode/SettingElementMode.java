@@ -38,8 +38,8 @@ public class SettingElementMode extends SettingElement
         int nextX = this.getX() + this.width - btnW - 5;
         int startX = nextX - controlWidth + btnW;
         
-        // Title (left-aligned)
-        Client.titleRenderer.drawString(this.setting.getDescription(), this.getX() + 5, this.getY() + (this.height - 10) / 2.0f, 0xFFFFFFFF);
+        // Title (left-aligned) - Use this.x to stay at the left of the column
+        Client.titleRenderer.drawString(this.setting.getDescription(), this.x + 5, this.getY() + (this.height - 10) / 2.0f, 0xFFFFFFFF);
         
         // Prev Button
         boolean prevEnabled = this.mode > 0;

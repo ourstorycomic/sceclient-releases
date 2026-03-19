@@ -44,8 +44,9 @@ public class SettingElement extends Element
     }
     
     protected void drawString() {
-        int labelX = this.getX() + (this.front ? 5 : (this.width + 7));
-        int maxWidth = (parent.width - 20) - labelX;
+        // Title should ALWAYS be at the start of the row (this.x), NOT getX()
+        int labelX = this.x + 5; 
+        int maxWidth = (parent.width - 20) - this.getX(); // Max width until control area
         
         String desc = this.setting.getDescription();
         if (Client.titleRenderer.getWidth(desc) > maxWidth) {
