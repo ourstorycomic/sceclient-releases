@@ -120,34 +120,45 @@ public class VivoxManager {
                 // Start polling loop early to catch connector response
                 startPolling();
 
-                // Create connector immediately via XML
-                // Vivox expects an acct_mgmt_server like "https://mt1s.www.vivox.com/api2/"
-                String serverUrl;
-                if (domain.endsWith(".vivox.com")) {
-                    // Insert ".www" before ".vivox.com" if not already present
-                    if (domain.contains(".www.vivox.com")) {
-                        serverUrl = "https://" + domain + "/api2/";
-                    } else {
-                        String prefix = domain.substring(0, domain.indexOf(".vivox.com"));
-                        serverUrl = "https://" + prefix + ".www.vivox.com/api2/";
-                    }
+                // Create connector immediately via XML.
+                // Different Vivox SDK builds expect slightly different acct mgmt URLs; try a small set.
+                java.util.List<String> urls = new java.util.ArrayList<String>();
+                String baseHost = domain;
+                if (baseHost.startsWith("http://") || baseHost.startsWith("https://")) {
+                    // If config provides a full URL, use as-is and also try ensuring trailing slash.
+                    urls.add(baseHost);
+                    urls.add(baseHost.endsWith("/") ? baseHost : (baseHost + "/"));
                 } else {
-                    // Fallback: assume full URL or host without vivox.com
-                    if (domain.startsWith("http://") || domain.startsWith("https://")) {
-                        serverUrl = domain;
-                    } else {
-                        serverUrl = "https://" + domain + "/api2/";
+                    // Prefer the exact host provided first.
+                    urls.add("https://" + baseHost + "/api2/");
+                    urls.add("https://" + baseHost + "/api2");
+                    // Some environments use a ".www" host for acct mgmt.
+                    if (baseHost.endsWith(".vivox.com") && !baseHost.contains(".www.vivox.com")) {
+                        String prefix = baseHost.substring(0, baseHost.indexOf(".vivox.com"));
+                        urls.add("https://" + prefix + ".www.vivox.com/api2/");
+                        urls.add("https://" + prefix + ".www.vivox.com/api2");
                     }
                 }
-                String xml = String.format(
-                    "<Request action=\"connector_create\">" +
-                    "<server_url>%s</server_url>" +
-                    "<connector_handle>%s</connector_handle>" +
-                    "</Request>",
-                    serverUrl, connectorHandle
-                );
-                
-                result = VivoxLib.INSTANCE.vx_issue_request(xml);
+
+                int lastErr = -1;
+                for (String serverUrl : urls) {
+                    String xml = String.format(
+                        "<Request action=\"connector_create\">" +
+                        "<server_url>%s</server_url>" +
+                        "<acct_mgmt_server>%s</acct_mgmt_server>" +
+                        "<connector_handle>%s</connector_handle>" +
+                        "</Request>",
+                        serverUrl, serverUrl, connectorHandle
+                    );
+
+                    Client.info("[Vivox] connector_create server_url=" + serverUrl);
+                    lastErr = VivoxLib.INSTANCE.vx_issue_request(xml);
+                    if (lastErr == 0) {
+                        break;
+                    }
+                }
+
+                result = lastErr;
                 if (result == 0) {
                     connectorCreated = true;
                     Client.info("[Vivox] Connector created (XML).");
