@@ -81,6 +81,7 @@ public class Setting
     public int getInt() {
         Object v = this.value.get(0);
         if (v instanceof Number)  return ((Number) v).intValue();
+        if (v instanceof me.ethan.sceclient.utils.KeyBinding) return ((me.ethan.sceclient.utils.KeyBinding) v).getKeyCode();
         if (v instanceof String)  { try { return Integer.parseInt(((String) v).trim()); } catch (NumberFormatException e) { return 0; } }
         return (int) v;
     }
