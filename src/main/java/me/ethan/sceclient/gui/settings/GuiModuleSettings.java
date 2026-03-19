@@ -64,8 +64,8 @@ public class GuiModuleSettings extends GuiSceBase
         
         int scrollBottom = this.startY + this.windowHeight - this.padding;
         this.registerScroll(new GuiModules.Scroll(this.elements, this.width, this.height,
-                this.contentStartY, scrollBottom,
-                22, this.startX + this.windowWidth - 6, maxCols));
+                this.contentStartY + 25, scrollBottom,
+                24, this.startX + this.windowWidth - 6, maxCols));
     }
     
     protected void addSetting(final Setting setting, final int x, final int y) {
@@ -169,7 +169,8 @@ public class GuiModuleSettings extends GuiSceBase
             if (maxCols == 1) colX = 20;
             
             e.setX(this.contentStartX + colX);
-            e.setY(this.contentStartY + this.getRowHeight(r + 2, 22) - sc);
+            // r + 1 thay vì r + 2 vì Scroll Top đã account cho 25px Title rồi
+            e.setY(this.contentStartY + 25 + r * 24 - sc);
             i++;
         }
         

@@ -258,7 +258,7 @@ public class GuiModules extends GuiSceBase
         protected int getContentHeight() {
             if (list.isEmpty()) return 0;
             int rows = (int) Math.ceil((double) list.size() / columns);
-            return rows * this.slotHeight + this.expandedWidth;
+            return rows * this.slotHeight + this.expandedWidth + 40; // Extra padding at bottom
         }
 
         @Override
