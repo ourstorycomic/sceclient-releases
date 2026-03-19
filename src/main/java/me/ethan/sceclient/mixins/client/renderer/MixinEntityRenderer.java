@@ -102,7 +102,9 @@ public abstract class MixinEntityRenderer {
     @Inject(method = "renderWorldPass", at = @At("HEAD"), remap = false)
     private void onZoomTick(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
         if (BowZoomModule.INSTANCE != null && this.mc.thePlayer != null) {
-            BowZoomModule.INSTANCE.tick(partialTicks);
+            // Poll mouse wheel once per frame here, pass it to the module
+            int dWheel = org.lwjgl.input.Mouse.getDWheel();
+            BowZoomModule.INSTANCE.tick(partialTicks, dWheel);
         }
     }
 

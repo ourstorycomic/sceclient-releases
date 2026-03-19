@@ -74,7 +74,7 @@ public class BowZoomModule extends Module {
      * Entry/exit transitions are lerped (smooth); scroll wheel changes snap instantly.
      * Mouse turning is always normal — smoothCamera is forced off in the mixin.
      */
-    public void tick(float partialTicks) {
+    public void tick(float partialTicks, int dWheel) {
         if (!ModuleConfig.INSTANCE.isEnabled(this)) {
             currentFovMult = lerp(currentFovMult, 1.0f, smoothness.getFloat());
             scrollFactor   = 0f;
@@ -94,7 +94,7 @@ public class BowZoomModule extends Module {
         if (zooming) {
             if (!wasZooming) {
                 // Fresh entry: key zoom starts at a default magnfication (1.0 scrollFactor); 
-                // bow-only starts at vanilla (0.0 scrollFactor).
+                // bow-only starts at vanilla (0.0 scrollFactor) to not clash with vanilla zoom.
                 scrollFactor = keyHeld ? 1.0f : 0.0f;
             } else if (keyHeld && !wasKeyZoom) {
                 // C pressed while bow already drawn: add magnification
@@ -104,7 +104,7 @@ public class BowZoomModule extends Module {
                 scrollFactor = 0.0f;
             }
 
-            int dWheel    = Mouse.getDWheel();
+            // Using passed dWheel
             float minScroll = bowOnly ? 0f : 0.5f;
             if (dWheel > 0) scrollFactor = Math.min(scrollFactor + 0.5f, 30f);
             else if (dWheel < 0) scrollFactor = Math.max(scrollFactor - 0.5f, minScroll);
@@ -112,13 +112,9 @@ public class BowZoomModule extends Module {
             float target = (scrollFactor == 0f)
                     ? 1.0f
                     : 1f / (1f + scrollFactor * (zoomSpeed.getInt() - 1) / 9f);
-            // Scroll snaps instantly so each step feels crisp;
-            // zoom entry and exit lerp smoothly so there's no jarring jump.
-            if (dWheel != 0) {
-                currentFovMult = target;
-            } else {
-                currentFovMult = lerp(currentFovMult, target, smoothness.getFloat());
-            }
+            
+            // ALWAYS lerp currentFovMult to avoid jarring jumps
+            currentFovMult = lerp(currentFovMult, target, smoothness.getFloat());
         } else {
             scrollFactor   = 0f;
             currentFovMult = lerp(currentFovMult, 1.0f, smoothness.getFloat());
