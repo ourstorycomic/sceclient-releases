@@ -97,7 +97,8 @@ public class GuiModuleSettings extends GuiSceBase
                     break;
                 }
                 case CHECKBOX: {
-                    element = new SettingElementCheckbox(x + 1, y + 1, 10, 10, setting, (module, settingElement) -> setting.setValue(!setting.getBoolean()), this);
+                    element = new SettingElementCheckbox(x + 1, y + 5, 10, 10, setting, (module, settingElement) -> setting.setValue(!setting.getBoolean()), this);
+                    element.setXOffset(colWidth - 35); // Right-align checkbox
                     break;
                 }
                 case INT_SLIDER: {
@@ -112,7 +113,7 @@ public class GuiModuleSettings extends GuiSceBase
                 }
                 case KEYBIND: {
                     element = new SettingElementKeybind(x + 1, y + 1, 10, 10, setting, (s, settingElement) -> setting.setValue(new me.ethan.sceclient.utils.KeyBinding(((SettingElementKeybind) settingElement).keycode)), this);
-                    element.setXOffset((int)(Client.titleRenderer.getWidth(setting.getDescription()) + 4.0f));
+                    element.setXOffset(colWidth - 25 - element.width); // Right-align keybind
                     break;
                 }
                 case MODE: {

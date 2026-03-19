@@ -28,8 +28,9 @@ public class SettingElementCheckbox extends SettingElement
     
     @Override
     public void renderBackground(final float partialTicks) {
-        GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, Client.getMainColor(this.bgFade));
-        GLRectUtils.drawRoundedOutline(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, 2.0f, Client.getMainColor(255));
+        // Draw the checkbox box (10x10) at getX()/getY()
+        GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + 10, this.getY() + 10, 2.0f, Client.getMainColor(this.bgFade));
+        GLRectUtils.drawRoundedOutline(this.getX(), this.getY(), this.getX() + 10, this.getY() + 10, 2.0f, 2.0f, Client.getMainColor(255));
     }
     
     @Override

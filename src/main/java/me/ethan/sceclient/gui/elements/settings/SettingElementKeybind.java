@@ -25,8 +25,8 @@ public class SettingElementKeybind extends SettingElement
     @Override
     public void renderElement(final float partialTicks) {
         // Center text vertically inside the element box
-        float textY = this.getY() + (this.height - Client.titleRenderer.FONT_HEIGHT) / 2.0f + 1.0f;
-        Client.titleRenderer.drawCenteredString(this.selection ? "><" : Keyboard.getKeyName(this.keycode), this.getX() + this.width / 2.0f - 1.0f, textY, 0xFFFFFFFF);
+        float textY = this.getY() + (this.height - 8) / 2.0f;
+        Client.titleRenderer.drawCenteredString(this.selection ? "><" : Keyboard.getKeyName(this.keycode), this.getX() + this.width / 2.0f, textY, 0xFFFFFFFF);
     }
     
     @Override

@@ -40,6 +40,7 @@ public class BowZoomModule extends Module {
         this.zoomSpeed  = new Setting(this, "Zoom Speed").setDefault(8).setRange(2, 20, 1);
         this.bowZoom    = new Setting(this, "Bow Zoom").setDefault(true);
         this.smoothness = new Setting(this, "Smoothness").setDefault(0.15f).setRange(0.05f, 1.0f, 0.05f);
+        this.setEnabled(true);
         BowZoomModule.INSTANCE = this;
     }
 
