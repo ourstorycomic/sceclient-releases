@@ -92,16 +92,13 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
 
-          ### 🖥️ User Interface
-          - **Menu Module Overhaul:** Completely redesigned the user interface for the Menu Module. The new layout provides a cleaner, more modern look and makes navigating, configuring, and toggling features much more intuitive.
-
-          ### 🎨 Cosmetics & Visuals
-          - **Added Kill Animations:** Introduced custom cosmetic kill animations to add a personal touch when eliminating opponents.
-          - **Synchronized Kill Animations:** Updated and improved the synchronization of all cosmetic kill animations. Your custom effects will now display smoothly and accurately in real-time to all other players around you.
-
-          ### 🎮 System & Gameplay
-          - **Leaderboard Overhaul (Kills to ELO):** The leaderboard system has been transitioned from tracking total kills to an ELO-based ranking system. This change aims to better reflect actual player skill rather than just play time, making the competitive scene more balanced.
-          - **Added Arrow Count Module:** Implemented a new Arrow Count module. This feature allows you to easily track your remaining arrows on-screen, helping you manage your resources better during combat.
+          ### 🚀 Update Features & Fixes
+          - **Command Center Improvements:** Refined projectile detection to skip own and teammate-launched shots. Fixed TNT alert spam and "Hostile detected" silent alerts. Renamed module to **Command Center** and removed HUD text labels.
+          - **Multiplayer GUI Fix:** Resolved accidental server joins when clicking the refresh button.
+          - **Account System Fix:** Improved session application for both offline and Microsoft accounts, fixing "Disconnected" errors.
+          - **Music Player Sync:** Synchronized audio output line with player state for accurate pause/resume. Fixed Main Menu bg music auto-resume logic.
+          - **Team Health HUD:** Restricted activation to BedWars matches only (based on scoreboard title).
+          - **Projectile Alert Cooldown:** Added a configurable cooldown setting to prevent alert spamming.
 
           ### 📦 Cách cài đặt:
           1. Tải file `.jar` ben duoi

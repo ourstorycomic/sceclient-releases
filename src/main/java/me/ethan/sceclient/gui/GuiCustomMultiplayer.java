@@ -530,11 +530,12 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
         super.mouseClicked(mx, my, mb);
 
         int ry0 = tableY + 21;
-        if (mb==0&&mx>=tableX&&mx<tableX+tableW&&my>=ry0) {
+        // Bound click to the table area (avoid overlapping with bottom buttons)
+        if (mb==0 && mx>=tableX && mx<tableX+tableW && my>=ry0 && my < height - 70) {
             int idx=(my-ry0)/ROW_H+scrollOffset;
-            if (idx>=0&&idx<serverList.countServers()) {
+            if (idx>=0 && idx<serverList.countServers()) {
                 long now=System.currentTimeMillis();
-                if (idx==selectedIndex&&now-lastClickTime<500) joinServer(serverList.getServerData(idx));
+                if (idx==selectedIndex && now-lastClickTime<500) joinServer(serverList.getServerData(idx));
                 else { selectedIndex=idx; lastClickTime=now; updateButtonState(); }
             }
         }

@@ -3,7 +3,6 @@ package me.ethan.sceclient.features.modules;
 import me.ethan.sceclient.config.ModuleConfig;
 import me.ethan.sceclient.features.modules.utils.IModuleRenderer;
 import me.ethan.sceclient.utils.Setting;
-import me.ethan.sceclient.gui.utils.GuiUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -11,13 +10,11 @@ import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.item.EntityTNTPrimed;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.entity.projectile.EntityFireball;
 import net.minecraft.entity.projectile.EntityThrowable;
-import net.minecraft.init.Items;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
@@ -50,26 +47,34 @@ public class TriggerSoundModule extends IModuleRenderer {
     public static TriggerSoundModule INSTANCE;
 
     // ── Settings ─────────────────────────────────────────────────────────────
-    public final Setting enemyAlert;
-    public final Setting projectileAlert;
+    public final Setting alertGreeting;
+    public final Setting alertHostile;
+    public final Setting alertHostiles;
+    public final Setting alertProjectile;
+    public final Setting alertExplosive;
+    public final Setting alertBedLost;
+    public final Setting alertAreaSecured;
+    public final Setting alertLowHealth;
+    public final Setting alertHeavyGear;
+    public final Setting alertGearUpdated;
+
     public final Setting showVisualWave;
-    public final Setting showLabel;
 
-    public final Setting detectEmerald;
-    public final Setting detectDiamond;
-    public final Setting detectGold;
-    public final Setting detectIron;
-
-    public final Setting detectRadius;
-    public final Setting itemCooldown;
+    public final Setting enemyRadius;
+    public final Setting projectileRadius;
+    public final Setting alertCooldown;
 
     // ── Detection state ───────────────────────────────────────────────────────
     /** UUIDs of enemies currently inside the alert radius. */
     private final Set<UUID>    trackedEnemies     = new HashSet<>();
     /** Entity IDs of projectiles we already alerted on. */
     private final Set<Integer> trackedProjectiles = new HashSet<>();
-    /** Per-item last-alert timestamps for anti-spam. */
-    private final Map<net.minecraft.item.Item, Long> lastItemAlerts = new HashMap<>();
+    
+    private boolean wasLowHealth = false;
+    private boolean hasDiamondArmor = false;
+    private int lastArmorEnchantLevel = 0;
+    private static boolean hasGreeted = false;
+    private static boolean sessionGreeted = false;
 
     // ── Wave render state ─────────────────────────────────────────────────────
     /** Epoch-ms when the last trigger fired; 0 = never triggered yet. */
@@ -86,27 +91,30 @@ public class TriggerSoundModule extends IModuleRenderer {
     /** Epoch-ms of the last projectile alert; 500 ms cooldown prevents earrape. */
     private long lastProjectileAlertTime = 0L;
 
-    // ── Constructor ───────────────────────────────────────────────────────────
     public TriggerSoundModule() {
-        super("Sound Alert");
+        super("Command Center");
 
         new Setting(this, "Alerts");
-        this.enemyAlert      = new Setting(this, "Enemy Alert").setDefault(true);
-        this.projectileAlert = new Setting(this, "Projectile Alert").setDefault(true);
-        this.showVisualWave  = new Setting(this, "Show Visual Wave").setDefault(true);
-        this.showLabel       = new Setting(this, "Show Label").setDefault(false);
+        this.alertGreeting     = new Setting(this, "Greeting").setDefault(true);
+        this.alertHostile      = new Setting(this, "1 Enemy").setDefault(true);
+        this.alertHostiles     = new Setting(this, "Multi Enemies").setDefault(true);
+        this.alertProjectile   = new Setting(this, "Projectiles").setDefault(true);
+        this.alertExplosive    = new Setting(this, "Explosives").setDefault(true);
+        this.alertBedLost      = new Setting(this, "Bed Lost").setDefault(true);
+        this.alertAreaSecured  = new Setting(this, "Area Secured").setDefault(true);
+        this.alertLowHealth    = new Setting(this, "Low Health").setDefault(true);
+        this.alertHeavyGear    = new Setting(this, "Diamond Armor").setDefault(true);
+        this.alertGearUpdated  = new Setting(this, "Gear Upgraded").setDefault(true);
 
-        new Setting(this, "Resources");
-        this.detectEmerald = new Setting(this, "Detect Emerald").setDefault(true);
-        this.detectDiamond = new Setting(this, "Detect Diamond").setDefault(true);
-        this.detectGold    = new Setting(this, "Detect Gold").setDefault(false);
-        this.detectIron    = new Setting(this, "Detect Iron").setDefault(false);
+        this.showVisualWave    = new Setting(this, "Show Wave").setDefault(true);
 
         new Setting(this, "Range & Timing");
-        this.detectRadius = new Setting(this, "Detect Radius")
-                .setDefault(10.0f).setRange(5.0f, 20.0f, 1.0f);
-        this.itemCooldown = new Setting(this, "Item Cooldown (s)")
-                .setDefault(15.0f).setRange(5.0f, 60.0f, 1.0f);
+        this.enemyRadius = new Setting(this, "Enemy Radius")
+                .setDefault(10.0f).setRange(5.0f, 30.0f, 1.0f);
+        this.projectileRadius = new Setting(this, "Projectile Radius")
+                .setDefault(15.0f).setRange(5.0f, 30.0f, 1.0f);
+        this.alertCooldown = new Setting(this, "Alert Cooldown (s)")
+                .setDefault(0.5f).setRange(0.1f, 10.0f, 0.1f);
 
         TriggerSoundModule.INSTANCE = this;
     }
@@ -119,12 +127,36 @@ public class TriggerSoundModule extends IModuleRenderer {
      */
     public void onTick() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld == null || mc.thePlayer == null) {
+
+        // ─ Main Menu Greeting ────────────────────────────────────────────────
+        boolean isMainMenu = mc.currentScreen instanceof net.minecraft.client.gui.GuiMainMenu || 
+                             mc.currentScreen instanceof me.ethan.sceclient.gui.GuiTacticalMainMenu;
+
+        if (isMainMenu && !hasGreeted) {
+            hasGreeted = true; // Set to true IMMEDIATELY to prevent spamming
+            if (alertGreeting.getBoolean() && !sessionGreeted) {
+                trigger("greeting player.wav");
+                sessionGreeted = true;
+            }
+        }
+
+        // Stop background music when entering a world
+        if (mc.theWorld != null) {
+            if (hasGreeted) {
+                // We just entered a world from the menu
+                me.ethan.sceclient.music.MusicManager.get().stop();
+                hasGreeted = false; 
+                trackedEnemies.clear();
+                trackedProjectiles.clear();
+            }
+        } else {
+            // Not in a world, clear lists so they are fresh for next session
             trackedEnemies.clear();
             trackedProjectiles.clear();
             return;
         }
-        if (!ModuleConfig.INSTANCE.isEnabled(this)) return;
+
+        if (mc.thePlayer == null || !ModuleConfig.INSTANCE.isEnabled(this)) return;
 
         // ─ Guard: skip entirely when spectating (dead → spec) or in a lobby
         // Most minigame lobbies grant flight (allowFlying=true) while actual
@@ -142,11 +174,45 @@ public class TriggerSoundModule extends IModuleRenderer {
             return;
         }
 
-        float radius = detectRadius.getFloat();
+        float radius = enemyRadius.getFloat();
         EntityPlayer self = mc.thePlayer;
 
+        // ─ Player State Detection (Health, Armor, Enchants) ─────────────────
+        if (self.ticksExisted < 10) {
+            wasLowHealth = (self.getHealth() / self.getMaxHealth()) <= 0.3f;
+            hasDiamondArmor = false;
+            lastArmorEnchantLevel = 0;
+            for (ItemStack armor : self.inventory.armorInventory) {
+                if (armor != null && armor.getItem() instanceof ItemArmor) {
+                    if (((ItemArmor) armor.getItem()).getArmorMaterial() == ItemArmor.ArmorMaterial.DIAMOND) hasDiamondArmor = true;
+                    lastArmorEnchantLevel += net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(net.minecraft.enchantment.Enchantment.protection.effectId, armor);
+                }
+            }
+        } else {
+            float healthPct = self.getHealth() / self.getMaxHealth();
+            if (healthPct <= 0.3f) {
+                if (!wasLowHealth && !self.isDead && healthPct > 0) {
+                    if (alertLowHealth.getBoolean()) trigger("Warning, unstable status detected.wav");
+                    wasLowHealth = true;
+                }
+            } else wasLowHealth = false;
+
+            boolean currentDiamond = false;
+            int currentEnchantLevel = 0;
+            for (ItemStack armor : self.inventory.armorInventory) {
+                if (armor != null && armor.getItem() instanceof ItemArmor) {
+                    if (((ItemArmor) armor.getItem()).getArmorMaterial() == ItemArmor.ArmorMaterial.DIAMOND) currentDiamond = true;
+                    currentEnchantLevel += net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(net.minecraft.enchantment.Enchantment.protection.effectId, armor);
+                }
+            }
+            if (currentDiamond && !hasDiamondArmor && alertHeavyGear.getBoolean()) trigger("heavy gear, Updated.wav");
+            if (currentEnchantLevel > lastArmorEnchantLevel && alertGearUpdated.getBoolean()) trigger("gear, Updated.wav");
+            hasDiamondArmor = currentDiamond;
+            lastArmorEnchantLevel = currentEnchantLevel;
+        }
+
         // ─ 1. Enemy detection ───────────────────────────────────────────────
-        if (enemyAlert.getBoolean()) {
+        if (alertHostile.getBoolean() || alertHostiles.getBoolean()) {
             // Hysteresis removal: drop enemies that left the (radius + 2) bubble or died
             double hysteresisSq = (radius + 2.0) * (radius + 2.0);
             Iterator<UUID> uit = trackedEnemies.iterator();
@@ -156,6 +222,9 @@ public class TriggerSoundModule extends IModuleRenderer {
                 if (e == null || e.isDead || e.getDistanceSqToEntity(self) > hysteresisSq)
                     uit.remove();
             }
+
+            int newEnemies = 0;
+            int totalEnemies = 0;
 
             for (Object rawEnt : mc.theWorld.playerEntities) {
                 if (!(rawEnt instanceof EntityPlayer)) continue;
@@ -174,17 +243,23 @@ public class TriggerSoundModule extends IModuleRenderer {
                 if (!hasAnyEquipment(ep)) continue;
 
                 // Trigger
-                if (self.getDistanceSqToEntity(ep) <= radius * radius
-                        && !trackedEnemies.contains(ep.getUniqueID())) {
-                    trigger("enemy.ogg");
-                    trackedEnemies.add(ep.getUniqueID());
+                if (self.getDistanceSqToEntity(ep) <= radius * radius) {
+                    totalEnemies++;
+                    if (!trackedEnemies.contains(ep.getUniqueID())) {
+                        trackedEnemies.add(ep.getUniqueID());
+                        newEnemies++;
+                    }
                 }
+            }
+            if (newEnemies > 0) {
+                if (totalEnemies == 1 && alertHostile.getBoolean()) trigger("hostile.wav");
+                else if (totalEnemies > 1 && alertHostiles.getBoolean()) trigger("hostiles.wav");
             }
         }
 
         // ─ 2. Projectile detection ───────────────────────────────────────────
-        if (projectileAlert.getBoolean()) {
-            final double PROJ_RADIUS_SQ = 15.0 * 15.0;
+        if (alertProjectile.getBoolean() || alertExplosive.getBoolean()) {
+            final double PROJ_RADIUS_SQ = projectileRadius.getFloat() * projectileRadius.getFloat();
 
             // Clean up dead / despawned projectiles
             Iterator<Integer> pit = trackedProjectiles.iterator();
@@ -203,14 +278,19 @@ public class TriggerSoundModule extends IModuleRenderer {
                     if (!isArrow && !isThrowable && !isFireball && !isTNT) continue;
                     if (ent.isDead) continue;
 
-                    // ── Skip projectiles fired by the local player ──────────
-                    if (isArrow) {
-                        if (((EntityArrow) ent).shootingEntity == self) continue;
-                    } else if (isThrowable) {
-                        if (((EntityThrowable) ent).getThrower() == self) continue;
-                    } else if (isFireball) {
-                        if (((EntityFireball) ent).shootingEntity == self) continue;
+                    // ── Skip projectiles fired by the local player or teammates ──────────
+                    Entity shooter = null;
+                    if (isArrow)          shooter = ((EntityArrow) ent).shootingEntity;
+                    else if (isThrowable) shooter = ((EntityThrowable) ent).getThrower();
+                    else if (isFireball)  shooter = ((EntityFireball) ent).shootingEntity;
+
+                    // Heuristic for all projectiles if shooter is unknown (common on client)
+                    if (shooter == null && ent.ticksExisted < 10) {
+                        shooter = mc.theWorld.getClosestPlayerToEntity(ent, 5.0);
                     }
+
+                    if (shooter == self) continue;
+                    if (shooter instanceof EntityPlayer && isTeammate(self, (EntityPlayer) shooter)) continue;
                     // (TNT has no shooter — always alert)
 
                     if (self.getDistanceSqToEntity(ent) > PROJ_RADIUS_SQ) continue;
@@ -225,56 +305,43 @@ public class TriggerSoundModule extends IModuleRenderer {
                     }
 
                     long nowMs = System.currentTimeMillis();
-                    if (nowMs - lastProjectileAlertTime < 500L) continue;
+                    if (nowMs - lastProjectileAlertTime < (long)(alertCooldown.getFloat() * 1000L)) continue;
 
                     // TNT: alert as soon as it enters range (it explodes, no direction needed)
                     // Others: only if moving toward player
                     boolean shouldAlert = isTNT || isMovingToward(ent, self);
                     if (shouldAlert) {
                         lastProjectileAlertTime = nowMs;
-                        trigger("projectile.ogg");
+                        if (isFireball || isTNT) {
+                            if (alertExplosive.getBoolean()) trigger("Explosive Object Incoming.wav");
+                        } else {
+                            if (alertProjectile.getBoolean()) trigger("Projectile incoming.wav");
+                        }
                         trackedProjectiles.add(ent.getEntityId());
                     }
                 }
             } catch (ConcurrentModificationException ignored) { /* next tick */ }
         }
+    }
 
-        // ─ 3. Resource / item detection ─────────────────────────────────────
-        long now       = System.currentTimeMillis();
-        long cooldownMs = (long) (itemCooldown.getFloat() * 1000L);
-        double radiusSq = radius * radius;
+    // ── Chat / Event detection ────────────────────────────────────────────────
+    public void onChatMessage(String msg) {
+        if (msg == null || !ModuleConfig.INSTANCE.isEnabled(this)) return;
+        String lower = msg.toLowerCase();
+        
+        Minecraft mc = Minecraft.getMinecraft();
+        String myName = (mc.getSession() != null) ? mc.getSession().getUsername().toLowerCase() : "";
 
-        try {
-            for (int i = 0; i < mc.theWorld.loadedEntityList.size(); i++) {
-                Object raw = mc.theWorld.loadedEntityList.get(i);
-                if (!(raw instanceof EntityItem)) continue;
-                EntityItem ei = (EntityItem) raw;
-                if (ei.isDead) continue;
-                if (self.getDistanceSqToEntity(ei) > radiusSq) continue;
-
-                ItemStack stack = ei.getEntityItem();
-                if (stack == null) continue;
-                net.minecraft.item.Item item = stack.getItem();
-
-                // Use numeric IDs — direct reference equality can fail in Forge
-                int itemId = net.minecraft.item.Item.getIdFromItem(item);
-                boolean vip   = (detectEmerald.getBoolean()
-                                    && itemId == net.minecraft.item.Item.getIdFromItem(Items.emerald))
-                             || (detectDiamond.getBoolean()
-                                    && itemId == net.minecraft.item.Item.getIdFromItem(Items.diamond));
-                boolean basic = (detectGold.getBoolean()
-                                    && itemId == net.minecraft.item.Item.getIdFromItem(Items.gold_ingot))
-                             || (detectIron.getBoolean()
-                                    && itemId == net.minecraft.item.Item.getIdFromItem(Items.iron_ingot));
-                if (!vip && !basic) continue;
-
-                long lastAlert = lastItemAlerts.getOrDefault(item, 0L);
-                if (now - lastAlert > cooldownMs) {
-                    trigger(vip ? "vip_resource.ogg" : "basic_resource.ogg");
-                    lastItemAlerts.put(item, now);
-                }
-            }
-        } catch (ConcurrentModificationException ignored) { /* next tick */ }
+        // Bed lost detection
+        if (lower.contains("your bed was destroyed") || lower.contains("giường của bạn đã bị phá hủy") 
+            || lower.contains("giường của bạn đã bị đập")) {
+            if (alertBedLost.getBoolean()) trigger("bed lost sound.wav");
+        }
+        
+        // Final kill / Area secured
+        if (lower.contains("final kill") && !myName.isEmpty() && (lower.contains("by " + myName) || lower.contains("bởi " + myName))) {
+            if (alertAreaSecured.getBoolean()) trigger("Area secured.wav");
+        }
     }
 
     // ── IModuleRenderer ───────────────────────────────────────────────────────
@@ -307,9 +374,6 @@ public class TriggerSoundModule extends IModuleRenderer {
         final float W        = getWidth();
         final float H        = getHeight();
         final float PAD      = 6f;
-        final float fullHalf = (W - PAD * 2f) / 2f;
-        final float cx       = x + W / 2f;
-        final float barY     = y + H - 8f;
         final long  nowMs    = System.currentTimeMillis();
 
         // ── State ─────────────────────────────────────────────────────────────
@@ -318,22 +382,8 @@ public class TriggerSoundModule extends IModuleRenderer {
         final boolean recentlyActive = triggerTimeMs > 0 && elapsed < 3500L;
         final boolean active         = isPlaying || recentlyActive;
 
-        // ── Idle: dim baseline so widget stays visible in HUD editor ──────────
+        // ── Idle: hide entirely when not active ──────────────────────────────
         if (!active) {
-            GlStateManager.enableBlend();
-            GlStateManager.disableTexture2D();
-            GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            final float waveYIdle = y + H / 2f;
-            WorldRenderer idleWr = Tessellator.getInstance().getWorldRenderer();
-            idleWr.begin(GL11.GL_LINE_STRIP, DefaultVertexFormats.POSITION_COLOR);
-            idleWr.pos(x + PAD, waveYIdle, 0).color(18, 70, 255, 50).endVertex();
-            idleWr.pos(x + W - PAD, waveYIdle, 0).color(18, 70, 255, 50).endVertex();
-            Tessellator.getInstance().draw();
-            GlStateManager.enableTexture2D();
-            GlStateManager.disableBlend();
-            if (showLabel.getBoolean())
-                mc.fontRendererObj.drawStringWithShadow("Sound Alert", x + PAD, y + 3f, 0x448899BB);
-            GlStateManager.color(1f, 1f, 1f, 1f);
             return;
         }
 
@@ -381,6 +431,8 @@ public class TriggerSoundModule extends IModuleRenderer {
             float wx      = x + PAD + norm * (W - PAD * 2f);
             float taper   = (float) Math.sin(norm * Math.PI);
             float waveOff = (float) Math.sin(norm * (float)(Math.PI * 3) + phase1) * 7.0f * taper * pulse;
+            // Only show top curve
+            waveOff = -Math.abs(waveOff);
             int a = (int)(alpha * 0.9f * 255f);
             wr.pos(wx, waveY + waveOff, 0.0D).color(18, 140, 255, a).endVertex();
         }
@@ -393,6 +445,8 @@ public class TriggerSoundModule extends IModuleRenderer {
             float wx      = x + PAD + norm * (W - PAD * 2f);
             float taper   = (float) Math.sin(norm * Math.PI);
             float waveOff = (float) Math.sin(norm * (float)(Math.PI * 5) + phase2) * 4.0f * taper * pulse2;
+            // Only show top curve
+            waveOff = -Math.abs(waveOff);
             int a = (int)(alpha * 0.5f * 255f);
             wr.pos(wx, waveY + waveOff, 0.0D).color(80, 200, 255, a).endVertex();
         }
@@ -401,93 +455,15 @@ public class TriggerSoundModule extends IModuleRenderer {
         GlStateManager.enableTexture2D();
         GlStateManager.disableBlend();
 
-        if (showLabel.getBoolean()) {
-            int labelA = (int)(alpha * 210f);
-            if (labelA > 0)
-                mc.fontRendererObj.drawStringWithShadow("Sound Alert",
-                        x + PAD, y + 3f, (labelA << 24) | 0x0099FF);
-        }
         GlStateManager.color(1f, 1f, 1f, 1f);
         GlStateManager.popMatrix();
-    }
-
-    // ── Easing helpers ────────────────────────────────────────────────────────
-
-    /**
-     * Cubic ease-out with slight overshoot (c1 ≈ 1.70) so the bar
-     * springs just past full-width then settles — gives a snappy pop-in feel.
-     * Output is clamped to [0, 1] by the caller.
-     */
-    private static float easeOutBack(float x) {
-        final float c1 = 1.70158f, c3 = c1 + 1f;
-        float m = x - 1f;
-        return 1f + c3 * m * m * m + c1 * m * m;
-    }
-
-    /**
-     * Draws a horizontal glow bar centred at (cx, cy) using GL_TRIANGLE_STRIP.
-     * Alpha tapers smoothly to zero at both tips for a soft rounded-end look.
-     *
-     * @param halfW  half the bar's current width in pixels
-     * @param halfH  half the bar's height (thickness)
-     */
-    private static void drawWaveBar(Tessellator tess, float cx, float cy,
-                                 float halfW, float halfH,
-                                 int r, int g, int b, float alpha,
-                                 float waveAmp, long time) {
-        if (halfW < 0.5f || alpha <= 0f || halfH <= 0f) return;
-        final int   SEGS  = 40;
-        final int   aFull = Math.max(0, Math.min(255, (int)(alpha * 255)));
-        final float taper = Math.min(halfW * 0.18f, 10f);   // taper zone near each tip
-        final WorldRenderer buf = tess.getWorldRenderer();
-        buf.begin(5, DefaultVertexFormats.POSITION_COLOR);   // 5 = GL_TRIANGLE_STRIP
-        for (int i = 0; i <= SEGS; i++) {
-            float xi       = cx - halfW + (float) i / SEGS * 2f * halfW;
-            float edgeDist = halfW - Math.abs(xi - cx);     // dist from nearest tip
-            float ef       = Math.min(1f, edgeDist / Math.max(taper, 0.001f));
-            int   a        = (int)(aFull * ef);
-
-            // Wave modulation
-            float wave = 0f;
-            if (waveAmp != 0f) {
-                float phase = (float)i / SEGS * 6f + time * 0.015f;
-                wave = (float)Math.sin(phase) * waveAmp;
-            }
-            float h = halfH * (1.0f + wave);
-
-            buf.pos(xi, cy + h, 0).color(r, g, b, a).endVertex();
-            buf.pos(xi, cy - h, 0).color(r, g, b, a).endVertex();
-        }
-        tess.draw();
-    }
-
-    /**
-     * Draws a soft elliptical bloom centred at (bx, by) using GL_TRIANGLE_FAN.
-     * The ellipse is half-height in Y so it reads as a horizontal lens flare.
-     *
-     * @param radius  horizontal radius in pixels
-     */
-    private static void drawBloom(Tessellator tess, float bx, float by,
-                                   float radius, int r, int g, int b, float alpha) {
-        if (radius < 0.5f || alpha <= 0f) return;
-        final int   SEGS  = 14;
-        final int   aFull = Math.max(0, Math.min(255, (int)(alpha * 255)));
-        final WorldRenderer buf = tess.getWorldRenderer();
-        buf.begin(6, DefaultVertexFormats.POSITION_COLOR);   // 6 = GL_TRIANGLE_FAN
-        buf.pos(bx, by, 0).color(r, g, b, aFull).endVertex();
-        for (int i = 0; i <= SEGS; i++) {
-            float angle = (float)(i * 2.0 * Math.PI / SEGS);
-            buf.pos(bx + (float) Math.cos(angle) * radius,
-                    by + (float) Math.sin(angle) * radius * 0.5f, 0)
-                    .color(r, g, b, 0).endVertex();
-        }
-        tess.draw();
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────
 
     /** Fires a sound and resets the visual wave. */
     private void trigger(String wavFile) {
+        System.out.println("[TriggerSoundModule] Triggering sound: " + wavFile);
         triggerTimeMs   = System.currentTimeMillis();
         soundStartMs    = 0L;
         soundDurationMs = 0L;
@@ -587,25 +563,51 @@ public class TriggerSoundModule extends IModuleRenderer {
                     if (prev != null && prev.isRunning()) {
                         prev.stop();
                     }
-                    InputStream raw = TriggerSoundModule.class
-                            .getResourceAsStream("/assets/minecraft/sceclient/sounds/" + filename);
-                    if (raw == null) return;
-                    try (BufferedInputStream bis = new BufferedInputStream(raw);
-                         AudioInputStream audioIn = AudioSystem.getAudioInputStream(bis)) {
-                        Clip clip = AudioSystem.getClip();
-                        clip.open(audioIn);
-                        long clipDurationMs = clip.getMicrosecondLength() / 1000L;
-                        // Start fading 1 s before the clip ends (min 200 ms into playback)
-                        soundStartMs    = System.currentTimeMillis();
-                        soundDurationMs = clipDurationMs;
-                        currentClip  = clip;
-                        soundPlaying = true;
-                        clip.start();
-                        Thread.sleep(clipDurationMs + 100L);
-                        clip.close();
-                        if (currentClip == clip) currentClip = null;
+                    String path = "/assets/minecraft/sceclient/sounds/" + filename;
+                    InputStream raw = TriggerSoundModule.class.getResourceAsStream(path);
+                    if (raw == null) {
+                        System.err.println("[TriggerSoundModule] LỖI: Không tìm thấy file tại " + path);
+                        return;
                     }
-                } catch (Exception ignored) {}
+                    try (BufferedInputStream bis = new BufferedInputStream(raw);
+                         AudioInputStream baseIn = AudioSystem.getAudioInputStream(bis)) {
+                        
+                        AudioFormat baseFormat = baseIn.getFormat();
+                        System.out.println("[TriggerSoundModule] Định dạng gốc: " + baseFormat.toString());
+                        
+                        // Target format: PCM Signed, 16-bit, Little Endian
+                        AudioFormat targetFormat = new AudioFormat(
+                            AudioFormat.Encoding.PCM_SIGNED,
+                            baseFormat.getSampleRate(),
+                            16,
+                            baseFormat.getChannels(),
+                            baseFormat.getChannels() * 2,
+                            baseFormat.getSampleRate(),
+                            false
+                        );
+                        
+                        try (AudioInputStream audioIn = AudioSystem.getAudioInputStream(targetFormat, baseIn)) {
+                            Clip clip = AudioSystem.getClip();
+                            clip.open(audioIn);
+                            long clipDurationMs = clip.getMicrosecondLength() / 1000L;
+                            // Start fading 1 s before the clip ends (min 200 ms into playback)
+                            soundStartMs    = System.currentTimeMillis();
+                            soundDurationMs = clipDurationMs;
+                            currentClip  = clip;
+                            soundPlaying = true;
+                            clip.start();
+                            Thread.sleep(clipDurationMs + 100L);
+                            clip.close();
+                            if (currentClip == clip) currentClip = null;
+                        }
+                    }
+                } catch (UnsupportedAudioFileException e) {
+                    System.err.println("[TriggerSoundModule] LỖI ĐỊNH DẠNG: Java không hỗ trợ file WAV này (" + filename + ").");
+                    System.err.println("[TriggerSoundModule] -> Vui lòng convert file sang chuẩn '16-bit PCM WAV'.");
+                } catch (Exception e) {
+                    System.err.println("[TriggerSoundModule] LỖI khi đang cố phát âm thanh: " + filename);
+                    e.printStackTrace();
+                }
                 finally { soundPlaying = false; }
             }
         }, "sce-trigger-sound");

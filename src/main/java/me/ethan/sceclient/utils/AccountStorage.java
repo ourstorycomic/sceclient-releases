@@ -152,7 +152,13 @@ public class AccountStorage {
 
     public static void applySession(Session session) {
         try {
-            Field f = Minecraft.class.getDeclaredField("session");
+            Field f;
+            try {
+                f = Minecraft.class.getDeclaredField("session");
+            } catch (NoSuchFieldException e) {
+                // Fallback to obfuscated name in 1.8.9
+                f = Minecraft.class.getDeclaredField("field_71449_j");
+            }
             f.setAccessible(true);
             f.set(Minecraft.getMinecraft(), session);
         } catch (Exception e) {

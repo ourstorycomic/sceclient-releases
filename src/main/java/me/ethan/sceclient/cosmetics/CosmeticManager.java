@@ -101,57 +101,8 @@ public class CosmeticManager
     }
     
     public static void init() {
-        Client.info("Initializing connection...", new Object[0]);
-        final Database.Connection connection = Database.INSTANCE.initConnection();
-        if (connection == null) {
-            Client.error("Could not initialize database connection for cosmetics!");
-            return;
-        }
-        try {
-            final PreparedStatement statement = connection.prepareStatement("SELECT * FROM `cosmetics`");
-            try {
-                final ResultSet result = statement.executeQuery();
-                try {
-                    if (result != null) {
-                        while (result.next()) {
-                            final List<CosmeticList> cosmeticList = Lists.newArrayList();
-                            for (final String cosmetic : result.getObject("id").toString().split(",")) {
-                                cosmeticList.add(CosmeticList.valueOf(cosmetic));
-                            }
-                            final String data = result.getString("data");
-                            final HashMap<String, CosmeticData> cosmetics = CosmeticManager.cosmetics;
-                            final String string = result.getString("uuid");
-                            final List<CosmeticList> cosmetics2 = cosmeticList;
-                            final String data2 = data;
-                            ResourceLocation capeTexture;
-                            if (cosmeticList.contains(CosmeticList.CAPES)) {
-                                final StringBuilder sb = new StringBuilder();
-                                capeTexture = new ResourceLocation(sb.append("sceclient/capes/").append(getCapeName(data)).append(".png").toString());
-                            }
-                            else {
-                                capeTexture = null;
-                            }
-                            cosmetics.put(string, new CosmeticData(cosmetics2, data2, capeTexture));
-                        }
-                    }
-                }
-                finally {
-                    if (Collections.singletonList(result).get(0) != null) {
-                        result.close();
-                    }
-                }
-            }
-            finally {
-                if (Collections.singletonList(statement).get(0) != null) {
-                    statement.close();
-                }
-            }
-        }
-        catch (SQLException throwables) {
-            throwables.printStackTrace();
-        }
-        Database.INSTANCE.close();
-        Client.info("Cosmetics fetched!", new Object[0]);
+        Client.info("CosmeticManager initializing (Supabase only).", new Object[0]);
+        // MySQL fetch logic removed.
     }
     
     /**

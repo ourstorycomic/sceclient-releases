@@ -321,17 +321,8 @@ public class TeamHealthModule extends IModuleRenderer {
             if (objName.contains("kill") || objName.contains("bed")) foundBwStat = true;
         }
 
-        if (titleIsBW && foundBwStat) return true;
-        // Fallback: title not "bed" but we found stat keywords — likely still in-game
-        if (foundBwStat) return true;
-        // Scoreboard has no BW game stats. This could mean:
-        //  a) We are in the lobby (scoreboard has lobby-specific lines like Online/Coins/Level)
-        //  b) The game scoreboard is still loading (brief transition state)
-        // Strategy: only reset inGame when we see DEFINITIVE lobby indicators.
-        // Falling back to inGame (without resetting it) for ambiguous cases is safe
-        // because the earlier team-colour check in buildEntries() will also return empty
-        // if no team colour prefix is found (which is the case in lobbies).
-        return inGame;
+        // Require "bed" in title AND at least one stat, OR the in-game flag fallback
+        return titleIsBW && (foundBwStat || inGame);
     }
 
     /** Returns the leading §X color code of a player's tab-list display name. */

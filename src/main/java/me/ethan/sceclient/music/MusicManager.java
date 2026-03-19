@@ -133,8 +133,13 @@ public final class MusicManager {
      */
     public void loadAndPlay(String identifier, Consumer<String> onStatus) {
         String id = identifier.trim();
-        // Wrap bare search terms that have no protocol/prefix
-        if (!id.startsWith("http") && !id.startsWith("ytsearch:") && !id.startsWith("scsearch:") && !id.startsWith("spsearch:") && !id.startsWith("spotify:")) {
+        // Check if it's a local file first to avoid ytsearch on file paths
+        java.io.File localFile = new java.io.File(id);
+        boolean isLocal = localFile.exists();
+        boolean isPathLike = id.contains("/") || id.contains("\\") || id.contains(".");
+
+        // Wrap bare search terms that have no protocol/prefix and are NOT local files
+        if (!isLocal && !isPathLike && !id.startsWith("http") && !id.startsWith("ytsearch:") && !id.startsWith("scsearch:") && !id.startsWith("spsearch:") && !id.startsWith("spotify:")) {
             // default to YouTube search when user types plain words
             id = "ytsearch:" + id;
         }
@@ -362,21 +367,36 @@ public final class MusicManager {
     /** Resume playback (no-op if already playing). */
     public void play() {
         player.setPaused(false);
+        if (outputLine != null) outputLine.start();
     }
 
     /** Pause playback (no-op if already paused). */
     public void pause() {
         player.setPaused(true);
+        if (outputLine != null) outputLine.stop();
     }
 
     /** Toggle between play and pause states. */
     public void togglePause() {
-        player.setPaused(!player.isPaused());
+        boolean nextState = !player.isPaused();
+        player.setPaused(nextState);
+        if (outputLine != null) {
+            if (nextState) outputLine.stop();
+            else outputLine.start();
+        }
     }
+
+    /** Toggle between play and pause states is handled by GuiMusicPlayer calling player.setPaused directly. */
 
     /** Skip current track and advance to the next one in queue. */
     public void skip() {
         scheduler.nextTrack();
+    }
+
+    /** Stop playback and clear the queue. */
+    public void stop() {
+        player.stopTrack();
+        scheduler.clearQueue();
     }
 
     /**
@@ -519,19 +539,6 @@ public final class MusicManager {
         AudioTrack t = player.getPlayingTrack();
         if (t == null) return "";
         return formatMs(t.getPosition()) + " / " + formatMs(t.getDuration());
-    }
-
-    // ── shutdown ─────────────────────────────────────────────────────────────
-
-    /**
-     * Stop the audio thread and release the output line.
-     * Call this when the Minecraft client is shutting down.
-     */
-    public void shutdown() {
-        if (audioThread != null) audioThread.interrupt();
-        SourceDataLine line = outputLine;
-        if (line != null) { try { line.drain(); line.close(); } catch (Throwable ignored) {} }
-        playerManager.shutdown();
     }
 
     // ── private helpers ──────────────────────────────────────────────────────
@@ -879,6 +886,24 @@ public final class MusicManager {
         long min      = totalSec / 60;
         long sec      = totalSec % 60;
         return String.format("%d:%02d", min, sec);
+    }
+
+    /**
+     * Stop the audio thread and release the output line.
+     * Call this when the Minecraft client is shutting down to prevent hangs.
+     */
+    public void shutdown() {
+        System.out.println("[MusicManager] Shutting down audio system...");
+        if (audioThread != null) audioThread.interrupt();
+        stop();
+        SourceDataLine line = outputLine;
+        if (line != null) { 
+            try { 
+                line.drain(); 
+                line.close(); 
+            } catch (Throwable ignored) {} 
+        }
+        playerManager.shutdown();
     }
 
     /** True for URLs or search queries that should be resolved via yt-dlp. */

@@ -49,19 +49,8 @@ public class GuiTacticalMainMenu extends GuiScreen {
     public void initGui() {
         this.buttonList.clear();
 
-        // Start background music (only once per menu open)
-        if (bgMusic == null) {
-            ResourceLocation musicLocation = new ResourceLocation("sceclient", "bgmusic");
-
-            if (this.mc.getSoundHandler().getSound(musicLocation) != null) {
-                bgMusic = PositionedSoundRecord.create(musicLocation, 1.0F);
-                try {
-                    this.mc.getSoundHandler().playSound(bgMusic);
-                } catch (Exception ignored) {}
-            } else {
-                Client.info("Main menu: failed to find sound event {}", musicLocation);
-            }
-        }
+        // Ensure background music is handled (this method now also auto-resumes if idle)
+        ensureBackgroundMusic();
 
         int fw = this.width;
         int fh = this.height;
@@ -135,13 +124,9 @@ public class GuiTacticalMainMenu extends GuiScreen {
     @Override
     public void updateScreen() {
         super.updateScreen();
-        if (bgMusic != null && this.mc != null && this.mc.getSoundHandler() != null) {
-            if (this.mc.theWorld != null) {
-                try {
-                    this.mc.getSoundHandler().stopSound(bgMusic);
-                } catch (Exception ignored) {}
-                bgMusic = null;
-            }
+        // Auto-resume background music if idle and on main menu
+        if (mc.theWorld == null) {
+            ensureBackgroundMusic();
         }
     }
 
@@ -186,9 +171,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
                         case "Music":
                             // Tắt nhạc nền nếu người chơi mở Music Player
                             if (bgMusic != null) {
-                                try {
-                                    this.mc.getSoundHandler().stopSound(bgMusic);
-                                } catch (Exception ignored) {}
+                                me.ethan.sceclient.music.MusicManager.get().stop();
                                 bgMusic = null;
                             }
                             this.mc.displayGuiScreen(new GuiMusicPlayer());
@@ -589,5 +572,38 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
         GlStateManager.enableTexture2D();
         GlStateManager.disableBlend();
+    }
+
+    private void ensureBackgroundMusic() {
+        try {
+            if (me.ethan.sceclient.music.MusicManager.get() != null && me.ethan.sceclient.music.MusicManager.get().getNowPlaying() == null) {
+                // Keep a dummy ISound for state tracking if used elsewhere, but let MusicManager handle reality
+                if (bgMusic == null) bgMusic = PositionedSoundRecord.create(new ResourceLocation("sceclient", "bgmusic"), 1.0F);
+
+                String resourcePath = "/assets/sceclient/sounds/bgmusic.ogg";
+                java.net.URL resourceUrl = me.ethan.sceclient.music.MusicManager.class.getResource(resourcePath);
+                
+                if (resourceUrl != null && resourceUrl.getProtocol().equals("file")) {
+                    me.ethan.sceclient.music.MusicManager.get().loadAndPlay(new java.io.File(resourceUrl.toURI()).getAbsolutePath());
+                } else {
+                    String userDir = System.getProperty("user.dir");
+                    String[] devPaths = {
+                        "../src/main/resources/assets/sceclient/sounds/bgmusic.ogg",
+                        "src/main/resources/assets/sceclient/sounds/bgmusic.ogg",
+                        "src/main/resources/assets/minecraft/sceclient/sounds/bgmusic.ogg",
+                        "../src/main/resources/assets/minecraft/sceclient/sounds/bgmusic.ogg"
+                    };
+                    for (String p : devPaths) {
+                        java.io.File f = new java.io.File(userDir, p);
+                        if (f.exists()) {
+                            me.ethan.sceclient.music.MusicManager.get().loadAndPlay(f.getAbsolutePath());
+                            break; 
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // Silent catch
+        }
     }
 }
