@@ -17,11 +17,11 @@ public class ProximityVoiceModule extends IModuleRenderer {
     public final Setting pttKey;
     public final Setting radioFx;
     public final Setting distortion;
-    public final Setting relayHost;
-    public final Setting relayPort;
     
-    private boolean isHoldingPtt = false;
-
+    public final Setting vivoxEndpoint;
+    public final Setting vivoxDomain;
+    public final Setting vivoxIssuer;
+    
     public ProximityVoiceModule() {
         super("Proximity Voice", 0x2299FF);
         
@@ -30,9 +30,10 @@ public class ProximityVoiceModule extends IModuleRenderer {
         this.radioFx    = new Setting(this, "Radio Effects").setDefault(true);
         this.distortion = new Setting(this, "Distortion").setDefault(0.2f).setRange(0.0f, 1.0f, 0.05f);
         
-        new Setting(this, "Network");
-        this.relayHost = new Setting(this, "Relay Server").setDefault("voice.sceclient.com");
-        this.relayPort = new Setting(this, "Port").setDefault(9988);
+        new Setting(this, "Vivox Config");
+        this.vivoxEndpoint = new Setting(this, "API Endpoint").setDefault("https://unity.vivox.com/api/v2");
+        this.vivoxDomain   = new Setting(this, "Domain").setDefault("v99-example.vivox.com");
+        this.vivoxIssuer   = new Setting(this, "Issuer").setDefault("issuer-name");
         
         INSTANCE = this;
     }
@@ -41,28 +42,33 @@ public class ProximityVoiceModule extends IModuleRenderer {
     public void onUpdate() {
         if (mc.thePlayer == null) return;
         
-        // Handle Push-to-Talk
-        boolean pressed = Keyboard.isKeyDown(pttKey.getInt());
-        if (pressed && !isHoldingPtt) {
-            isHoldingPtt = true;
-            onPttStart();
-        } else if (!pressed && isHoldingPtt) {
-            isHoldingPtt = false;
-            onPttEnd();
-        }
+        // Ensure Vivox is initialized
+        VivoxManager.get().init();
+
+        // Handle Room/Channel Joining (Hash of IP + Scoreboard)
+        long roomId = getCurrentRoomId();
+        String channelName = "sip:confctl-g-" + vivoxDomain.getString() + ".room-" + roomId + "@" + vivoxDomain.getString();
         
-        // Auto-connect if enabled
-        if (!VoiceNetworkHandler.get().isConnected()) {
-            VoiceNetworkHandler.get().connect(relayHost.getString(), (int) relayPort.getFloat());
-        }
+        // TODO: Only join if channel changed or not connected
+        // VivoxManager.get().joinChannel(channelName);
+
+        // Handle Push-to-Talk (Vivox Capture)
+        boolean pressed = Keyboard.isKeyDown(pttKey.getInt());
+        // VivoxManager.get().setMuted(!pressed);
     }
 
-    private void onPttStart() {
-        VoiceAudioManager.get().startRecording();
-    }
-
-    private void onPttEnd() {
-        VoiceAudioManager.get().stopRecording();
+    private long getCurrentRoomId() {
+        if (mc.theWorld == null) return 0;
+        String ip = mc.getCurrentServerData() != null ? mc.getCurrentServerData().serverIP : "local";
+        String lobby = "none";
+        try {
+            net.minecraft.scoreboard.Scoreboard sb = mc.theWorld.getScoreboard();
+            net.minecraft.scoreboard.ScoreObjective obj = sb.getObjectiveInDisplaySlot(1);
+            if (obj != null) {
+                lobby = obj.getDisplayName().replaceAll("\u00a7[0-9a-fk-or]", "").trim();
+            }
+        } catch (Exception ignored) {}
+        return (long) (ip + ":" + lobby).hashCode();
     }
 
     @Override

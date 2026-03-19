@@ -134,8 +134,8 @@ dependencies {
     embed 'org.json:json:20200518'
     compile 'org.json:json:20200518'
     embed 'mysql:mysql-connector-java:8.0.28'
-    // Pure Java Opus Codec
-    embed 'com.github.timmolter:concentus:1.0.3'
+    // JNA for Vivox Native SDK
+    embed 'net.java.dev.jna:jna:5.13.0'
 }
 
 mixin {
