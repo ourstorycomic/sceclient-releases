@@ -28,12 +28,14 @@ public class SettingElement extends Element
         this.setYOffset(yOffset);
     }
     
+    protected boolean showDescription = true;
+
     @Override
     public void render(final int mouseX, final int mouseY, final float partialTicks) {
         this.hovered(this.mouseX = mouseX, this.mouseY = mouseY);
         this.renderBackground(partialTicks);
         this.renderElement(partialTicks);
-        if (this.setting.getDescription() != null && !(this instanceof SettingElementMode)) {
+        if (this.setting.getDescription() != null && showDescription) {
             this.drawString();
         }
         if (this.enabled) {

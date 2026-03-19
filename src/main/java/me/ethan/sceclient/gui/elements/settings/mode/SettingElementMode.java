@@ -22,6 +22,7 @@ public class SettingElementMode extends SettingElement
         this.mode = mode;
         this.setXOffset(xOffset);
         this.front = true;
+        this.showDescription = false; // We render it manually in renderElement
     }
     
     @Override
@@ -32,17 +33,17 @@ public class SettingElementMode extends SettingElement
         int btnH = 10;
         int btnY = this.getY() + (this.height - btnH) / 2;
         
-        // Use getX() for absolute screen position
-        int controlWidth = 85; 
+        // Final fixed layout: Title on left, < Text > on right
+        int controlWidth = 90; 
         int nextX = this.getX() + this.width - btnW - 5;
         int startX = nextX - controlWidth + btnW;
         
-        // Title (left-aligned) - Render it manually here to have full control over alignment
+        // Title (left-aligned)
         Client.titleRenderer.drawString(this.setting.getDescription(), this.getX() + 5, this.getY() + (this.height - 10) / 2.0f, 0xFFFFFFFF);
         
         // Prev Button
         boolean prevEnabled = this.mode > 0;
-        boolean prevHov = prevEnabled && this.mouseX >= startX - 2 && this.mouseX <= startX + btnW + 2 && this.mouseY >= btnY - 2 && this.mouseY <= btnY + btnH + 2;
+        boolean prevHov = prevEnabled && this.mouseX >= startX - 3 && this.mouseX <= startX + btnW + 3 && this.mouseY >= btnY - 3 && this.mouseY <= btnY + btnH + 3;
         if (prevHov) {
             GLRectUtils.drawRoundedRect(startX, btnY, startX + btnW, btnY + btnH, 2.0f, new Color(255, 255, 255, 30).getRGB());
         }
@@ -50,7 +51,7 @@ public class SettingElementMode extends SettingElement
         
         // Next Button
         boolean nextEnabled = this.mode < this.setting.getValue().size() - 2;
-        boolean nextHov = nextEnabled && this.mouseX >= nextX - 2 && this.mouseX <= nextX + btnW + 2 && this.mouseY >= btnY - 2 && this.mouseY <= btnY + btnH + 2;
+        boolean nextHov = nextEnabled && this.mouseX >= nextX - 3 && this.mouseX <= nextX + btnW + 3 && this.mouseY >= btnY - 3 && this.mouseY <= btnY + btnH + 3;
         if (nextHov) {
             GLRectUtils.drawRoundedRect(nextX, btnY, nextX + btnW, btnY + btnH, 2.0f, new Color(255, 255, 255, 30).getRGB());
         }
@@ -98,11 +99,11 @@ public class SettingElementMode extends SettingElement
         int btnW = 14;
         int btnH = 10;
         int btnY = this.getY() + (this.height - btnH) / 2;
-        int controlWidth = 85;
+        int controlWidth = 90;
         int nextX = this.getX() + this.width - btnW - 5;
         int startX = nextX - controlWidth + btnW;
 
-        int pad = 4;
+        int pad = 5;
 
         // Prev
         if (this.mode > 0 && mouseX >= startX - pad && mouseX <= startX + btnW + pad && mouseY >= btnY - pad && mouseY <= btnY + btnH + pad) {
@@ -118,7 +119,6 @@ public class SettingElementMode extends SettingElement
             return true;
         }
 
-        // If we didn't click an arrow, use super logic but DON'T trigger consumer twice
         return this.hovered;
     }
 }

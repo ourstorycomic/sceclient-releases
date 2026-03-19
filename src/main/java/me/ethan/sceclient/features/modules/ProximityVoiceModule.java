@@ -23,7 +23,7 @@ public class ProximityVoiceModule extends IModuleRenderer {
         super("Proximity Voice", 0x2299FF);
         
         new Setting(this, "General");
-        this.voiceMode   = new Setting(this, "Voice Mode").setRange("Push to Talk", "Always On");
+        this.voiceMode   = new Setting(this, "Voice Mode").setDefault(0).setRange("Push to Talk", "Always On");
         this.pttKey      = new Setting(this, "PTT Key").setDefault(Keyboard.KEY_V);
         this.radioFx     = new Setting(this, "Radio Effects").setDefault(true);
         this.distortion  = new Setting(this, "Distortion").setDefault(0.2f).setRange(0.0f, 1.0f, 0.05f);

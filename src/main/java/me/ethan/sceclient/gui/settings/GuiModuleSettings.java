@@ -123,7 +123,7 @@ public class GuiModuleSettings extends GuiSceBase
                         mode = Math.max(0, maxIndex);
                         setting.setValue(mode); 
                     }
-                    element = new SettingElementMode(x + 1, y + 1, colWidth - 130, 100, 10, mode, setting, (module, settingElement) -> setting.setValue(((SettingElementMode) settingElement).mode), this);
+                    element = new SettingElementMode(x + 1, y + 1, 0, colWidth - 25, 20, mode, setting, (module, settingElement) -> setting.setValue(((SettingElementMode) settingElement).mode), this);
                     break;
                 }
                 case DEFAULT: {
