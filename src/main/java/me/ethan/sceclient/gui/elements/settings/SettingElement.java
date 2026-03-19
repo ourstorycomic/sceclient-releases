@@ -33,7 +33,7 @@ public class SettingElement extends Element
         this.hovered(this.mouseX = mouseX, this.mouseY = mouseY);
         this.renderBackground(partialTicks);
         this.renderElement(partialTicks);
-        if (this.setting.getDescription() != null) {
+        if (this.setting.getDescription() != null && !(this instanceof SettingElementMode)) {
             this.drawString();
         }
         if (this.enabled) {
@@ -42,10 +42,9 @@ public class SettingElement extends Element
     }
     
     protected void drawString() {
-        int labelX = this.x + (this.front ? 0 : (this.width + 7));
-        int maxWidth = (parent.width - 20) - labelX; // Dựa vào màn hình thay vì contentWidth để linh hoạt
+        int labelX = this.getX() + (this.front ? 5 : (this.width + 7));
+        int maxWidth = (parent.width - 20) - labelX;
         
-        // Trim description nếu quá dài
         String desc = this.setting.getDescription();
         if (Client.titleRenderer.getWidth(desc) > maxWidth) {
             desc = Minecraft.getMinecraft().fontRendererObj.trimStringToWidth(desc, maxWidth - 5) + "...";

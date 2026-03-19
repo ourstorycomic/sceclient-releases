@@ -32,14 +32,13 @@ public class SettingElementMode extends SettingElement
         int btnH = 10;
         int btnY = this.getY() + (this.height - btnH) / 2;
         
-        // Ensure buttons are always at the far right, independent of title width
-        // This prevents "squishing" when the title is long.
-        int controlWidth = 85; // Fixed width for the < Text > area
-        int nextX = this.x + this.width - btnW - 5;
+        // Use getX() for absolute screen position
+        int controlWidth = 85; 
+        int nextX = this.getX() + this.width - btnW - 5;
         int startX = nextX - controlWidth + btnW;
         
-        // Title (left-aligned)
-        Client.titleRenderer.drawString(this.setting.getDescription(), this.x + 5, this.getY() + (this.height - 10) / 2.0f, 0xFFFFFFFF);
+        // Title (left-aligned) - Render it manually here to have full control over alignment
+        Client.titleRenderer.drawString(this.setting.getDescription(), this.getX() + 5, this.getY() + (this.height - 10) / 2.0f, 0xFFFFFFFF);
         
         // Prev Button
         boolean prevEnabled = this.mode > 0;
@@ -63,14 +62,13 @@ public class SettingElementMode extends SettingElement
     }
 
     private void drawArrow(int x, int y, int w, int h, boolean next, boolean enabled, boolean hov) {
-        // Use theme color for enabled arrows (active or hover)
         int themeColor = SettingsManager.INSTANCE.mainColor.getColor();
         int color;
         if (enabled) {
-            if (hov) color = 0xFFFFFFFF; // White on hover
-            else color = themeColor;     // Theme color when active
+            if (hov) color = 0xFFFFFFFF;
+            else color = themeColor;
         } else {
-            color = 0x22FFFFFF;          // Dark/faded when disabled
+            color = 0x22FFFFFF;
         }
         
         GuiUtils.setGlColor(color);
@@ -101,26 +99,26 @@ public class SettingElementMode extends SettingElement
         int btnH = 10;
         int btnY = this.getY() + (this.height - btnH) / 2;
         int controlWidth = 85;
-        int nextX = this.x + this.width - btnW - 5;
+        int nextX = this.getX() + this.width - btnW - 5;
         int startX = nextX - controlWidth + btnW;
 
-        // Expanded hitbox for easier clicking
         int pad = 4;
 
-        // Prev (startX)
+        // Prev
         if (this.mode > 0 && mouseX >= startX - pad && mouseX <= startX + btnW + pad && mouseY >= btnY - pad && mouseY <= btnY + btnH + pad) {
             this.mode--;
             if (this.consumer != null) this.consumer.accept(this.setting, this);
             return true;
         }
 
-        // Next (nextX at far right)
+        // Next
         if (this.mode < this.setting.getValue().size() - 2 && mouseX >= nextX - pad && mouseX <= nextX + btnW + pad && mouseY >= btnY - pad && mouseY <= btnY + btnH + pad) {
             this.mode++;
             if (this.consumer != null) this.consumer.accept(this.setting, this);
             return true;
         }
 
-        return super.mouseClicked(mouseX, mouseY, mouseButton);
+        // If we didn't click an arrow, use super logic but DON'T trigger consumer twice
+        return this.hovered;
     }
 }
