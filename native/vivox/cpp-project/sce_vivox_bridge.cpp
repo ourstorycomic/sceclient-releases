@@ -9,6 +9,7 @@
 #include <VxcRequests.h>
 #include <VxcResponses.h>
 #include <cmath>
+#include <cstdio>
 
 static VX_HANDLE g_connector = nullptr;
 static VX_HANDLE g_account = nullptr;
@@ -47,20 +48,39 @@ static int wait_for_response(vx_response_type wanted, vx_message_base_t** outMsg
     return -1; // timeout
 }
 
+static void cleanup_vivox_on_init_failure() {
+    // Reset exported handles first to keep other calls from using stale state.
+    g_connector = nullptr;
+    g_account = nullptr;
+    g_connector_cookie = nullptr;
+
+    // Reset SDK internals so the next init attempt starts clean.
+    if (vx_is_initialized() != 0) {
+        vx_uninitialize();
+    }
+}
+
 extern "C" {
 
 __declspec(dllexport)
 int sce_vivox_init(const char* acct_mgmt_server)
 {
     // Initialize SDK (preferred call is vx_initialize3).
-    vx_sdk_config_t cfg{};
-    cfg.initial_log_level = log_info;
-    int rc = vx_initialize3(&cfg, sizeof(cfg));
-    if (rc != 0) return rc;
+        vx_sdk_config_t cfg{};
+        int rc = vx_get_default_config3(&cfg, sizeof(cfg));
+        if (rc != 0) return rc;
+        cfg.initial_log_level = log_info;
+        if (vx_is_initialized() == 0) {
+            rc = vx_initialize3(&cfg, sizeof(cfg));
+            if (rc != 0) return rc;
+        }
 
     vx_req_connector_create_t* req = nullptr;
     rc = vx_req_connector_create_create(&req);
-    if (rc != 0) return rc;
+        if (rc != 0) {
+            cleanup_vivox_on_init_failure();
+            return rc;
+        }
 
     req->acct_mgmt_server = vx_strdup(acct_mgmt_server);
 
@@ -70,7 +90,10 @@ int sce_vivox_init(const char* acct_mgmt_server)
 
     VX_COOKIE cookie = nullptr;
     rc = vx_cookie_create("sce_connector_cookie", &cookie);
-    if (rc != 0) return rc;
+        if (rc != 0) {
+            cleanup_vivox_on_init_failure();
+            return rc;
+        }
 
     req->base.cookie = cookie;
     g_connector_cookie = cookie; // free later if needed; uninitialize will clean up internal state.
@@ -87,25 +110,40 @@ int sce_vivox_init(const char* acct_mgmt_server)
 
     req->log_level = (int)log_info;
     req->max_calls = 16;
-    req->configured_codecs = vx_get_default_codecs_mask();
+        unsigned int codecs = vx_get_default_codecs_mask();
+        if (codecs == 0) {
+            // Fallback: avoid sending an invalid/empty codec mask.
+            codecs = vx_codec_opus40;
+        }
+        req->configured_codecs = codecs;
 
     int count = 0;
     rc = vx_issue_request3(&req->base, &count);
-    if (rc != 0) return rc;
+        if (rc != 0) {
+            cleanup_vivox_on_init_failure();
+            return rc;
+        }
 
     vx_message_base_t* msg = nullptr;
     rc = wait_for_response(resp_connector_create, &msg, 5000);
-    if (rc != 0) return rc;
+        if (rc != 0) {
+            cleanup_vivox_on_init_failure();
+            return rc;
+        }
 
     vx_resp_base_t* base = as_resp(msg);
     if (!base) {
         vx_destroy_message(msg);
-        return -2;
+            cleanup_vivox_on_init_failure();
+            return -2;
     }
     if (base->return_code != 0) {
         int err = base->status_code;
+            // Avoid dereferencing SDK string pointers here; they can be invalid on failure paths.
+            std::fprintf(stderr, "[sce_vivox_bridge] connector_create failed err=%d\n", err);
         vx_destroy_message(msg);
-        return err;
+            cleanup_vivox_on_init_failure();
+            return err;
     }
 
     auto* c = reinterpret_cast<vx_resp_connector_create_t*>(msg);
@@ -126,6 +164,14 @@ int sce_vivox_login(const char* acct_name, const char* display_name, const char*
     req->connector_handle = g_connector;
     req->displayname = vx_strdup(display_name);
     req->participant_property_frequency = 100; // default behavior
+        req->enable_buddies_and_presence = 1;
+        req->buddy_management_mode = mode_application;
+        req->enable_presence_persistence = 1;
+        req->initial_buddy_uris = nullptr;
+        req->initial_blocked_uris = nullptr;
+        req->initial_blocked_uris_presence_only = nullptr;
+        req->initial_allowed_uris = nullptr;
+        req->languages = nullptr;
     req->acct_name = vx_strdup(acct_name);
     req->access_token = vx_strdup(access_token);
 

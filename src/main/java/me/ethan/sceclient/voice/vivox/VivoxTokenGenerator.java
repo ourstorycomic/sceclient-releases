@@ -9,13 +9,16 @@ import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Generates Vivox Access Tokens (JWT) signed with HMAC-SHA256.
- * Adheres to secure coding practices by avoiding hardcoded secrets.
+ *
+ * Note: We keep this in Java (instead of vx_debug_generate_token) because
+ * your native bridge token helper currently crashes in some environments.
  */
 public class VivoxTokenGenerator {
 
     private final String issuer;
     private final String domain;
     private final String tokenKey;
+
     private int vxi = 1;
 
     public VivoxTokenGenerator(String issuer, String domain, String tokenKey) {
@@ -36,8 +39,8 @@ public class VivoxTokenGenerator {
      * Generates a token for joining a 3D positional channel.
      */
     public String generateJoinPositionalToken(String playerName, String roomHash) {
-        String userUri = String.format("sip:.%s.%s.@%s", issuer, playerName, domain);
         String channelUri = String.format("sip:confctl-g-%s@%s", roomHash, domain);
+        String userUri = String.format("sip:.%s.%s.@%s", issuer, playerName, domain);
         return generateToken(userUri, channelUri, "join");
     }
 
@@ -59,10 +62,10 @@ public class VivoxTokenGenerator {
 
             String encodedHeader = base64UrlEncode(header.toString().getBytes(StandardCharsets.UTF_8));
             String encodedPayload = base64UrlEncode(payload.toString().getBytes(StandardCharsets.UTF_8));
-            
+
             String message = encodedHeader + "." + encodedPayload;
             String signature = hmacSha256(tokenKey, message);
-            
+
             return message + "." + signature;
         } catch (Exception e) {
             Client.error("[Vivox] Token generation failed: " + e.getMessage());
@@ -79,7 +82,7 @@ public class VivoxTokenGenerator {
     }
 
     private String base64UrlEncode(byte[] data) {
-        // Vivox uses standard Base64URL (no padding, replaces + with - and / with _)
+        // Vivox uses Base64URL (no padding, replaces + with - and / with _)
         return Base64.getUrlEncoder().withoutPadding().encodeToString(data);
     }
 }

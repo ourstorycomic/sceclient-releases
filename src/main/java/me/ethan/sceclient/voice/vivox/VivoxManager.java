@@ -21,12 +21,18 @@ public class VivoxManager {
     private long lastInitAttemptMs = 0L;
     private static final long INIT_RETRY_COOLDOWN_MS = 5000L;
     private boolean loggedIn = false;
+    private boolean loginDisabled = false;
     private boolean channelJoined = false;
     private boolean positionLoopStarted = false;
+    private long lastLoginAttemptMs = 0L;
+    private static final long LOGIN_RETRY_COOLDOWN_MS = 10000L;
     
     private VivoxTokenGenerator tokenGenerator;
     private String issuer;
     private String domain;
+    // If set in vivox_config.json, used for Vivox account/token generation (acct_name middle part),
+    // instead of the Minecraft session username.
+    private String vivoxAccountUsernameOverride = null;
     private String lastRoomHash = "";
 
     private VivoxManager() {
@@ -39,6 +45,7 @@ public class VivoxManager {
             this.issuer = null;
             this.domain = null;
             this.tokenGenerator = null;
+            this.vivoxAccountUsernameOverride = null;
 
             java.util.List<java.io.File> candidates = new java.util.ArrayList<java.io.File>();
 
@@ -84,6 +91,10 @@ public class VivoxManager {
             }
 
             this.tokenGenerator = new VivoxTokenGenerator(issuer, domain, key);
+            // Optional override for provisioning mismatch.
+            if (json.has("vivox_account_username")) {
+                this.vivoxAccountUsernameOverride = json.get("vivox_account_username").getAsString();
+            }
             Client.info("[Vivox] Configuration loaded from " + file.getPath());
         } catch (Exception e) {
             Client.error("[Vivox] Failed to load config: " + e.getMessage());
@@ -143,6 +154,10 @@ public class VivoxManager {
 
             if (lastRc == 0) {
                 initialized = true;
+                // Reset login state when SDK successfully initializes.
+                loggedIn = false;
+                channelJoined = false;
+                loginDisabled = false;
                 Client.info("[Vivox] Initialized via native bridge.");
             } else {
                 Client.error("[Vivox] Native bridge init failed: " + lastRc);
@@ -182,17 +197,41 @@ public class VivoxManager {
     }
 
     public synchronized void login(String username) {
-        if (!initialized || tokenGenerator == null || loggedIn) return;
+        if (!initialized || tokenGenerator == null || loggedIn || loginDisabled) return;
 
-        String userUri = String.format("sip:.%s.%s.@%s", issuer, username, domain);
-        String token = tokenGenerator.generateLoginToken(username);
+        long now = System.currentTimeMillis();
+        if (now - lastLoginAttemptMs < LOGIN_RETRY_COOLDOWN_MS) return;
+        lastLoginAttemptMs = now;
 
-        int result = VivoxBridge.INSTANCE.sce_vivox_login(userUri, username, token);
-        if (result == 0) {
-            loggedIn = true;
-            Client.info("[Vivox] Login requested for " + username);
-        } else {
-            Client.error("[Vivox] Login failed via bridge: " + result);
+        String vivoxUserId = (vivoxAccountUsernameOverride != null && !vivoxAccountUsernameOverride.trim().isEmpty())
+                ? vivoxAccountUsernameOverride.trim()
+                : username;
+
+        // SDK requires acct_name format:
+        // - must start and end with '.' (.) (example: ".crux.0verl0rd.")
+        // - cannot be a full SIP URI ("sip:...").
+        String acctName = String.format(".%s.%s.", issuer, vivoxUserId);
+        Client.info("[Vivox] Login params acctName=" + acctName + " displayName=" + username);
+        String token = tokenGenerator.generateLoginToken(vivoxUserId);
+        if (token == null || token.trim().isEmpty()) {
+            Client.error("[Vivox] Login token generation returned empty/null; aborting login.");
+            return;
+        }
+
+        try {
+            int result = VivoxBridge.INSTANCE.sce_vivox_login(acctName, username, token);
+            if (result == 0) {
+                loggedIn = true;
+                Client.info("[Vivox] Login requested for " + username);
+            } else {
+                Client.error("[Vivox] Login failed via bridge: " + result);
+                // If login fails, retries can leave SDK in a bad state for this integration.
+                // Disable further attempts until next successful init (game restart / init reset).
+                loginDisabled = true;
+            }
+        } catch (Throwable t) {
+            Client.error("[Vivox] Login native call crashed: " + t.getMessage());
+            loginDisabled = true;
         }
     }
 
@@ -201,8 +240,15 @@ public class VivoxManager {
         if (roomHash.equals(lastRoomHash)) return;
 
         String playerName = mc.getSession().getUsername();
+        String vivoxUserId = (vivoxAccountUsernameOverride != null && !vivoxAccountUsernameOverride.trim().isEmpty())
+                ? vivoxAccountUsernameOverride.trim()
+                : playerName;
         String channelUri = "sip:confctl-g-" + roomHash + "@" + domain;
-        String token = tokenGenerator.generateJoinPositionalToken(playerName, roomHash);
+        String token = tokenGenerator.generateJoinPositionalToken(vivoxUserId, roomHash);
+        if (token == null || token.trim().isEmpty()) {
+            Client.error("[Vivox] Join token generation returned empty/null; aborting join.");
+            return;
+        }
 
         int result = VivoxBridge.INSTANCE.sce_vivox_join_channel(channelUri, token);
         if (result == 0) {
