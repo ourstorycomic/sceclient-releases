@@ -18,6 +18,7 @@ public class ProximityVoiceModule extends IModuleRenderer {
     public final Setting radioFx;
     public final Setting distortion;
     private boolean isHoldingPtt = false;
+    private boolean lastMuted = true;
     
     public ProximityVoiceModule() {
         super("Proximity Voice", 0x2299FF);
@@ -56,7 +57,11 @@ public class ProximityVoiceModule extends IModuleRenderer {
         }
 
         // Map isHoldingPtt to Vivox mute state (muted = !isHoldingPtt)
-        vm.setMuted(!isHoldingPtt);
+        boolean muted = !isHoldingPtt;
+        if (muted != lastMuted) {
+            vm.setMuted(muted);
+            lastMuted = muted;
+        }
     }
 
     private long getCurrentRoomId() {
