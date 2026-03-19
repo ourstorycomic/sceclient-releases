@@ -51,7 +51,7 @@ public class SettingElement extends Element
             desc = Minecraft.getMinecraft().fontRendererObj.trimStringToWidth(desc, maxWidth - 5) + "...";
         }
         
-        Client.titleRenderer.drawString(desc, labelX, this.getY() + (this.height - 10) / 2.0f + this.yOffset, 0xFFC8C8C8);
+        Client.titleRenderer.drawString(desc, labelX, this.getY() + (this.height - 10) / 2.0f + this.yOffset, 0xFFFFFFFF);
     }
     
     @Override

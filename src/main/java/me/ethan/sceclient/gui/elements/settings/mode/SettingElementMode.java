@@ -43,7 +43,7 @@ public class SettingElementMode extends SettingElement
     public void renderElement(final float partialTicks) {
         String text = (String) this.setting.getValue().get(this.mode + 1);
         int textX = this.prev.getX() + 10 + ((this.next.getX() - (this.prev.getX() + 10)) - (int)Client.titleRenderer.getWidth(text)) / 2;
-        Client.titleRenderer.drawString(text, textX, this.getY() + (this.height - 10) / 2, 0xFFC8C8C8);
+        Client.titleRenderer.drawString(text, textX, this.getY() + (this.height - 10) / 2, 0xFFFFFFFF);
     }
     
     @Override

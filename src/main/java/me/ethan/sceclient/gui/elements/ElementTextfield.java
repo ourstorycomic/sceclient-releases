@@ -22,10 +22,11 @@ public class ElementTextfield extends Element
     
     public ElementTextfield(final int x, final int y, final int width, final int height, final String placeholder, final GuiScreen parent) {
         super(x, y, width, height, false, null, parent);
-        this.text = "";
         this.SEARCH = new ResourceLocation("sceclient/icons/search.png");
         this.placeholder = placeholder;
-        this.selectionEnd = 0;
+        this.text = (placeholder != null) ? placeholder : "";
+        this.cursorPos = this.text.length();
+        this.selectionEnd = this.cursorPos;
     }
     
     @Override
@@ -54,12 +55,12 @@ public class ElementTextfield extends Element
  
         // Placeholder
         if (this.placeholder != null && !this.placeholder.isEmpty() && (this.text == null || this.text.isEmpty()) && !this.focused) {
-            Client.textRenderer.drawString(this.placeholder, this.getX() + 20, textY, new Color(130, 130, 135).getRGB());
+            Client.textRenderer.drawString(this.placeholder, this.getX() + 20, textY, new Color(180, 180, 185).getRGB());
         }
  
         // User text
         if (this.text != null && !this.text.isEmpty()) {
-            Client.textRenderer.drawString(this.text, this.getX() + 20, textY, new Color(0, 235, 255).getRGB());
+            Client.textRenderer.drawString(this.text, this.getX() + 20, textY, Color.WHITE.getRGB());
         }
  
         // Blinking cursor
@@ -70,7 +71,7 @@ public class ElementTextfield extends Element
             
             if (System.currentTimeMillis() % 1000 < 500) {
                 float cursorY = textY - 1.0f;
-                GLRectUtils.drawRect(this.getX() + tw + 20.0f, cursorY, this.getX() + tw + 20.5f, cursorY + 9.5f, new Color(0, 235, 255).getRGB());
+                GLRectUtils.drawRect(this.getX() + tw + 20.0f, cursorY, this.getX() + tw + 20.5f, cursorY + 9.5f, Color.WHITE.getRGB());
             }
         }
     }

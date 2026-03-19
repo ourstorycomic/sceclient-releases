@@ -14,26 +14,19 @@ public class ProximityVoiceModule extends IModuleRenderer {
     public static ProximityVoiceModule INSTANCE;
 
     public final Setting pttKey;
+    public final Setting voiceMode;
     public final Setting radioFx;
     public final Setting distortion;
     private boolean isHoldingPtt = false;
-    
-    public final Setting vivoxEndpoint;
-    public final Setting vivoxDomain;
-    public final Setting vivoxIssuer;
     
     public ProximityVoiceModule() {
         super("Proximity Voice", 0x2299FF);
         
         new Setting(this, "General");
-        this.pttKey     = new Setting(this, "PTT Key").setDefault(Keyboard.KEY_V);
-        this.radioFx    = new Setting(this, "Radio Effects").setDefault(true);
-        this.distortion = new Setting(this, "Distortion").setDefault(0.2f).setRange(0.0f, 1.0f, 0.05f);
-        
-        new Setting(this, "Vivox Config");
-        this.vivoxEndpoint = new Setting(this, "API Endpoint").setDefault("https://unity.vivox.com/api/v2");
-        this.vivoxDomain   = new Setting(this, "Domain").setDefault("v99-example.vivox.com");
-        this.vivoxIssuer   = new Setting(this, "Issuer").setDefault("issuer-name");
+        this.voiceMode   = new Setting(this, "Voice Mode").setRange("Push to Talk", "Always On");
+        this.pttKey      = new Setting(this, "PTT Key").setDefault(Keyboard.KEY_V);
+        this.radioFx     = new Setting(this, "Radio Effects").setDefault(true);
+        this.distortion  = new Setting(this, "Distortion").setDefault(0.2f).setRange(0.0f, 1.0f, 0.05f);
         
         INSTANCE = this;
     }
@@ -46,14 +39,16 @@ public class ProximityVoiceModule extends IModuleRenderer {
 
         // Handle Room/Channel Joining (Hash of IP + Scoreboard)
         long roomId = getCurrentRoomId();
-        String channelName = "sip:confctl-g-" + vivoxDomain.getString() + ".room-" + roomId + "@" + vivoxDomain.getString();
         
-        // TODO: Only join if channel changed or not connected
-        // VivoxManager.get().joinChannel(channelName);
+        // Handle Push-to-Talk vs Always On
+        if (voiceMode.getInt() == 1) { // Always On
+            isHoldingPtt = true;
+        } else { // Push to Talk
+            isHoldingPtt = Keyboard.isKeyDown(pttKey.getInt());
+        }
 
-        // Handle Push-to-Talk (Vivox Capture)
-        boolean pressed = Keyboard.isKeyDown(pttKey.getInt());
-        // VivoxManager.get().setMuted(!pressed);
+        // TODO: Map isHoldingPtt to Vivox muting/capture
+        // VivoxManager.get().setMuted(!isHoldingPtt);
     }
 
     private long getCurrentRoomId() {
