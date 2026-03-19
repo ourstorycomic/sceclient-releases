@@ -134,6 +134,7 @@ public class GuiModuleSettings extends GuiSceBase
                             setting.setValue(this.getText());
                         }
                     };
+                    ((ElementTextfield)element).setShowIcon(false);
                     element.setXOffset((int)Client.titleRenderer.getWidth(setting.getDescription()) + 6);
                     break;
                 }

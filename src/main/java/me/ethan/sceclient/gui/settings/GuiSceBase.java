@@ -276,6 +276,13 @@ public abstract class GuiSceBase extends GuiScreen {
         }
 
         mouseClickedContent(mouseX, mouseY, mouseButton);
+        
+        for (me.ethan.sceclient.gui.elements.Element e : new java.util.ArrayList<>(this.elements)) {
+            if (e.mouseClicked(mouseX, mouseY, mouseButton)) {
+                return;
+            }
+        }
+        
         super.mouseClicked(mouseX, mouseY, mouseButton);
     }
     

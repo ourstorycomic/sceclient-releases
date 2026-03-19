@@ -19,6 +19,7 @@ public class ElementTextfield extends Element
     private int cursorPos;
     private int selectionEnd;
     private final ResourceLocation SEARCH;
+    private boolean showIcon = true;
     
     public ElementTextfield(final int x, final int y, final int width, final int height, final String placeholder, final GuiScreen parent) {
         super(x, y, width, height, false, null, parent);
@@ -31,36 +32,41 @@ public class ElementTextfield extends Element
     
     @Override
     public void renderElement(final float partialTicks) {
+        // Offset text if icon is hidden
+        int textOffset = showIcon ? 20 : 6;
+
         // Center text vertically accurately
         float textY = this.getY() + (this.height - Client.textRenderer.FONT_HEIGHT) / 2.0f + 1.0f;
         
         // icon
-        GlStateManager.pushMatrix();
-        GlStateManager.enableBlend();
-        GlStateManager.color(0.5f, 0.5f, 0.5f, 1.0f);
-        this.mc.getTextureManager().bindTexture(this.SEARCH);
-        final int b = 9;
-        GuiUtils.drawModalRectWithCustomSizedTexture(this.getX() + 4, this.getY() + (this.height - b) / 2, 0.0f, 0.0f, b, b, (float)b, (float)b);
-        GlStateManager.popMatrix();
-        
-        // Vertical line
-        GuiUtils.drawRect(this.getX() + 16, this.getY() + 3, this.getX() + 17, this.getY() + this.height - 3, new Color(255, 255, 255, 30).getRGB());
+        if (showIcon) {
+            GlStateManager.pushMatrix();
+            GlStateManager.enableBlend();
+            GlStateManager.color(0.5f, 0.5f, 0.5f, 1.0f);
+            this.mc.getTextureManager().bindTexture(this.SEARCH);
+            final int b = 9;
+            GuiUtils.drawModalRectWithCustomSizedTexture(this.getX() + 4, this.getY() + (this.height - b) / 2, 0.0f, 0.0f, b, b, (float)b, (float)b);
+            GlStateManager.popMatrix();
+            
+            // Vertical line
+            GuiUtils.drawRect(this.getX() + 16, this.getY() + 3, this.getX() + 17, this.getY() + this.height - 3, new Color(255, 255, 255, 30).getRGB());
+        }
  
         // Selection highlight
         if (this.focused && this.cursorPos != this.selectionEnd) {
             float x1 = Client.textRenderer.getWidth(this.text.substring(0, Math.min(this.cursorPos, this.selectionEnd)));
             float x2 = Client.textRenderer.getWidth(this.text.substring(0, Math.max(this.cursorPos, this.selectionEnd)));
-            GuiUtils.drawRect(this.getX() + 20 + x1, textY - 1, this.getX() + 20 + x2, textY + Client.textRenderer.FONT_HEIGHT + 1, new Color(0, 235, 255, 100).getRGB());
+            GuiUtils.drawRect(this.getX() + textOffset + x1, textY - 1, this.getX() + textOffset + x2, textY + Client.textRenderer.FONT_HEIGHT + 1, new Color(0, 235, 255, 100).getRGB());
         }
  
         // Placeholder
         if (this.placeholder != null && !this.placeholder.isEmpty() && (this.text == null || this.text.isEmpty()) && !this.focused) {
-            Client.textRenderer.drawString(this.placeholder, this.getX() + 20, textY, new Color(180, 180, 185).getRGB());
+            Client.textRenderer.drawString(this.placeholder, this.getX() + textOffset, textY, new Color(180, 180, 185).getRGB());
         }
  
         // User text
         if (this.text != null && !this.text.isEmpty()) {
-            Client.textRenderer.drawString(this.text, this.getX() + 20, textY, Color.WHITE.getRGB());
+            Client.textRenderer.drawString(this.text, this.getX() + textOffset, textY, Color.WHITE.getRGB());
         }
  
         // Blinking cursor
@@ -173,5 +179,9 @@ public class ElementTextfield extends Element
     
     public String getText() {
         return this.text;
+    }
+
+    public void setShowIcon(boolean showIcon) {
+        this.showIcon = showIcon;
     }
 }
