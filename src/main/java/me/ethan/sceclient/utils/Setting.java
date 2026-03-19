@@ -102,6 +102,10 @@ public class Setting
         if (v instanceof String)  return Boolean.parseBoolean((String) v);
         return (boolean) v;
     }
+
+    public String getString() {
+        return String.valueOf(this.value.get(0));
+    }
     
     public boolean hasValue() {
         return this.value.size() > 0;

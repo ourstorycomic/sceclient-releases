@@ -65,6 +65,7 @@ public class Client
             ConfigManager.INSTANCE.saveAll();
             // instantiate voice manager to start its background thread
             me.ethan.sceclient.voice.VoiceManager.getInstance();
+            me.ethan.sceclient.voice.vivox.VivoxManager.get();
             new Thread(CosmeticManager::init, "Cosmetic Fetcher").start();
             // Start WebSocket connection for cosmetic sync
             try {
@@ -125,6 +126,8 @@ public class Client
         }
         PerspectiveModule.INSTANCE.onTick();
         HotbarModule.INSTANCE.onTick();
+        if (ProximityVoiceModule.INSTANCE != null) ProximityVoiceModule.INSTANCE.onTick();
+        if (VoiceModule.INSTANCE != null) VoiceModule.INSTANCE.onTick();
         BlurShader.INSTANCE.onRenderTick();
         if (this.mc.currentScreen instanceof GuiModules || this.mc.currentScreen instanceof GuiSettings) {
             return;

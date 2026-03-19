@@ -2,8 +2,7 @@ package me.ethan.sceclient.features.modules;
 
 import me.ethan.sceclient.features.modules.utils.IModuleRenderer;
 import me.ethan.sceclient.utils.Setting;
-import me.ethan.sceclient.voice.VoiceAudioManager;
-import me.ethan.sceclient.voice.VoiceNetworkHandler;
+import me.ethan.sceclient.voice.vivox.VivoxManager;
 import org.lwjgl.input.Keyboard;
 
 /**
@@ -17,6 +16,7 @@ public class ProximityVoiceModule extends IModuleRenderer {
     public final Setting pttKey;
     public final Setting radioFx;
     public final Setting distortion;
+    private boolean isHoldingPtt = false;
     
     public final Setting vivoxEndpoint;
     public final Setting vivoxDomain;
@@ -38,8 +38,7 @@ public class ProximityVoiceModule extends IModuleRenderer {
         INSTANCE = this;
     }
 
-    @Override
-    public void onUpdate() {
+    public void onTick() {
         if (mc.thePlayer == null) return;
         
         // Ensure Vivox is initialized
