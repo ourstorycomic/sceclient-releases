@@ -12,7 +12,8 @@
 
 static VX_HANDLE g_connector = nullptr;
 static VX_HANDLE g_account = nullptr;
-static const char* kConnectorHandle = "sce_connector";
+static VX_COOKIE g_connector_cookie = nullptr;
+static const char* kApplicationId = "SCE"; // must be <= 3 alphanumeric chars
 static const char* kSessionGroupHandle = "sce_sg";
 static const char* kSessionHandle = "sce_session";
 
@@ -62,10 +63,31 @@ int sce_vivox_init(const char* acct_mgmt_server)
     if (rc != 0) return rc;
 
     req->acct_mgmt_server = vx_strdup(acct_mgmt_server);
-    req->connector_handle = vx_strdup(kConnectorHandle);
+
+    // Vivox sample sets application + request cookie; leaving them unset can lead
+    // to VX_E_INVALID_ARGUMENT (1008) on connector_create.
+    req->application = vx_strdup(kApplicationId);
+
+    VX_COOKIE cookie = nullptr;
+    rc = vx_cookie_create("sce_connector_cookie", &cookie);
+    if (rc != 0) return rc;
+
+    req->base.cookie = cookie;
+    g_connector_cookie = cookie; // free later if needed; uninitialize will clean up internal state.
+
+    // Connector handle must match the cookie value (same as SDK samples).
+    req->connector_handle = vx_strdup(cookie);
+
+    // Keep defaults explicit to avoid invalid/uninitialized request fields.
+    req->minimum_port = 0;
+    req->maximum_port = 0;
+    req->attempt_stun = attempt_stun_unspecified;
+    req->mode = connector_mode_normal;
+    req->session_handle_type = session_handle_type_unique;
+
     req->log_level = (int)log_info;
     req->max_calls = 16;
-    req->configured_codecs = (unsigned int)vx_codec_opus40;
+    req->configured_codecs = vx_get_default_codecs_mask();
 
     int count = 0;
     rc = vx_issue_request3(&req->base, &count);
@@ -265,6 +287,10 @@ int sce_vivox_set_mute(int muted)
 __declspec(dllexport)
 void sce_vivox_shutdown()
 {
+    if (g_connector_cookie) {
+        vx_cookie_free(&g_connector_cookie);
+        g_connector_cookie = nullptr;
+    }
     vx_uninitialize();
     g_connector = nullptr;
     g_account = nullptr;

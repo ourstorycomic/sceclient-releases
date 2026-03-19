@@ -7,7 +7,8 @@ import com.sun.jna.Native;
  * JNA bindings for the native Vivox bridge DLL (sce_vivox_bridge).
  */
 public interface VivoxBridge extends Library {
-    VivoxBridge INSTANCE = Native.load("sce_vivox_bridge", VivoxBridge.class);
+    // JNA (older versions) use loadLibrary, not Native.load.
+    VivoxBridge INSTANCE = (VivoxBridge) Native.loadLibrary("sce_vivox_bridge", VivoxBridge.class);
 
     // Lifecycle
     int sce_vivox_init(String acctMgmtServer);

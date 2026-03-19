@@ -18,6 +18,8 @@ public class VivoxManager {
     private final ScheduledExecutorService ticker = Executors.newSingleThreadScheduledExecutor();
 
     private boolean initialized = false;
+    private long lastInitAttemptMs = 0L;
+    private static final long INIT_RETRY_COOLDOWN_MS = 5000L;
     private boolean loggedIn = false;
     private boolean channelJoined = false;
     private boolean positionLoopStarted = false;
@@ -95,6 +97,11 @@ public class VivoxManager {
 
     public synchronized void init() {
         if (initialized) return;
+
+        long now = System.currentTimeMillis();
+        if (now - lastInitAttemptMs < INIT_RETRY_COOLDOWN_MS) return;
+        lastInitAttemptMs = now;
+
         try {
             // Ensure configuration is loaded (allows creating config file after client start)
             if (tokenGenerator == null || issuer == null || domain == null || domain.trim().isEmpty()) {
