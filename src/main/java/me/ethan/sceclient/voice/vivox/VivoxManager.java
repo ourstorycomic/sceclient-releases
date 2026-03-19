@@ -36,28 +36,56 @@ public class VivoxManager {
 
     private void loadConfig() {
         try {
-            String[] paths = {"vivox_config.json", "run/SCEClient-1.8.9/vivox_config.json"};
+            // Reset first so we don't keep stale/partial config.
+            this.issuer = null;
+            this.domain = null;
+            this.tokenGenerator = null;
+
+            java.util.List<java.io.File> candidates = new java.util.ArrayList<java.io.File>();
+
+            // 1) Relative paths (works when cwd is project/run dir)
+            candidates.add(new java.io.File("vivox_config.json"));
+            candidates.add(new java.io.File("run/SCEClient-1.8.9/vivox_config.json"));
+            candidates.add(new java.io.File("run/SCEClient-1.8.9", "vivox_config.json"));
+
+            // 2) Minecraft data dir based (works regardless of Gradle cwd)
+            try {
+                java.io.File mcDir = Minecraft.getMinecraft() != null ? Minecraft.getMinecraft().mcDataDir : null;
+                if (mcDir != null) {
+                    candidates.add(new java.io.File(mcDir, "vivox_config.json"));
+                    candidates.add(new java.io.File(new java.io.File(mcDir, "SCEClient-1.8.9"), "vivox_config.json"));
+                    candidates.add(new java.io.File(new java.io.File(mcDir, "run/SCEClient-1.8.9"), "vivox_config.json"));
+                }
+            } catch (Throwable ignored) {}
+
             java.io.File file = null;
-            for (String p : paths) {
-                java.io.File f = new java.io.File(p);
-                if (f.exists()) {
+            for (java.io.File f : candidates) {
+                if (f != null && f.exists() && f.isFile()) {
                     file = f;
                     break;
                 }
             }
 
-            if (file != null) {
-                String content = new String(java.nio.file.Files.readAllBytes(file.toPath()));
-                com.google.gson.JsonObject json = new com.google.gson.JsonParser().parse(content).getAsJsonObject();
-                this.issuer = json.get("vivox_issuer").getAsString();
-                this.domain = json.get("vivox_domain").getAsString();
-                String key = json.get("vivox_token_key").getAsString();
-                
-                this.tokenGenerator = new VivoxTokenGenerator(issuer, domain, key);
-                Client.info("[Vivox] Configuration loaded from " + file.getPath());
-            } else {
+            if (file == null) {
                 Client.error("[Vivox] Configuration file NOT found!");
+                return;
             }
+
+            String content = new String(java.nio.file.Files.readAllBytes(file.toPath()));
+            com.google.gson.JsonObject json = new com.google.gson.JsonParser().parse(content).getAsJsonObject();
+            this.issuer = json.has("vivox_issuer") ? json.get("vivox_issuer").getAsString() : null;
+            this.domain = json.has("vivox_domain") ? json.get("vivox_domain").getAsString() : null;
+            String key = json.has("vivox_token_key") ? json.get("vivox_token_key").getAsString() : null;
+
+            if (issuer == null || issuer.trim().isEmpty()
+                    || domain == null || domain.trim().isEmpty()
+                    || key == null || key.trim().isEmpty()) {
+                Client.error("[Vivox] Config invalid: missing vivox_issuer/vivox_domain/vivox_token_key.");
+                return;
+            }
+
+            this.tokenGenerator = new VivoxTokenGenerator(issuer, domain, key);
+            Client.info("[Vivox] Configuration loaded from " + file.getPath());
         } catch (Exception e) {
             Client.error("[Vivox] Failed to load config: " + e.getMessage());
         }

@@ -22,6 +22,7 @@ import net.minecraft.client.gui.GuiVideoSettings;
 
 public class MixinGuiMainMenu extends net.minecraft.client.gui.GuiScreen implements GuiYesNoCallback {
     @Unique private final Random rand = new Random();
+    @Unique private boolean sce$queuedSwitch = false;
 
     // simplified button ids
     private static final int ID_SINGLEPLAYER = 0;
@@ -50,13 +51,20 @@ public class MixinGuiMainMenu extends net.minecraft.client.gui.GuiScreen impleme
     @Unique private float bgFade = 0f; // fade factor for background transition
     @Inject(method = "initGui", at = @At("HEAD"), cancellable = true)
     private void onInitGui(CallbackInfo ci) {
-        // Phải hoãn việc gọi displayGuiScreen sang tick tiếp theo.
-        // Việc gọi nó ngay lập tức từ bên trong quá trình khởi tạo của một màn hình khác
-        // sẽ làm hỏng trạng thái nội bộ của Minecraft và gây ra NullPointerException trong runTick.
-        // Chúng ta cũng kiểm tra class để tránh vòng lặp vô hạn nếu một class con gọi super.initGui().
+        // Switch to our tactical menu on the next tick (see updateScreen injector).
         if (this.getClass().equals(GuiMainMenu.class) || this.getClass().equals(me.ethan.sceclient.gui.GuiDeadSpaceMainMenu.class)) {
-            net.minecraft.client.Minecraft mcInstance = this.mc;
-            mcInstance.addScheduledTask(() -> mcInstance.displayGuiScreen(new GuiTacticalMainMenu()));
+            sce$queuedSwitch = true;
+        }
+    }
+
+    @Inject(method = "updateScreen", at = @At("HEAD"), remap = false)
+    private void onUpdateScreen(CallbackInfo ci) {
+        if (!sce$queuedSwitch) return;
+        sce$queuedSwitch = false;
+        try {
+            this.mc.displayGuiScreen(new GuiTacticalMainMenu());
+        } catch (Throwable ignored) {
+            // If switching fails, we keep the lightweight fallback drawScreen below.
         }
     }
 
