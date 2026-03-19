@@ -63,9 +63,9 @@ public class GuiModuleSettings extends GuiSceBase
         });
         
         int scrollBottom = this.startY + this.windowHeight - this.padding;
-        this.registerScroll(new GuiModules.Scroll(this.module.settings, this.width, this.height,
+        this.registerScroll(new GuiModules.Scroll(this.elements, this.width, this.height,
                 this.contentStartY, scrollBottom,
-                28, this.startX + this.windowWidth - 6, maxCols));
+                22, this.startX + this.windowWidth - 6, maxCols));
     }
     
     protected void addSetting(final Setting setting, final int x, final int y) {
@@ -169,7 +169,7 @@ public class GuiModuleSettings extends GuiSceBase
             if (maxCols == 1) colX = 20;
             
             e.setX(this.contentStartX + colX);
-            e.setY(this.contentStartY + this.getRowHeight(r + 2, 28) - sc);
+            e.setY(this.contentStartY + this.getRowHeight(r + 2, 22) - sc);
             i++;
         }
         

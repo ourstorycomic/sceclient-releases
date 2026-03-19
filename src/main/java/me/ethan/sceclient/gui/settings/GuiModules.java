@@ -238,16 +238,16 @@ public class GuiModules extends GuiSceBase
 
     // Dùng chung cấu trúc scroll của settings
     public static class Scroll extends GuiScrolling {
-        private final Set<?> list;
+        private final Collection<?> list;
         private final int scrollbarX;
         private final int columns;
         private int expandedWidth;
 
-        public Scroll(final Set<?> list, final int width, final int height,
+        public Scroll(final Collection<?> list, final int width, final int height,
                       final int topIn, final int bottomIn, final int slotHeightIn,
                       final int scrollbarX, final int columns) {
             super(Minecraft.getMinecraft(), width, height, topIn, bottomIn, slotHeightIn);
-            this.list = (list != null) ? list : new HashSet<>();
+            this.list = (list != null) ? list : new ArrayList<>();
             this.scrollbarX = scrollbarX;
             this.columns = columns;
         }

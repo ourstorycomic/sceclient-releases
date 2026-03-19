@@ -16,26 +16,25 @@ public class SettingElementMode extends SettingElement
         super(x, y, width, height, setting, consumer, parent);
         this.mode = mode;
         this.setXOffset(xOffset);
+        this.setXOffset(xOffset);
         this.front = true;
         
         // Căn giữa nút prev/next theo chiều dọc (height 10/10)
         int btnY = this.getY() + (height - 10) / 2;
-        parent.elements.add(this.prev = new SettingElementModeButton(this.getX(), btnY, 10, 10, false, setting, (n, n1) -> {
+        this.prev = new SettingElementModeButton(this.getX(), btnY, 10, 10, false, setting, (n, n1) -> {
             --this.mode;
             this.updateMode();
-            if (this.consumer != null) {
+            if (this.consumer != null && n1 instanceof SettingElementModeButton) {
                 this.consumer.accept(this.setting, this);
             }
-            return;
-        }));
-        parent.elements.add(this.next = new SettingElementModeButton(this.getX() + width - 10, btnY, 10, 10, true, setting, (n, n1) -> {
+        });
+        this.next = new SettingElementModeButton(this.getX() + width - 10, btnY, 10, 10, true, setting, (n, n1) -> {
             ++this.mode;
             this.updateMode();
-            if (this.consumer != null) {
+            if (this.consumer != null && n1 instanceof SettingElementModeButton) {
                 this.consumer.accept(this.setting, this);
             }
-            return;
-        }));
+        });
         this.updateMode();
     }
     
@@ -44,6 +43,17 @@ public class SettingElementMode extends SettingElement
         String text = (String) this.setting.getValue().get(this.mode + 1);
         int textX = this.prev.getX() + 10 + ((this.next.getX() - (this.prev.getX() + 10)) - (int)Client.titleRenderer.getWidth(text)) / 2;
         Client.titleRenderer.drawString(text, textX, this.getY() + (this.height - 10) / 2, 0xFFFFFFFF);
+        
+        // Render buttons manually
+        this.prev.render(this.mouseX, this.mouseY, partialTicks);
+        this.next.render(this.mouseX, this.mouseY, partialTicks);
+    }
+
+    @Override
+    public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        if (this.prev.mouseClicked(mouseX, mouseY, mouseButton)) return true;
+        if (this.next.mouseClicked(mouseX, mouseY, mouseButton)) return true;
+        return super.mouseClicked(mouseX, mouseY, mouseButton);
     }
     
     @Override
