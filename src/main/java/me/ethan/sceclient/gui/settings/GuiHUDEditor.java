@@ -21,6 +21,7 @@ import java.io.*;
 
 public class GuiHUDEditor extends GuiScreen
 {
+    private static GuiHUDEditor instance;
     private Module dragging;
     private Module resizing;
     private ElementLocation.HoverZone resizingZone = ElementLocation.HoverZone.NONE;
@@ -40,6 +41,11 @@ public class GuiHUDEditor extends GuiScreen
     
     public GuiHUDEditor(final net.minecraft.client.gui.GuiScreen parentScreen) {
         this.parentScreen = parentScreen;
+        instance = this;
+    }
+
+    public static boolean isBusy() {
+        return instance != null && (instance.dragging != null || instance.resizing != null);
     }
     
     @Override

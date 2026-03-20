@@ -97,7 +97,7 @@ public class ElementLocation extends Element
             ((IModuleRenderer)this.module).render(0, 0);
             GlStateManager.popMatrix();
             
-            if (this.module.settings.size() > 0 && this.hovered && !this.resizeHovered) {
+            if (this.module.settings.size() > 0 && this.hovered && !this.resizeHovered && !GuiHUDEditor.isBusy()) {
                 final int b = (height > 10) ? 10 : 8;
                 GlStateManager.enableBlend();
                 GuiUtils.setGlColor(new Color(0, 0, 0, 150).getRGB());
