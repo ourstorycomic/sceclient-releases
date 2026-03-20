@@ -18,6 +18,7 @@ import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import java.util.List;
 import java.util.Map;
 
+import java.io.File;
 import java.io.IOException;
 
 /**
