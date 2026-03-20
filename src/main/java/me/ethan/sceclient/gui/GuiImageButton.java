@@ -81,14 +81,13 @@ public class GuiImageButton extends GuiButton {
                 0x00000000, 0xDD000000);
 
         // 4. Typography (Fixed Position)
-        FontRenderer fr = mc.fontRendererObj;
         int textColor = this.hovered ? 0xFFFFFFFF : 0xFFCCCCCC;
         
         // Exactly 10px from left, 10px from bottom (accounting for font height)
         int textX = this.xPosition + 10;
-        int textY = this.yPosition + this.height - 10 - fr.FONT_HEIGHT;
+        int textY = this.yPosition + this.height - 10 - (int)me.ethan.sceclient.Client.menuTitleRenderer.getHeight(this.displayString);
         
-        fr.drawStringWithShadow(this.displayString, textX, textY, textColor);
+        me.ethan.sceclient.Client.menuTitleRenderer.drawString(this.displayString, textX, textY, textColor);
 
         // 5. Smooth Outline (Alpha Lerp)
         if (this.hoverAlpha > 1.0f) {

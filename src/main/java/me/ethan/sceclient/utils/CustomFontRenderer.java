@@ -68,13 +68,20 @@ public class CustomFontRenderer
     }
     
     private Font getFontByName(final String name) throws IOException, FontFormatException {
-        // try to load a font file directly matching the name (without extension)
-        String simple = name.replaceAll(" \\|\\/", "");
-        // first attempt to load exact file path
-        try {
-            return this.getFontFromInput("/assets/minecraft/sceclient/fonts/" + name + ".otf");
-        } catch (IOException | FontFormatException ignored) {
-            // fall through to built-in options
+        // try to load a font file directly matching the name
+        String[] extensions = {".otf", ".ttf"};
+        for (String ext : extensions) {
+            try {
+                return this.getFontFromInput("/assets/minecraft/sceclient/fonts/" + name + ext);
+            } catch (Exception ignored) {}
+        }
+
+        // try with hyphens instead of spaces
+        String hyphenated = name.replace(" ", "-");
+        for (String ext : extensions) {
+            try {
+                return this.getFontFromInput("/assets/minecraft/sceclient/fonts/" + hyphenated + ext);
+            } catch (Exception ignored) {}
         }
 
         // legacy support for Lato

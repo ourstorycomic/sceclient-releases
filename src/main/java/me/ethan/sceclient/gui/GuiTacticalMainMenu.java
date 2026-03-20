@@ -61,7 +61,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int navX = 20;
         int navY = 20;
         for (String lbl : leftNav) {
-            int w = this.fontRendererObj.getStringWidth(lbl) + 12;
+            int w = (int)Client.menuTextRenderer.getWidth(lbl) + 12;
             this.buttonList.add(new GuiTextButton(100 + this.buttonList.size(), navX, navY, w, 20, lbl));
             navX += w + 5;
         }
@@ -249,13 +249,13 @@ public class GuiTacticalMainMenu extends GuiScreen {
             // Draw head overlay
             Gui.drawScaledCustomSizeModalRect(avatarX, avatarY, 40, 8, 8, 8, size, size, 64, 64);
 
-            int nameW = mc.fontRendererObj.getStringWidth(username);
+            int nameW = (int)Client.menuTextRenderer.getWidth(username);
             int nameX = avatarX - nameW - 4;
-            int rankW = mc.fontRendererObj.getStringWidth(rank);
+            int rankW = (int)Client.menuTextRenderer.getWidth(rank);
             int rankX = avatarX - rankW - 4;
             
-            mc.fontRendererObj.drawStringWithShadow(username, nameX, avatarY + 2, 0xFFFFFFFF);
-            mc.fontRendererObj.drawStringWithShadow(rank, rankX, avatarY + 12, 0xAAAAAA);
+            Client.menuTextRenderer.drawString(username, nameX, avatarY + 2, 0xFFFFFFFF);
+            Client.menuTextRenderer.drawString(rank, rankX, avatarY + 12, 0xAAAAAA);
 
             // Hover glow / click hint
             boolean hovered = !ddOpen
@@ -281,14 +281,14 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 GlStateManager.enableTexture2D();
                 GlStateManager.disableBlend();
 
-                mc.fontRendererObj.drawStringWithShadow("\u00a7bClick to manage accounts",
-                        avatarX - mc.fontRendererObj.getStringWidth("\u00a7bClick to manage accounts") - 6,
+                Client.menuTextRenderer.drawString("\u00a7bClick to manage accounts",
+                        avatarX - (int)Client.menuTextRenderer.getWidth("\u00a7bClick to manage accounts") - 6,
                         avatarY + size / 2 - 4, 0xFFFFFF);
             }
 
             // Open-indicator arrow
             if (ddOpen) {
-                mc.fontRendererObj.drawStringWithShadow("\u00a7b\u25b2",
+                Client.menuTextRenderer.drawString("\u00a7b\u25b2",
                         avatarX + size / 2 - 3, avatarY + size + 2, 0xFFFFFF);
             }
         }
@@ -305,7 +305,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 int ddLeft  = ddRight - 192;
                 List<AccountStorage.SavedAccount> accs = AccountStorage.getInstance().getAccounts();
                 int ddH = 18 + (accs.size() + 2) * 20 + 5 + 6;
-                mc.fontRendererObj.drawStringWithShadow(ddStatus,
+                Client.menuTextRenderer.drawString(ddStatus,
                         ddLeft + 6, 48 + ddH + 4, 0xFFFFFF);
             }
         }
@@ -315,11 +315,11 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int verX = 10;
         int verY = this.height - 20;
         // simple outline for contrast
-        mc.fontRendererObj.drawString(clientVer, verX+1, verY+1, 0x000000);
-        mc.fontRendererObj.drawString(clientVer, verX-1, verY-1, 0x000000);
-        mc.fontRendererObj.drawString(clientVer, verX+1, verY-1, 0x000000);
-        mc.fontRendererObj.drawString(clientVer, verX-1, verY+1, 0x000000);
-        mc.fontRendererObj.drawStringWithShadow(clientVer, verX, verY, 0x888888);
+        Client.menuTextRenderer.drawString(clientVer, verX+1, verY+1, 0x000000);
+        Client.menuTextRenderer.drawString(clientVer, verX-1, verY-1, 0x000000);
+        Client.menuTextRenderer.drawString(clientVer, verX+1, verY-1, 0x000000);
+        Client.menuTextRenderer.drawString(clientVer, verX-1, verY+1, 0x000000);
+        Client.menuTextRenderer.drawString(clientVer, verX, verY, 0x888888);
     }
 
     // =========================================================================
@@ -343,7 +343,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
         drawRect(ddRight - 1, ddTop,    ddRight, ddTop + ddH, 0x44000000 | theme); // right
 
         // Header
-        mc.fontRendererObj.drawStringWithShadow("\u00a7bAccounts", ddLeft + 7, ddTop + 4, 0xFFFFFF);
+        Client.menuTextRenderer.drawString("\u00a7bAccounts", ddLeft + 7, ddTop + 4, 0xFFFFFF);
         drawRect(ddLeft + 4, ddTop + 14, ddRight - 4, ddTop + 15, 0x33AAAAAA);
 
         int curY = ddTop + headerH;
@@ -362,12 +362,12 @@ public class GuiTacticalMainMenu extends GuiScreen {
             String typeStr = AccountStorage.TYPE_MICROSOFT.equals(acc.type) ? "\u00a79[M] \u00a7r" : "\u00a77[O] \u00a7r";
             String label   = typeStr + (inGame ? "\u00a7a" : "\u00a7f") + acc.username
                            + (inGame ? " \u00a7a\u2713" : "");
-            mc.fontRendererObj.drawStringWithShadow(label, ddLeft + 8, curY + 5, 0xFFFFFF);
+            Client.menuTextRenderer.drawString(label, ddLeft + 8, curY + 5, 0xFFFFFF);
 
             // Delete [×]
             boolean hoverX = mx >= ddRight - 17 && mx < ddRight - 2
                     && my >= curY && my < curY + rowH;
-            mc.fontRendererObj.drawStringWithShadow("\u00a7c\u00d7", ddRight - 13, curY + 5,
+            Client.menuTextRenderer.drawString("\u00a7c\u00d7", ddRight - 13, curY + 5,
                     hoverX ? 0xFFFF3333 : 0x55FF3333);
 
             curY += rowH;
@@ -380,21 +380,21 @@ public class GuiTacticalMainMenu extends GuiScreen {
         // + Add Microsoft
         boolean hoverMs = mx >= ddLeft + 2 && mx < ddRight - 1 && my >= curY && my < curY + rowH;
         if (hoverMs) drawRect(ddLeft + 2, curY, ddRight - 1, curY + rowH, 0x22FFFFFF);
-        mc.fontRendererObj.drawStringWithShadow("\u00a7b+\u00a7f Add Microsoft Account",
+        Client.menuTextRenderer.drawString("\u00a7b+\u00a7f Add Microsoft Account",
                 ddLeft + 8, curY + 5, hoverMs ? 0xFFFFFF : 0xBBBBBB);
         curY += rowH;
 
         // + Add Offline
         boolean hoverOff = mx >= ddLeft + 2 && mx < ddRight - 1 && my >= curY && my < curY + rowH;
         if (hoverOff) drawRect(ddLeft + 2, curY, ddRight - 1, curY + rowH, 0x22FFFFFF);
-        mc.fontRendererObj.drawStringWithShadow("\u00a77+\u00a7f Add Offline Account",
+        Client.menuTextRenderer.drawString("\u00a77+\u00a7f Add Offline Account",
                 ddLeft + 8, curY + 5, hoverOff ? 0xFFFFFF : 0xBBBBBB);
 
         // Switching animation
         if (ddSwitching) {
             int dots = (int) (System.currentTimeMillis() / 350) % 4;
             String anim = "\u00a7eSwitching" + "...".substring(0, dots);
-            mc.fontRendererObj.drawStringWithShadow(anim, ddLeft + 6, ddTop + ddH + 4, 0xFFFFFF);
+            Client.menuTextRenderer.drawString(anim, ddLeft + 6, ddTop + ddH + 4, 0xFFFFFF);
         }
     }
 

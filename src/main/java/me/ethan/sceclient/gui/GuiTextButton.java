@@ -30,12 +30,12 @@ public class GuiTextButton extends GuiButton implements IButtonSize {
 
         // center text
         String text = this.displayString;
-        int textWidth = fontrenderer.getStringWidth(text);
+        int textWidth = (int)me.ethan.sceclient.Client.menuTextRenderer.getWidth(text);
         int tx = this.xPosition + (this.width - textWidth) / 2;
-        int ty = this.yPosition + (this.height - fontrenderer.FONT_HEIGHT) / 2;
+        int ty = this.yPosition + (this.height - (int)me.ethan.sceclient.Client.menuTextRenderer.getHeight(text)) / 2;
 
         // draw the string without any background
-        fontrenderer.drawString(text, tx, ty, color);
+        me.ethan.sceclient.Client.menuTextRenderer.drawString(text, tx, ty, color);
     }
 
     @Override
