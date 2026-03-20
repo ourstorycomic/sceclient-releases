@@ -87,11 +87,11 @@ public class Client
         Client.textRenderer = new CustomFontRenderer("Lato Light", 10.0f);
 
         // Main Menu specific fonts (Jovanny)
-        Client.menuTitleRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Bold", 14.0f);
-        Client.menuTextRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender", 12.0f);
+        Client.menuTitleRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Bold", 10.0f);
+        Client.menuTextRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender", 9.0f);
         
         // Global beautiful font
-        Client.globalRenderer = new CustomFontRenderer("Lato-Regular", 10.0f);
+        Client.globalRenderer = new CustomFontRenderer("Lato-Regular", 9.0f);
         
         // kick off update checker as soon as possible (before menu)
         startUpdateChecker();
