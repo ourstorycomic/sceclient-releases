@@ -209,6 +209,10 @@ public class CustomFontRenderer
         if (text == null) {
             return 0;
         }
+
+        if ((color & 0xFC000000) == 0) {
+            color |= 0xFF000000;
+        }
         
         // 4. Draw Method: Scale down the massive texture
         GlStateManager.pushMatrix();
