@@ -136,7 +136,7 @@ public class CustomFontRenderer
         
         g.setFont(font);
         g.setColor(new Color(255, 255, 255, 0));
-        g.fillRect(0, 0, imgSize, imgSize);
+        g.fillRect(0, 0, this.textureSize, this.textureSize);
         g.setColor(Color.WHITE);
         
         // 1. Aggressive Anti-Aliasing
@@ -157,7 +157,7 @@ public class CustomFontRenderer
             charData.width = (float) dimensions.getWidth() + 8; // Padding
             charData.height = (float) dimensions.getHeight();
             
-            if (positionX + charData.width >= imgSize) {
+            if (positionX + charData.width >= this.textureSize) {
                 positionX = 0;
                 positionY += charHeight;
                 charHeight = 0;
