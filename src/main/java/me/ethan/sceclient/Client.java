@@ -65,7 +65,6 @@ public class Client
             ConfigManager.INSTANCE.saveAll();
             // instantiate voice manager to start its background thread
             me.ethan.sceclient.voice.VoiceManager.getInstance();
-            me.ethan.sceclient.voice.vivox.VivoxManager.get();
             new Thread(CosmeticManager::init, "Cosmetic Fetcher").start();
             // Start WebSocket connection for cosmetic sync
             try {
@@ -143,18 +142,20 @@ public class Client
         }
         PerspectiveModule.INSTANCE.onTick();
         HotbarModule.INSTANCE.onTick();
-        if (ProximityVoiceModule.INSTANCE != null) ProximityVoiceModule.INSTANCE.onTick();
         if (VoiceModule.INSTANCE != null) VoiceModule.INSTANCE.onTick();
         BlurShader.INSTANCE.onRenderTick();
         if (this.mc.currentScreen instanceof GuiModules || this.mc.currentScreen instanceof GuiSettings) {
             return;
         }
-        ModuleManager.INSTANCE.modules.stream().filter(module -> ModuleConfig.INSTANCE.isEnabled(module) && module.isRender()).forEach(module -> {
-            int x = BoxUtils.getBoxOffX(module, (int)ModuleConfig.INSTANCE.getActualX(module), ((IModuleRenderer)module).getWidth());
-            int y = BoxUtils.getBoxOffY(module, (int)ModuleConfig.INSTANCE.getActualY(module), ((IModuleRenderer)module).getHeight());
-            Client.debug("render module {} at [{},{}] size [{},{}]", module.displayName, x, y, ((IModuleRenderer)module).getWidth(), ((IModuleRenderer)module).getHeight());
-            ((IModuleRenderer)module).render(x, y);
-        });
+        // Use plain for-loop to avoid per-frame stream/lambda allocation (GC pressure reduction)
+        for (me.ethan.sceclient.features.Module module : ModuleManager.INSTANCE.modules) {
+            if (ModuleConfig.INSTANCE.isEnabled(module) && module.isRender()) {
+                IModuleRenderer r = (IModuleRenderer) module;
+                int x = BoxUtils.getBoxOffX(module, (int)ModuleConfig.INSTANCE.getActualX(module), r.getWidth());
+                int y = BoxUtils.getBoxOffY(module, (int)ModuleConfig.INSTANCE.getActualY(module), r.getHeight());
+                r.render(x, y);
+            }
+        }
         Client.left.tick();
         Client.right.tick();
     }
@@ -189,6 +190,46 @@ public class Client
             if (children != null) for (java.io.File c : children) deleteRecursive(c);
         }
         f.delete();
+    }
+
+    /**
+     * Extracts a resource from the classpath to a temporary file in the client's data directory.
+     * This allows external libraries (like Lavaplayer or Font system) to access resources
+     * that are bundled inside the JAR as if they were normal files on the disk.
+     *
+     * @param resourcePath Path to the resource (e.g. "/assets/sceclient/sounds/bgmusic.ogg")
+     * @return The extracted File, or null if it could not be extracted.
+     */
+    public static File getFileFromResource(String resourcePath) {
+        try (InputStream in = Client.class.getResourceAsStream(resourcePath)) {
+            if (in == null) {
+                Client.warn("Resource not found: {}", resourcePath);
+                return null;
+            }
+
+            // Create a temporary file in the client's data directory
+            File tempDir = new File(dir, "temp");
+            if (!tempDir.exists()) tempDir.mkdirs();
+
+            // Use a stable name based on the resource path to avoid regenerating unnecessarily
+            String safeName = resourcePath.replace("/", "_").replace("\\", "_");
+            if (safeName.startsWith("_")) safeName = safeName.substring(1);
+            File tempFile = new File(tempDir, safeName);
+
+            // Copy the stream to the file
+            try (OutputStream out = new FileOutputStream(tempFile)) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, bytesRead);
+                }
+            }
+            
+            return tempFile;
+        } catch (Exception e) {
+            Client.error("Failed to extract resource {}: {}", resourcePath, e.getMessage());
+            return null;
+        }
     }
     
     public static int getMainColor(final int alpha) {

@@ -581,11 +581,12 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 if (bgMusic == null) bgMusic = PositionedSoundRecord.create(new ResourceLocation("sceclient", "bgmusic"), 1.0F);
 
                 String resourcePath = "/assets/sceclient/sounds/bgmusic.ogg";
-                java.net.URL resourceUrl = me.ethan.sceclient.music.MusicManager.class.getResource(resourcePath);
+                File extracted = Client.getFileFromResource(resourcePath);
                 
-                if (resourceUrl != null && resourceUrl.getProtocol().equals("file")) {
-                    me.ethan.sceclient.music.MusicManager.get().loadAndPlay(new java.io.File(resourceUrl.toURI()).getAbsolutePath());
+                if (extracted != null && extracted.exists()) {
+                    me.ethan.sceclient.music.MusicManager.get().loadAndPlay(extracted.getAbsolutePath());
                 } else {
+                    // Dev mode or fallback
                     String userDir = System.getProperty("user.dir");
                     String[] devPaths = {
                         "../src/main/resources/assets/sceclient/sounds/bgmusic.ogg",

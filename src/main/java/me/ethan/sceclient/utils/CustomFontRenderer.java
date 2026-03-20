@@ -92,6 +92,12 @@ public class CustomFontRenderer
     }
     
     private Font getFontFromInput(final String path) throws IOException, FontFormatException {
+        File extracted = me.ethan.sceclient.Client.getFileFromResource(path);
+        if (extracted != null && extracted.exists()) {
+            return Font.createFont(Font.TRUETYPE_FONT, extracted);
+        }
+        
+        // Fallback to stream if extraction fails (though extraction is preferred for robustness)
         InputStream is = CustomFontRenderer.class.getResourceAsStream(path);
         if (is == null) return new Font("Arial", Font.PLAIN, 64);
         return Font.createFont(Font.TRUETYPE_FONT, is);
