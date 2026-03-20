@@ -13,7 +13,7 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "drawString(Ljava/lang/String;FFIZ)I", at = @At("HEAD"), cancellable = true)
     private void onDrawString(String text, float x, float y, int color, boolean dropShadow, CallbackInfoReturnable<Integer> cir) {
-        if (Client.globalRenderer != null && SettingsManager.INSTANCE.improvedFontRenderer.isToggled()) {
+        if (Client.globalRenderer != null && SettingsManager.INSTANCE.improvedFontRenderer.getBoolean()) {
             if (dropShadow) {
                 cir.setReturnValue(Client.globalRenderer.drawStringWithShadow(text, x, y, color));
             } else {
