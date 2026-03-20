@@ -245,7 +245,7 @@ public class CustomFontRenderer
                     GlStateManager.bindTexture(this.texID);
                 } else if (colorIndex == 21) { // Reset
                     GlStateManager.bindTexture(0);
-                    GlStateManager.color((color >> 16 & 0xFF) / 255.0f, (color >> 8 & 0xFF) / 255.0f, (color & 0xFF) / 255.0f, (color >> 24 & 0xFF) / 255.0f);
+                    GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, (drawColor >> 24 & 0xFF) / 255.0f);
                     GlStateManager.bindTexture(this.texID);
                 }
                 i++;
