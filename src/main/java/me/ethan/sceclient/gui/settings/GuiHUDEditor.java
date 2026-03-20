@@ -22,6 +22,10 @@ import java.io.*;
 public class GuiHUDEditor extends GuiScreen
 {
     private Module dragging;
+    private Module resizing;
+    private float startScale;
+    private int startMouseX;
+    private int startMouseY;
     public static Module lastDragging;
     private int dragClickX;
     private int dragClickY;
@@ -46,11 +50,19 @@ public class GuiHUDEditor extends GuiScreen
         for (final Module module : ModuleManager.INSTANCE.modules) {
             if (module.isRender() && ModuleConfig.INSTANCE.isEnabled(module)) {
                 this.elements.add(new ElementLocation(module, element -> {
-                    this.dragging = module;
-                    final float mouseX = Mouse.getX() / this.sr.getScaleFactor();
-                    final float mouseY = (this.mc.displayHeight - Mouse.getY()) / this.sr.getScaleFactor();
-                    this.offsetX = (int)(-(mouseX - ModuleConfig.INSTANCE.getActualX(module)) - BoxUtils.getOffsetX(module, ((IModuleRenderer)module).getWidth()));
-                    this.offsetY = (int)(-(mouseY - ModuleConfig.INSTANCE.getActualY(module)) - BoxUtils.getOffsetY(module, ((IModuleRenderer)module).getHeight()));
+                    ElementLocation el = (ElementLocation)element;
+                    if (el.resizeHovered) {
+                        this.resizing = module;
+                        this.startScale = ModuleConfig.INSTANCE.getScale(module);
+                        this.startMouseX = (int)(Mouse.getX() / this.sr.getScaleFactor());
+                        this.startMouseY = (int)((this.mc.displayHeight - Mouse.getY()) / this.sr.getScaleFactor());
+                    } else {
+                        this.dragging = module;
+                        final float mouseX = Mouse.getX() / this.sr.getScaleFactor();
+                        final float mouseY = (this.mc.displayHeight - Mouse.getY()) / this.sr.getScaleFactor();
+                        this.offsetX = (int)(-(mouseX - ModuleConfig.INSTANCE.getActualX(module)) - BoxUtils.getOffsetX(module, ((IModuleRenderer)module).getWidth()));
+                        this.offsetY = (int)(-(mouseY - ModuleConfig.INSTANCE.getActualY(module)) - BoxUtils.getOffsetY(module, ((IModuleRenderer)module).getHeight()));
+                    }
                 }));
             }
         }
@@ -66,9 +78,9 @@ public class GuiHUDEditor extends GuiScreen
         int startX = this.width / 2 - totalW / 2;
         int yPos = this.height / 2 + 70; // Dưới logo 1 chút
         
-        this.buttonList.add(new GuiButton(0, startX, yPos, btnW, btnH, "< COSMETIC"));
+        this.buttonList.add(new GuiButton(0, startX, yPos, btnW, btnH, "COSMETIC"));
         this.buttonList.add(new GuiButton(1, startX + btnW + spacing, yPos, btnW, btnH, "MODULES"));
-        this.buttonList.add(new GuiButton(2, startX + (btnW + spacing) * 2, yPos, btnW, btnH, "X (CLOSE)"));
+        this.buttonList.add(new GuiButton(2, startX + (btnW + spacing) * 2, yPos, btnW, btnH, "X"));
     }
     
     @Override
@@ -90,6 +102,9 @@ public class GuiHUDEditor extends GuiScreen
 
         if (this.dragging != null && Mouse.isButtonDown(0)) {
             this.updateModulePosition(mouseX, mouseY);
+        }
+        if (this.resizing != null && Mouse.isButtonDown(0)) {
+            this.updateModuleScale(mouseX, mouseY);
         }
         if (Mouse.isButtonDown(0) && this.dragClickX != 0 && this.dragClickY != 0 && this.dragClickX != mouseX && this.dragClickY != mouseY) {
             GuiUtils.drawRect(this.dragClickX, this.dragClickY, mouseX, mouseY, new Color(150, 150, 150, 100).getRGB());
@@ -147,6 +162,9 @@ public class GuiHUDEditor extends GuiScreen
             this.updateModulePosition(mouseX, mouseY);
             this.dragging = null;
         }
+        if (this.resizing != null) {
+            this.resizing = null;
+        }
     }
     
     @Override
@@ -157,8 +175,17 @@ public class GuiHUDEditor extends GuiScreen
     }
     
     private void updateModulePosition(final int mouseX, final int mouseY) {
-        final float x = mouseX - BoxUtils.getBoxOffX(this.dragging, ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint().getX(this.sr.getScaledWidth()), ((IModuleRenderer)this.dragging).getWidth()) + this.offsetX;
-        final float y = mouseY - BoxUtils.getBoxOffY(this.dragging, ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint().getY(this.sr.getScaledHeight()), ((IModuleRenderer)this.dragging).getHeight()) + this.offsetY;
+        final float x = mouseX - BoxUtils.getBoxOffX(this.dragging, ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint().getX(this.sr.getScaledWidth()), ((IModuleRenderer)this.dragging).getWidth() * ModuleConfig.INSTANCE.getScale(this.dragging)) + this.offsetX;
+        final float y = mouseY - BoxUtils.getBoxOffY(this.dragging, ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint().getY(this.sr.getScaledHeight()), ((IModuleRenderer)this.dragging).getHeight() * ModuleConfig.INSTANCE.getScale(this.dragging)) + this.offsetY;
         ModuleConfig.INSTANCE.setPosition(this.dragging, ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint(), x, y);
+    }
+
+    private void updateModuleScale(final int mouseX, final int mouseY) {
+        int diffX = mouseX - this.startMouseX;
+        int diffY = mouseY - this.startMouseY;
+        float scaleX = (float)diffX / ((IModuleRenderer)this.resizing).getWidth();
+        float scaleY = (float)diffY / ((IModuleRenderer)this.resizing).getHeight();
+        float newScale = this.startScale + Math.max(scaleX, scaleY);
+        ModuleConfig.INSTANCE.setScale(this.resizing, newScale);
     }
 }

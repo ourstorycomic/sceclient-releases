@@ -43,6 +43,7 @@ public class ModuleConfig extends Config
                         moduleObject.addProperty("posX", (Number)this.getPosition(module).getX());
                         moduleObject.addProperty("posY", (Number)this.getPosition(module).getY());
                         moduleObject.addProperty("anchorPoint", this.getPosition(module).getAnchorPoint().name());
+                        moduleObject.addProperty("scale", (Number)this.getScale(module));
                     }
                     if (module.settings.size() > 0) {
                         final JsonObject propertiesObject = new JsonObject();
@@ -94,6 +95,9 @@ public class ModuleConfig extends Config
                     });
                     this.getNonNull(moduleObject, "anchorPoint", (element) -> {
                         this.setPosition(module, AnchorPoint.valueOf(element.getAsString()), this.getPosition(module).getX(), this.getPosition(module).getY());
+                    });
+                    this.getNonNull(moduleObject, "scale", (element) -> {
+                        this.setScale(module, element.getAsFloat());
                     });
                 }
 
@@ -165,6 +169,10 @@ public class ModuleConfig extends Config
     
     public Float getScale(final Module module) {
         return this.scales.getOrDefault(module, 1.0f);
+    }
+
+    public void setScale(final Module module, final float scale) {
+        this.scales.put(module, Math.max(0.2f, Math.min(5.0f, scale)));
     }
     
     static {
