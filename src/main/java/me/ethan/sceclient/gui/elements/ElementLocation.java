@@ -19,6 +19,11 @@ public class ElementLocation extends Element
 {
     private final Module module;
     public boolean resizeHovered;
+    public HoverZone currentZone = HoverZone.NONE;
+
+    public enum HoverZone {
+        NONE, CENTER, TOP, BOTTOM, LEFT, RIGHT, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT
+    }
     
     public ElementLocation(final Module module, final Consumer<Element> consumer) {
         super(0, 0, 0, 0, consumer);
@@ -37,15 +42,48 @@ public class ElementLocation extends Element
             final float y = BoxUtils.getBoxOffY(this.module, (int)ModuleConfig.INSTANCE.getActualY(this.module), height);
             
             this.hovered = (mouseX >= x && mouseY >= y && mouseX <= x + width && mouseY <= y + height);
-            // Resize handle area: bottom-right 10x10
-            this.resizeHovered = (this.hovered && mouseX >= x + width - 10 && mouseY >= y + height - 10);
             
+            // Detect Hover Zone
             if (this.hovered) {
+                int border = 4; // 4px border for resizing
+                boolean left = mouseX < x + border;
+                boolean right = mouseX > x + width - border;
+                boolean top = mouseY < y + border;
+                boolean bottom = mouseY > y + height - border;
+                
+                if (top && left) this.currentZone = HoverZone.TOP_LEFT;
+                else if (top && right) this.currentZone = HoverZone.TOP_RIGHT;
+                else if (bottom && left) this.currentZone = HoverZone.BOTTOM_LEFT;
+                else if (bottom && right) this.currentZone = HoverZone.BOTTOM_RIGHT;
+                else if (top) this.currentZone = HoverZone.TOP;
+                else if (bottom) this.currentZone = HoverZone.BOTTOM;
+                else if (left) this.currentZone = HoverZone.LEFT;
+                else if (right) this.currentZone = HoverZone.RIGHT;
+                else this.currentZone = HoverZone.CENTER;
+                
+                this.resizeHovered = (this.currentZone != HoverZone.CENTER);
                 GuiHUDEditor.lastDragging = this.module;
+            } else {
+                this.currentZone = HoverZone.NONE;
+                this.resizeHovered = false;
             }
             
             GLRectUtils.drawRect(x, y, x + width, y + height, this.hovered ? Client.getMainColor(50) : new Color(20, 20, 20, 50).getRGB());
-            GLRectUtils.drawRectOutline(x, y, x + width, y + height, this.resizeHovered ? new Color(255, 255, 0, 255).getRGB() : (this.hovered ? Client.getMainColor(255) : new Color(0, 0, 0, 255).getRGB()));
+            GLRectUtils.drawRectOutline(x, y, x + width, y + height, this.hovered ? Client.getMainColor(200) : new Color(0, 0, 0, 150).getRGB());
+
+            // Draw 8 Anchors if hovered
+            if (this.hovered) {
+                float s = 3.0f; // Anchor half-size
+                float[] xs = {x, x + width / 2f, x + width, x, x + width, x, x + width / 2f, x + width};
+                float[] ys = {y, y, y, y + height / 2f, y + height / 2f, y + height, y + height, y + height};
+                HoverZone[] zones = {HoverZone.TOP_LEFT, HoverZone.TOP, HoverZone.TOP_RIGHT, HoverZone.LEFT, HoverZone.RIGHT, HoverZone.BOTTOM_LEFT, HoverZone.BOTTOM, HoverZone.BOTTOM_RIGHT};
+                
+                for (int i = 0; i < 8; i++) {
+                    boolean h = (this.currentZone == zones[i]);
+                    GLRectUtils.drawRect(xs[i] - s, ys[i] - s, xs[i] + s, ys[i] + s, h ? new Color(255, 255, 0, 255).getRGB() : 0xFFFFFFFF);
+                    GLRectUtils.drawRectOutline(xs[i] - s, ys[i] - s, xs[i] + s, ys[i] + s, 0xAA000000);
+                }
+            }
             
             // Scaled render
             GlStateManager.pushMatrix();

@@ -51,17 +51,17 @@ public class GuiHUDEditor extends GuiScreen
             if (module.isRender() && ModuleConfig.INSTANCE.isEnabled(module)) {
                 this.elements.add(new ElementLocation(module, element -> {
                     ElementLocation el = (ElementLocation)element;
-                    if (el.resizeHovered) {
+                    if (el.currentZone != ElementLocation.HoverZone.CENTER && el.currentZone != ElementLocation.HoverZone.NONE) {
                         this.resizing = module;
                         this.startScale = ModuleConfig.INSTANCE.getScale(module);
                         this.startMouseX = (int)(Mouse.getX() / this.sr.getScaleFactor());
                         this.startMouseY = (int)((this.mc.displayHeight - Mouse.getY()) / this.sr.getScaleFactor());
-                    } else {
+                    } else if (el.currentZone == ElementLocation.HoverZone.CENTER) {
                         this.dragging = module;
                         final float mouseX = Mouse.getX() / this.sr.getScaleFactor();
                         final float mouseY = (this.mc.displayHeight - Mouse.getY()) / this.sr.getScaleFactor();
-                        this.offsetX = (int)(-(mouseX - ModuleConfig.INSTANCE.getActualX(module)) - BoxUtils.getOffsetX(module, ((IModuleRenderer)module).getWidth()));
-                        this.offsetY = (int)(-(mouseY - ModuleConfig.INSTANCE.getActualY(module)) - BoxUtils.getOffsetY(module, ((IModuleRenderer)module).getHeight()));
+                        this.offsetX = (int)(-(mouseX - ModuleConfig.INSTANCE.getActualX(module)) - BoxUtils.getOffsetX(module, (int)(((IModuleRenderer)module).getWidth() * ModuleConfig.INSTANCE.getScale(module))));
+                        this.offsetY = (int)(-(mouseY - ModuleConfig.INSTANCE.getActualY(module)) - BoxUtils.getOffsetY(module, (int)(((IModuleRenderer)module).getHeight() * ModuleConfig.INSTANCE.getScale(module))));
                     }
                 }));
             }
