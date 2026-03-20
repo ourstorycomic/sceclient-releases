@@ -29,6 +29,7 @@ public class CustomFontRenderer
     protected boolean fractionalMetrics;
     protected DynamicTexture tex;
     protected int texID;
+    private int textureSize = 1024;
     
     // Scaling factors for high-res rendering
     private float drawScale = 1.0f;
@@ -129,8 +130,8 @@ public class CustomFontRenderer
     }
 
     protected BufferedImage generateFontImage(Font font, boolean antiAlias, boolean fractionalMetrics, CharData[] chars) {
-        int imgSize = 2048; // Large texture size to fit 64px glyphs
-        BufferedImage bufferedImage = new BufferedImage(imgSize, imgSize, BufferedImage.TYPE_INT_ARGB);
+        this.textureSize = 2048; // Large texture size to fit 64px glyphs
+        BufferedImage bufferedImage = new BufferedImage(this.textureSize, this.textureSize, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = (Graphics2D) bufferedImage.getGraphics();
         
         g.setFont(font);
@@ -376,10 +377,10 @@ public class CustomFontRenderer
     }
     
     protected void drawQuad(float x, float y, float width, float height, float srcX, float srcY, float srcWidth, float srcHeight) {
-        float renderSRCX = srcX / 1024.0f;
-        float renderSRCY = srcY / 1024.0f;
-        float renderSRCWidth = srcWidth / 1024.0f;
-        float renderSRCHeight = srcHeight / 1024.0f;
+        float renderSRCX = srcX / (float)this.textureSize;
+        float renderSRCY = srcY / (float)this.textureSize;
+        float renderSRCWidth = srcWidth / (float)this.textureSize;
+        float renderSRCHeight = srcHeight / (float)this.textureSize;
         
         GL11.glTexCoord2f(renderSRCX + renderSRCWidth, renderSRCY);
         GL11.glVertex2d(x + width, y);
