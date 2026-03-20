@@ -23,6 +23,8 @@ public class GuiHUDEditor extends GuiScreen
 {
     private Module dragging;
     private Module resizing;
+    private ElementLocation.HoverZone resizingZone = ElementLocation.HoverZone.NONE;
+    private ElementLocation resizingElement;
     private float startScale;
     private int startMouseX;
     private int startMouseY;
@@ -53,6 +55,9 @@ public class GuiHUDEditor extends GuiScreen
                     ElementLocation el = (ElementLocation)element;
                     if (el.currentZone != ElementLocation.HoverZone.CENTER && el.currentZone != ElementLocation.HoverZone.NONE) {
                         this.resizing = module;
+                        this.resizingZone = el.currentZone;
+                        this.resizingElement = el;
+                        el.setActiveZone(el.currentZone);
                         this.startScale = ModuleConfig.INSTANCE.getScale(module);
                         this.startMouseX = (int)(Mouse.getX() / this.sr.getScaleFactor());
                         this.startMouseY = (int)((this.mc.displayHeight - Mouse.getY()) / this.sr.getScaleFactor());
@@ -163,7 +168,12 @@ public class GuiHUDEditor extends GuiScreen
             this.dragging = null;
         }
         if (this.resizing != null) {
+            if (this.resizingElement != null) {
+                this.resizingElement.setActiveZone(ElementLocation.HoverZone.NONE);
+                this.resizingElement = null;
+            }
             this.resizing = null;
+            this.resizingZone = ElementLocation.HoverZone.NONE;
         }
     }
     
@@ -181,11 +191,35 @@ public class GuiHUDEditor extends GuiScreen
     }
 
     private void updateModuleScale(final int mouseX, final int mouseY) {
+        if (this.resizing == null || this.resizingZone == ElementLocation.HoverZone.NONE) return;
+
         int diffX = mouseX - this.startMouseX;
         int diffY = mouseY - this.startMouseY;
-        float scaleX = (float)diffX / ((IModuleRenderer)this.resizing).getWidth();
-        float scaleY = (float)diffY / ((IModuleRenderer)this.resizing).getHeight();
-        float newScale = this.startScale + Math.max(scaleX, scaleY);
+
+        float factorX = 0;
+        float factorY = 0;
+
+        switch (this.resizingZone) {
+            case BOTTOM_RIGHT: factorX = 1; factorY = 1; break;
+            case TOP_LEFT: factorX = -1; factorY = -1; break;
+            case BOTTOM_LEFT: factorX = -1; factorY = 1; break;
+            case TOP_RIGHT: factorX = 1; factorY = -1; break;
+            case RIGHT: factorX = 1; break;
+            case LEFT: factorX = -1; break;
+            case BOTTOM: factorY = 1; break;
+            case TOP: factorY = -1; break;
+        }
+
+        float deltaScaleX = factorX * (float)diffX / ((IModuleRenderer)this.resizing).getWidth();
+        float deltaScaleY = factorY * (float)diffY / ((IModuleRenderer)this.resizing).getHeight();
+
+        // Use the larger delta to maintain uniform scaling
+        float deltaScale = Math.max(deltaScaleX, deltaScaleY);
+        // Special case for single-axis dragging to ensure it feels right
+        if (factorX != 0 && factorY == 0) deltaScale = deltaScaleX;
+        if (factorY != 0 && factorX == 0) deltaScale = deltaScaleY;
+
+        float newScale = this.startScale + deltaScale;
         ModuleConfig.INSTANCE.setScale(this.resizing, newScale);
     }
 }

@@ -20,6 +20,11 @@ public class ElementLocation extends Element
     private final Module module;
     public boolean resizeHovered;
     public HoverZone currentZone = HoverZone.NONE;
+    private HoverZone activeZone = HoverZone.NONE;
+
+    public void setActiveZone(HoverZone activeZone) {
+        this.activeZone = activeZone;
+    }
 
     public enum HoverZone {
         NONE, CENTER, TOP, BOTTOM, LEFT, RIGHT, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT
@@ -79,7 +84,7 @@ public class ElementLocation extends Element
                 HoverZone[] zones = {HoverZone.TOP_LEFT, HoverZone.TOP, HoverZone.TOP_RIGHT, HoverZone.LEFT, HoverZone.RIGHT, HoverZone.BOTTOM_LEFT, HoverZone.BOTTOM, HoverZone.BOTTOM_RIGHT};
                 
                 for (int i = 0; i < 8; i++) {
-                    boolean h = (this.currentZone == zones[i]);
+                    boolean h = (this.currentZone == zones[i] || this.activeZone == zones[i]);
                     GLRectUtils.drawRect(xs[i] - s, ys[i] - s, xs[i] + s, ys[i] + s, h ? new Color(255, 255, 0, 255).getRGB() : 0xFFFFFFFF);
                     GLRectUtils.drawRectOutline(xs[i] - s, ys[i] - s, xs[i] + s, ys[i] + s, 0xAA000000);
                 }
