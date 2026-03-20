@@ -24,7 +24,7 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "getStringWidth", at = @At("HEAD"), cancellable = true)
     private void onGetStringWidth(String text, CallbackInfoReturnable<Integer> cir) {
-        if (Client.globalRenderer != null && SettingsManager.INSTANCE.improvedFontRenderer.isToggled()) {
+        if (Client.globalRenderer != null && SettingsManager.INSTANCE.improvedFontRenderer.getBoolean()) {
             cir.setReturnValue((int) Client.globalRenderer.getWidth(text));
         }
     }
