@@ -175,8 +175,8 @@ public class GuiHUDEditor extends GuiScreen
     }
     
     private void updateModulePosition(final int mouseX, final int mouseY) {
-        final float x = mouseX - BoxUtils.getBoxOffX(this.dragging, ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint().getX(this.sr.getScaledWidth()), ((IModuleRenderer)this.dragging).getWidth() * ModuleConfig.INSTANCE.getScale(this.dragging)) + this.offsetX;
-        final float y = mouseY - BoxUtils.getBoxOffY(this.dragging, ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint().getY(this.sr.getScaledHeight()), ((IModuleRenderer)this.dragging).getHeight() * ModuleConfig.INSTANCE.getScale(this.dragging)) + this.offsetY;
+        final float x = mouseX - BoxUtils.getBoxOffX(this.dragging, (int)ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint().getX(this.sr.getScaledWidth()), (int)(((IModuleRenderer)this.dragging).getWidth() * ModuleConfig.INSTANCE.getScale(this.dragging))) + this.offsetX;
+        final float y = mouseY - BoxUtils.getBoxOffY(this.dragging, (int)ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint().getY(this.sr.getScaledHeight()), (int)(((IModuleRenderer)this.dragging).getHeight() * ModuleConfig.INSTANCE.getScale(this.dragging))) + this.offsetY;
         ModuleConfig.INSTANCE.setPosition(this.dragging, ModuleConfig.INSTANCE.getPosition(this.dragging).getAnchorPoint(), x, y);
     }
 
