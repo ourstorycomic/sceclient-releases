@@ -83,9 +83,9 @@ public class GuiImageButton extends GuiButton {
         // 4. Typography (Fixed Position)
         int textColor = this.hovered ? 0xFFFFFFFF : 0xFFCCCCCC;
         
-        // Exactly 10px from left, 10px from bottom (accounting for font height)
-        int textX = this.xPosition + 10;
-        int textY = this.yPosition + this.height - 10 - (int)me.ethan.sceclient.Client.menuTitleRenderer.getHeight(this.displayString);
+        // Exactly 8px from left, 8px from bottom (accounting for font height)
+        int textX = this.xPosition + 8;
+        int textY = this.yPosition + this.height - 8 - (int)me.ethan.sceclient.Client.menuTitleRenderer.getHeight(this.displayString);
         
         me.ethan.sceclient.Client.menuTitleRenderer.drawString(this.displayString, textX, textY, textColor);
 

@@ -218,7 +218,6 @@ public class CustomFontRenderer
         x /= this.drawScale;
         y /= this.drawScale;
         // Center vertically based on actual font height vs line height
-        y -= (this.fontPixelHeight - this.fontPixelHeight * this.drawScale) / 2.0f;
         
         float startX = x;
         

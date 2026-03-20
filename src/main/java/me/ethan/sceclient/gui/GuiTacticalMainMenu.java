@@ -254,8 +254,8 @@ public class GuiTacticalMainMenu extends GuiScreen {
             int rankW = (int)Client.menuTextRenderer.getWidth(rank);
             int rankX = avatarX - rankW - 4;
             
-            Client.menuTextRenderer.drawString(username, nameX, avatarY + 2, 0xFFFFFFFF);
-            Client.menuTextRenderer.drawString(rank, rankX, avatarY + 12, 0xAAAAAA);
+            Client.menuTextRenderer.drawString(username, nameX, avatarY + 3, 0xFFFFFFFF);
+            Client.menuTextRenderer.drawString(rank, rankX, avatarY + 13, 0xAAAAAA);
 
             // Hover glow / click hint
             boolean hovered = !ddOpen
@@ -309,7 +309,6 @@ public class GuiTacticalMainMenu extends GuiScreen {
                         ddLeft + 6, 48 + ddH + 4, 0xFFFFFF);
             }
         }
-
         // draw only client version at bottom-left, grey text with outline
         String clientVer = "SCEClient " + me.ethan.sceclient.updater.UpdateChecker.getCurrentVersion();
         int verX = 10;
