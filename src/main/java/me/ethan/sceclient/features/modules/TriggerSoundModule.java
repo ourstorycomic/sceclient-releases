@@ -174,6 +174,13 @@ public class TriggerSoundModule extends IModuleRenderer {
             return;
         }
 
+        // Bedwars Lobby Check: skip if on Bedwars server and missing any armor piece
+        if (isBedwarsLobby()) {
+            trackedEnemies.clear();
+            trackedProjectiles.clear();
+            return;
+        }
+
         float radius = enemyRadius.getFloat();
         EntityPlayer self = mc.thePlayer;
 
@@ -469,6 +476,29 @@ public class TriggerSoundModule extends IModuleRenderer {
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────
+
+    /** Returns true if the current scoreboard sidebar title contains "Bedwars". */
+    private boolean isBedwars() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld == null || mc.thePlayer == null) return false;
+        net.minecraft.scoreboard.Scoreboard sb = mc.theWorld.getScoreboard();
+        net.minecraft.scoreboard.ScoreObjective obj = sb.getObjectiveInDisplaySlot(1); // Sidebar
+        if (obj != null) {
+            String title = net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(obj.getDisplayName());
+            return title.toLowerCase().contains("bed wars") || title.toLowerCase().contains("bedwars");
+        }
+        return false;
+    }
+
+    /** Returns true if on Bedwars and local player is missing at least one armor piece. */
+    private boolean isBedwarsLobby() {
+        if (!isBedwars()) return false;
+        Minecraft mc = Minecraft.getMinecraft();
+        for (int i = 0; i < 4; i++) {
+            if (mc.thePlayer.inventory.armorInventory[i] == null) return true;
+        }
+        return false;
+    }
 
     /** Fires a sound and resets the visual wave. */
     private void trigger(String wavFile) {
