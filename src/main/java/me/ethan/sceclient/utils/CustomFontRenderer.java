@@ -226,7 +226,7 @@ public class CustomFontRenderer
         
         float startX = x;
         
-        GlStateManager.color((color >> 16 & 0xFF) / 255.0f, (color >> 8 & 0xFF) / 255.0f, (color & 0xFF) / 255.0f, (color >> 24 & 0xFF) / 255.0f);
+        GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, (drawColor >> 24 & 0xFF) / 255.0f);
         GlStateManager.enableTexture2D();
         GlStateManager.bindTexture(this.texID);
         GlStateManager.disableLighting();
