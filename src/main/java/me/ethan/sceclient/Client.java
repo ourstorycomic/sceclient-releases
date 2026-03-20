@@ -36,6 +36,7 @@ public class Client
     public static CustomFontRenderer textRenderer;
     public static CustomFontRenderer menuTitleRenderer;
     public static CustomFontRenderer menuTextRenderer;
+    public static CustomFontRenderer globalRenderer;
     public static final CPSUtils left;
     public static final CPSUtils right;
     /** WebSocket connection used for cosmetic sync between SCE-Client users. */
@@ -86,8 +87,11 @@ public class Client
         Client.textRenderer = new CustomFontRenderer("Lato Light", 10.0f);
 
         // Main Menu specific fonts (Jovanny)
-        Client.menuTitleRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Bold", 18.0f);
-        Client.menuTextRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Light", 16.0f);
+        Client.menuTitleRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Bold", 15.0f);
+        Client.menuTextRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender", 13.0f);
+        
+        // Global beautiful font
+        Client.globalRenderer = new CustomFontRenderer("Lato-Regular", 10.0f);
         
         // kick off update checker as soon as possible (before menu)
         startUpdateChecker();

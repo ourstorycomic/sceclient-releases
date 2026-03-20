@@ -50,6 +50,7 @@
     "client.network.MixinNetworkPlayerInfo",
     "client.gui.MixinGuiPlayerTabOverlay",
     "client.renderer.entity.MixinRendererLivingEntityELO",
-    "client.gui.MixinGuiMultiplayer"
+    "client.gui.MixinGuiMultiplayer",
+    "client.gui.MixinFontRenderer"
   ]
 }

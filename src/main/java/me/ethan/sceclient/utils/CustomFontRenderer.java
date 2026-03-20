@@ -129,7 +129,7 @@ public class CustomFontRenderer
     }
 
     protected BufferedImage generateFontImage(Font font, boolean antiAlias, boolean fractionalMetrics, CharData[] chars) {
-        int imgSize = 1024; // Large texture size to fit 64px glyphs
+        int imgSize = 2048; // Large texture size to fit 64px glyphs
         BufferedImage bufferedImage = new BufferedImage(imgSize, imgSize, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = (Graphics2D) bufferedImage.getGraphics();
         
