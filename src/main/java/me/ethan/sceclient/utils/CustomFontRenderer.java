@@ -210,8 +210,9 @@ public class CustomFontRenderer
             return 0;
         }
 
-        if ((color & 0xFC000000) == 0) {
-            color |= 0xFF000000;
+        int drawColor = color;
+        if ((drawColor & 0xFC000000) == 0) {
+            drawColor |= 0xFF000000;
         }
         
         // 4. Draw Method: Scale down the massive texture
@@ -240,7 +241,7 @@ public class CustomFontRenderer
                 if (colorIndex < 16) {
                     GlStateManager.bindTexture(0); // Unbind to set color
                     int colorCode = this.colorCodes[colorIndex];
-                    GlStateManager.color((colorCode >> 16 & 0xFF) / 255.0f, (colorCode >> 8 & 0xFF) / 255.0f, (colorCode & 0xFF) / 255.0f, (color >> 24 & 0xFF) / 255.0f);
+                    GlStateManager.color((colorCode >> 16 & 0xFF) / 255.0f, (colorCode >> 8 & 0xFF) / 255.0f, (colorCode & 0xFF) / 255.0f, (drawColor >> 24 & 0xFF) / 255.0f);
                     GlStateManager.bindTexture(this.texID);
                 } else if (colorIndex == 21) { // Reset
                     GlStateManager.bindTexture(0);
