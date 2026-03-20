@@ -92,13 +92,12 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
 
-          ### 🚀 Update Features & Fixes
-          - **Command Center Improvements:** Refined projectile detection to skip own and teammate-launched shots. Fixed TNT alert spam and "Hostile detected" silent alerts. Renamed module to **Command Center** and removed HUD text labels.
-          - **Multiplayer GUI Fix:** Resolved accidental server joins when clicking the refresh button.
-          - **Account System Fix:** Improved session application for both offline and Microsoft accounts, fixing "Disconnected" errors.
-          - **Music Player Sync:** Synchronized audio output line with player state for accurate pause/resume. Fixed Main Menu bg music auto-resume logic.
-          - **Team Health HUD:** Restricted activation to BedWars matches only (based on scoreboard title).
-          - **Projectile Alert Cooldown:** Added a configurable cooldown setting to prevent alert spamming.
+          ### 🎨 UI Overhaul & Polish
+          - **Better Visibility:** Increased label spacing to **150px** to fix truncation issues.
+          - **Professional Theming:** Reverted Checkboxes and Keybinds to dynamic themed boxes for a cleaner look.
+          - **Modern Look:** Made **Mode selector** background completely transparent.
+          - **Sidebar Cleanup:** Removed distracting background glow and lines from the sidebar logo for a premium feel.
+          - **Stability:** Fixed various GUI rendering bugs across Modules, Settings, and Cosmetics screens.
 
           ### 📦 Cách cài đặt:
           1. Tải file `.jar` ben duoi
