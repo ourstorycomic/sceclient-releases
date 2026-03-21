@@ -116,14 +116,26 @@ public class UpdateDownloader {
             // Tạo script phù hợp với OS
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
                 scriptFile = new File(Client.dir, "update.bat");
+                String mcRoot = Client.dir.getParentFile().getAbsolutePath();
+                String versionJar = mcRoot + "\\versions\\SCEClient-1.8.9\\SCEClient-1.8.9.jar";
+
                 scriptContent = String.format(
                     "@echo off\r\n" +
                     "set \"retry=0\"\r\n" +
-                    "echo Starting update v1.8.28... > update_log.txt\r\n" +
+                    "echo Starting update v1.8.32... > update_log.txt\r\n" +
+                    "echo Waiting for Minecraft to close... >> update_log.txt\r\n" +
+                    ":wait_exit\r\n" +
+                    "tasklist /FI \"IMAGENAME eq javaw.exe\" 2>NUL | find /I /N \"javaw.exe\">NUL\r\n" +
+                    "if \"%%ERRORLEVEL%%\"==\"0\" (timeout /t 1 /nobreak > nul & goto wait_exit)\r\n" +
+                    "tasklist /FI \"IMAGENAME eq java.exe\" 2>NUL | find /I /N \"java.exe\">NUL\r\n" +
+                    "if \"%%ERRORLEVEL%%\"==\"0\" (timeout /t 1 /nobreak > nul & goto wait_exit)\r\n" +
+                    "echo Minecraft closed. Overwriting JARs... >> update_log.txt\r\n" +
                     "echo New JAR: \"%s\" >> update_log.txt\r\n" +
-                    "echo Target:  \"%s\" >> update_log.txt\r\n" +
+                    "echo Target 1 (Lib): \"%s\" >> update_log.txt\r\n" +
+                    "echo Target 2 (Ver): \"%s\" >> update_log.txt\r\n" +
                     ":loop\r\n" +
                     "timeout /t 1 /nobreak > nul\r\n" +
+                    "copy /Y \"%s\" \"%s\" > nul\r\n" +
                     "copy /Y \"%s\" \"%s\" > nul\r\n" +
                     "if %%errorlevel%% equ 0 goto success\r\n" +
                     "set /a retry+=1\r\n" +
@@ -140,8 +152,11 @@ public class UpdateDownloader {
                     "del \"%%~f0\"\r\n",
                     newJar.getAbsolutePath(),
                     currentJar,
+                    versionJar,
                     newJar.getAbsolutePath(),
                     currentJar,
+                    newJar.getAbsolutePath(),
+                    versionJar,
                     newJar.getAbsolutePath()
                 );
             } else {
