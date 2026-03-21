@@ -9,11 +9,19 @@ public abstract class IModuleRenderer extends Module
     protected final Minecraft mc;
     
     public IModuleRenderer(final String displayName) {
-        this(displayName, -1);
+        this(displayName, Module.Category.RENDER, -1);
     }
     
     public IModuleRenderer(final String displayName, final int textureIndex) {
-        super(displayName, Module.Category.RENDER, textureIndex);
+        this(displayName, Module.Category.RENDER, textureIndex);
+    }
+
+    public IModuleRenderer(final String displayName, final Module.Category category) {
+        this(displayName, category, -1);
+    }
+
+    public IModuleRenderer(final String displayName, final Module.Category category, final int textureIndex) {
+        super(displayName, category, textureIndex);
         this.mc = Minecraft.getMinecraft();
     }
     

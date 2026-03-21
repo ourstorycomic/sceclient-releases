@@ -1,6 +1,5 @@
 package me.ethan.sceclient.features.modules;
 
-import me.ethan.sceclient.config.ModuleConfig;
 import me.ethan.sceclient.features.modules.utils.IModuleRenderer;
 import me.ethan.sceclient.utils.Setting;
 import net.minecraft.client.renderer.GlStateManager;
@@ -33,7 +32,7 @@ public class RadarModule extends IModuleRenderer {
     public final Setting enemyColor;
 
     public RadarModule() {
-        super("Radar");
+        super("Radar", Category.COMBAT);
         INSTANCE = this;
 
         new Setting(this, "Radar Options");

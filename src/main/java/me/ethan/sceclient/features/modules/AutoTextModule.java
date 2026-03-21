@@ -6,6 +6,6 @@ import me.ethan.sceclient.features.*;
 public class AutoTextModule extends Module
 {
     public AutoTextModule() {
-        super("AutoText", 14);
+        super("AutoText", Category.RENDER, 14);
     }
 }

@@ -2,6 +2,7 @@ package me.ethan.sceclient;
 
 import java.io.*;
 import net.minecraft.client.*;
+import net.minecraft.client.renderer.*;
 import net.minecraft.util.*;
 import me.ethan.sceclient.discord.*;
 import me.ethan.sceclient.updater.UpdateChecker;
@@ -23,6 +24,7 @@ import org.apache.logging.log4j.*;
 
 public class Client
 {
+    public static boolean ignoreCustomFont = false;
     public static final Client INSTANCE;
     public static final Logger LOGGER;
     public static final String minecraftVersion = "1.8.9";
@@ -155,9 +157,17 @@ public class Client
         for (me.ethan.sceclient.features.Module module : ModuleManager.INSTANCE.modules) {
             if (ModuleConfig.INSTANCE.isEnabled(module) && module.isRender()) {
                 IModuleRenderer r = (IModuleRenderer) module;
-                int x = BoxUtils.getBoxOffX(module, (int)ModuleConfig.INSTANCE.getActualX(module), r.getWidth());
-                int y = BoxUtils.getBoxOffY(module, (int)ModuleConfig.INSTANCE.getActualY(module), r.getHeight());
-                r.render(x, y);
+                float scale = ModuleConfig.INSTANCE.getScale(module);
+                int width = (int)(r.getWidth() * scale);
+                int height = (int)(r.getHeight() * scale);
+                int x = BoxUtils.getBoxOffX(module, (int)ModuleConfig.INSTANCE.getActualX(module), width);
+                int y = BoxUtils.getBoxOffY(module, (int)ModuleConfig.INSTANCE.getActualY(module), height);
+                
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(x, y, 0);
+                GlStateManager.scale(scale, scale, 1);
+                r.render(0, 0);
+                GlStateManager.popMatrix();
             }
         }
         Client.left.tick();

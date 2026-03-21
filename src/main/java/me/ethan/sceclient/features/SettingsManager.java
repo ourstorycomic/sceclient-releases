@@ -23,6 +23,7 @@ public class SettingsManager extends Module
     public final Setting animationKill;
     public final Setting animationKillKeybind;
     public final Setting eloNotify;
+    public final Setting showEloInTab;
     public final Setting discordRPC;
     public final Setting discordRPCShowName;
     public final Setting discordRPCShowServer;
@@ -32,6 +33,7 @@ public class SettingsManager extends Module
         new Setting(this, "General Options");
         this.showName = new Setting(this, "Show name in F5").setDefault(false);
         this.eloNotify = new Setting(this, "Show ELO Change").setDefault(true);
+        this.showEloInTab = new Setting(this, "Show ELO (Tab/Nametag)").setDefault(true);
         this.fixNametagRot = new Setting(this, "Fix nametag rotation").setDefault(true);
         this.borderlessWindow = new Setting(this, "Borderless Window").setDefault(false);
         this.moveInGui = new Setting(this, "Move in GUI").setDefault(true);

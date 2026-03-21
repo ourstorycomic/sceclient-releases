@@ -33,7 +33,7 @@ public class HitDirectionModule extends Module {
     private double prevMotionZ;
 
     public HitDirectionModule() {
-        super("Hit Direction");
+        super("Hit Direction", Category.COMBAT);
         INSTANCE = this;
 
         new Setting(this, "Appearance");

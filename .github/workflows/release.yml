@@ -100,15 +100,16 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
 
-          ### 🚀 Update Notification Refinement (v1.8.8)
-          - **Inhibited Auto-Switch:** Fixed the "flashing" notification by preventing `MixinGuiMainMenu` from automatically switching to the Tactical menu while an update notice is active.
-          - **Robust Catch-up:** Improved the fallback logic in `GuiTacticalMainMenu` to handle rare startup race conditions more effectively.
-          - **General Stability:** Ensured the update notification process is non-disruptive and blocks automated screen transitions until user interaction.
+          ### 🚀 Robust Scrollbar System (v1.8.9)
+          - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly in Modules, Settings, and Cosmetics.
+          - **Smooth GUI Animations:** Jumps now feature fluid, high-performance animations instead of abrupt snaps.
+          - **Smart Navigation:** Added automated scroll state resets when switching between module categories (Combat/Render/Utility).
+          - **Enhanced Cosmetics GUI:** Added a visual scrollbar and fixed global mouse wheel support for a premium feel.
+          - **Unified Logic:** Consolidated duplicate scrolling classes into a single, optimized and animated `GuiScrolling` system.
 
-          ### 🏗️ HUD Editor Multi-Module Control (v1.8.6+)
-          - **Multi-Module Selection:** Added a drag-selection box to select and move multiple modules at once.
-          - **Pixel-Perfect Alignment:** Rewrote highlight rendering to ensure cyan outlines are perfectly aligned with module backgrounds.
-          - **Real-time Preview:** Real-time visual feedback of modules within the selection box during drag.
+          ### 🏗️ Update Notification & HUD Refinement (v1.8.8)
+          - **Inhibited Auto-Switch:** Fixed the "flashing" notification by preventing transition to the Tactical menu while updates are active.
+          - **HUD Editor Multi-Control:** Drag-selection box for moving multiple modules and pixel-perfect alignment outlines.
         files: |
           ${{ steps.artifact.outputs.DIST_JAR }}
           ${{ steps.artifact.outputs.INSTALLER_JAR }}

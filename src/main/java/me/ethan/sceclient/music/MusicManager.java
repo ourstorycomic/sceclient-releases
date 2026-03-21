@@ -175,8 +175,10 @@ public final class MusicManager {
                 if (finalId.contains("list=") && finalId.startsWith("http")) {
                     statusMessage = "Loading playlist\u2026";
                     if (guiCbFinal != null) guiCbFinal.accept(statusMessage);
+                    // Sanitize list ID (handles &list=XXX, ?list=XXX, and trailing anchors)
                     String listId = null;
-                    for (String seg : finalId.replace("?", "&").split("&")) {
+                    String cleanUrl = finalId.replace("?", "&").split("#")[0];
+                    for (String seg : cleanUrl.split("&")) {
                         if (seg.startsWith("list=")) { listId = seg.substring(5); break; }
                     }
                     String playlistUrl = (listId != null)
@@ -184,22 +186,51 @@ public final class MusicManager {
                             : finalId;
                     java.util.List<String> urls = YtDlpHelper.getSearchIds(playlistUrl, 50);
                     if (!urls.isEmpty()) {
+                        System.out.println("[MusicManager] Playlist enumeration found " + urls.size() + " tracks");
                         statusMessage = "Found " + urls.size() + " tracks\u2026";
                         if (guiCbFinal != null) guiCbFinal.accept(statusMessage);
+                        
                         // Track 0: resolve in this thread – guaranteed first in queue
+                        System.out.println("[MusicManager] Loading first track: " + urls.get(0));
                         resolveAndQueueSingle(urls.get(0), guiCbFinal);
+                        System.out.println("[MusicManager] First track loaded, queue size: " + scheduler.queue.size());
+                        
+                        // Handle potential resolution/queueing failures per-track
                         if (urls.size() > 1) {
-                            final java.util.List<String> rest =
-                                    new java.util.ArrayList<>(urls.subList(1, urls.size()));
+                            System.out.println("[MusicManager] Starting background loader for remaining " + (urls.size() - 1) + " tracks...");
+                            final java.util.List<String> rest = new java.util.ArrayList<>(urls.subList(1, urls.size()));
                             Thread loader = new Thread(() -> {
-                                for (String u : rest) resolveAndQueueSingle(u, guiCbFinal);
+                                try {
+                                    System.out.println("[MusicManager] Background loader started for " + rest.size() + " tracks");
+                                    int count = 1;
+                                    for (String u : rest) {
+                                        System.out.println("[MusicManager] Playlist loader: Processing track " + (count + 1) + "/" + urls.size() + ": " + u);
+                                        resolveAndQueueSingle(u, guiCbFinal);
+                                        System.out.println("[MusicManager] Track " + (count + 1) + " processed, queue size now: " + scheduler.queue.size());
+                                        count++;
+                                    }
+                                    System.out.println("[MusicManager] Playlist loader: All " + rest.size() + " extra tracks processed. Final queue size: " + scheduler.queue.size());
+                                } catch (Exception e) {
+                                    System.err.println("[MusicManager] Playlist loader thread crashed: " + e);
+                                    e.printStackTrace();
+                                }
                             }, "YtDlp-PlaylistRest");
                             loader.setDaemon(true);
                             loader.start();
+                            System.out.println("[MusicManager] Background loader thread started");
                         }
                         return;
+                    } else {
+                        // Playlist enumeration thất bại - thử load URL gốc như single track
+                        // Nhưng cảnh báo user
+                        System.err.println("[MusicManager] Playlist enumeration failed for: " + playlistUrl);
+                        statusMessage = "Could not load playlist - loading single track instead";
+                        if (guiCbFinal != null) guiCbFinal.accept(statusMessage);
+                        // Fall through to single-track download below
                     }
-                    // enumeration failed – fall through to single-track download
+                } else {
+                    // Không phải playlist URL, xử lý như single track
+                    System.out.println("[MusicManager] Not a playlist URL, loading as single track");
                 }
 
                 // Show "Downloading..." immediately so the user sees progress
@@ -215,6 +246,7 @@ public final class MusicManager {
                     final java.io.File tempFile = new java.io.File(info.tempFilePath);
                     playerManager.loadItem(info.tempFilePath, new AudioLoadResultHandler() {
                         @Override public void trackLoaded(AudioTrack track) {
+                            System.out.println("[MusicManager] Track resolved and loading: " + info.title);
                             // Store the yt-dlp title for GUI display (keyed by track object)
                             trackTitles.put(track, new String[]{info.title, info.author});
                             scheduler.queue(track);
@@ -273,6 +305,7 @@ public final class MusicManager {
      * Resolves a single YouTube URL via yt-dlp, downloads the audio to a temp
      * file, and queues it for playback.
      * <p>Must be called from a background thread — blocks until yt-dlp finishes.</p>
+     * <p>Sửa: Thêm đồng bộ với timeout ngắn hơn để tránh blocking lâu</p>
      */
     private void resolveAndQueueSingle(String url, Consumer<String> guiCb) {
         statusMessage = "Downloading\u2026";
@@ -283,36 +316,71 @@ public final class MusicManager {
             statusMessage = "Queued: " + info.title;
             if (guiCb != null) guiCb.accept(statusMessage);
             final java.io.File tempFile = new java.io.File(info.tempFilePath);
+            
+            // Sử dụng CountDownLatch với timeout ngắn (5s) để tránh blocking lâu
+            final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            
             playerManager.loadItem(info.tempFilePath, new AudioLoadResultHandler() {
                 @Override public void trackLoaded(AudioTrack track) {
-                    trackTitles.put(track, new String[]{info.title, info.author});
-                    scheduler.queue(track);
-                    long delayMs = (info.durationMs > 0 ? info.durationMs : 600_000L) + 30_000L;
-                    Thread cleaner = new Thread(() -> {
-                        try { Thread.sleep(delayMs); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-                        if (tempFile.exists()) tempFile.delete();
-                    }, "YtDlp-TempClean");
-                    cleaner.setDaemon(true); cleaner.start();
+                    try {
+                        System.out.println("[MusicManager] Track loaded and queued: " + info.title);
+                        trackTitles.put(track, new String[]{info.title, info.author});
+                        scheduler.queue(track);
+                        long delayMs = (info.durationMs > 0 ? info.durationMs : 600_000L) + 30_000L;
+                        Thread cleaner = new Thread(() -> {
+                            try { Thread.sleep(delayMs); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                            if (tempFile.exists()) tempFile.delete();
+                        }, "YtDlp-TempClean");
+                        cleaner.setDaemon(true); cleaner.start();
+                    } finally {
+                        latch.countDown();
+                    }
                 }
                 @Override public void playlistLoaded(AudioPlaylist pl) {
-                    if (!pl.getTracks().isEmpty()) {
-                        AudioTrack t = pl.getTracks().get(0);
-                        trackTitles.put(t, new String[]{info.title, info.author});
-                        scheduler.queue(t);
+                    try {
+                        if (!pl.getTracks().isEmpty()) {
+                            AudioTrack t = pl.getTracks().get(0);
+                            System.out.println("[MusicManager] Playlist track loaded and queued: " + info.title);
+                            trackTitles.put(t, new String[]{info.title, info.author});
+                            scheduler.queue(t);
+                        }
+                    } finally {
+                        latch.countDown();
                     }
                 }
                 @Override public void noMatches() {
-                    statusMessage = "No stream found for: " + info.title;
-                    if (guiCb != null) guiCb.accept(statusMessage);
-                    tempFile.delete();
+                    try {
+                        System.err.println("[MusicManager] No stream found for: " + info.title);
+                        statusMessage = "No stream found for: " + info.title;
+                        if (guiCb != null) guiCb.accept(statusMessage);
+                        tempFile.delete();
+                    } finally {
+                        latch.countDown();
+                    }
                 }
                 @Override public void loadFailed(FriendlyException e) {
-                    statusMessage = "Stream load failed: " + e.getMessage();
-                    if (guiCb != null) guiCb.accept(statusMessage);
-                    tempFile.delete();
+                    try {
+                        System.err.println("[MusicManager] Stream load failed: " + info.title + " - " + e.getMessage());
+                        statusMessage = "Stream load failed: " + e.getMessage();
+                        if (guiCb != null) guiCb.accept(statusMessage);
+                        tempFile.delete();
+                    } finally {
+                        latch.countDown();
+                    }
                 }
             });
+            
+            // Đợi track load xong (timeout 5s thay vì 30s)
+            try {
+                if (!latch.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                    System.err.println("[MusicManager] Timeout (5s) waiting for track: " + info.title);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.err.println("[MusicManager] Interrupted while loading: " + info.title);
+            }
         } else {
+            System.err.println("[MusicManager] yt-dlp failed to resolve: " + url);
             statusMessage = YtDlpHelper.isAvailable()
                     ? "YouTube download failed. Try another URL."
                     : "YouTube needs yt-dlp. Get it: github.com/yt-dlp/yt-dlp";
@@ -908,10 +976,9 @@ public final class MusicManager {
 
     /** True for URLs or search queries that should be resolved via yt-dlp. */
     private static boolean isYouTubeIdentifier(String id) {
-        return id.startsWith("https://www.youtube.com/")
-                || id.startsWith("https://youtu.be/")
-                || id.startsWith("http://www.youtube.com/")
-                || id.startsWith("http://youtu.be/")
-                || id.startsWith("ytsearch:");
+        String low = id.toLowerCase();
+        return low.contains("youtube.com/")
+                || low.contains("youtu.be/")
+                || low.startsWith("ytsearch:");
     }
 }

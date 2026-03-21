@@ -36,6 +36,9 @@ public class MixinGuiNewChat {
                 me.ethan.sceclient.features.modules.TeamHealthModule.onChatMessage(plain);
                 me.ethan.sceclient.utils.KillTracker.onChatMessage(plain);
                 me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.onChatMessage(plain);
+                if (me.ethan.sceclient.features.modules.TriggerSoundModule.INSTANCE != null) {
+                    me.ethan.sceclient.features.modules.TriggerSoundModule.INSTANCE.onChatMessage(plain);
+                }
             } else {
                 LOGGER.info("[TacticalKill] Chat empty or null");
             }

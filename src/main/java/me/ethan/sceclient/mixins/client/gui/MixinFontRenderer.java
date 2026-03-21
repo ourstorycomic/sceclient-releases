@@ -13,6 +13,7 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "drawString(Ljava/lang/String;FFIZ)I", at = @At("HEAD"), cancellable = true)
     private void onDrawString(String text, float x, float y, int color, boolean dropShadow, CallbackInfoReturnable<Integer> cir) {
+        if (Client.ignoreCustomFont) return;
         if (Client.globalRenderer != null && SettingsManager.INSTANCE.improvedFontRenderer.getBoolean()) {
             if (dropShadow) {
                 cir.setReturnValue(Client.globalRenderer.drawStringWithShadow(text, x, y, color));
@@ -24,6 +25,7 @@ public abstract class MixinFontRenderer {
 
     @Inject(method = "getStringWidth", at = @At("HEAD"), cancellable = true)
     private void onGetStringWidth(String text, CallbackInfoReturnable<Integer> cir) {
+        if (Client.ignoreCustomFont) return;
         if (Client.globalRenderer != null && SettingsManager.INSTANCE.improvedFontRenderer.getBoolean()) {
             cir.setReturnValue((int) Client.globalRenderer.getWidth(text));
         }

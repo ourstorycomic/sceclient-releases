@@ -19,7 +19,7 @@ public class BlockOverlayModule extends Module
     public final Setting fillColor;
     
     public BlockOverlayModule() {
-        super("Block Overlay", 14);
+        super("Block Overlay", Category.RENDER, 14);
         new Setting(this, "Outline Options");
         this.outlineColor = new Setting(this, "Color").setDefault(new Color(0, 0, 0, 100).getRGB(), 0);
         this.outlineWidth = new Setting(this, "Width").setDefault(2.0f).setRange(0.5f, 5.0f, 0.5f);

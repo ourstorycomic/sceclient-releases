@@ -15,11 +15,16 @@ public class TNTTimerModule extends Module {
     public final Setting colorMode;
 
     public TNTTimerModule() {
-        super("TNT Timer");
+        super("TNT Timer", Category.COMBAT);
         new Setting(this, "Display Options");
         this.shadow    = new Setting(this, "Shadow").setDefault(true);
         this.colorMode = new Setting(this, "Color Mode").setDefault(0).setRange("Dynamic", "White");
         TNTTimerModule.INSTANCE = this;
+    }
+
+    @Override
+    public net.minecraft.util.ResourceLocation getIcon() {
+        return new net.minecraft.util.ResourceLocation("sceclient/icons/modules/tnttimer.png");
     }
 
     /**

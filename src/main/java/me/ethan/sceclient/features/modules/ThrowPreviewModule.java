@@ -46,7 +46,7 @@ public class ThrowPreviewModule extends Module {
     private static final int SIM_TICKS = 120;
 
     public ThrowPreviewModule() {
-        super("Throw Preview");
+        super("Throw Preview", Category.COMBAT);
 
         new Setting(this, "Show For");
         this.showBow        = new Setting(this, "Bow").setDefault(true);
@@ -235,64 +235,81 @@ public class ThrowPreviewModule extends Module {
         RenderManager rm = mc.getRenderManager();
 
         GlStateManager.pushMatrix();
-        GL11.glLoadIdentity();
-        GlStateManager.rotate(rm.playerViewX, 1.0f, 0.0f, 0.0f);
-        GlStateManager.rotate(rm.playerViewY + 180.0f, 0.0f, 1.0f, 0.0f);
+        try {
+            // We NO LONGER use glLoadIdentity() because it clears the world camera matrix.
+            // Instead, we just translate relative to the current camera position.
+            // (onRenderWorld is called after camera setup).
+            
+            GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+            
+            GlStateManager.disableTexture2D();
+            GlStateManager.disableLighting();
+            GlStateManager.enableBlend();
+            GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GlStateManager.depthMask(false);
+            GlStateManager.enableDepth();
+            GlStateManager.disableCull();
+            GL11.glEnable(GL11.GL_LINE_SMOOTH);
+            GL11.glHint(GL11.GL_LINE_SMOOTH_HINT, GL11.GL_NICEST);
 
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_LINE_BIT);
-        
-        GlStateManager.disableTexture2D();
-        GlStateManager.disableLighting();
-        GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GlStateManager.depthMask(false);
-        GlStateManager.enableDepth();
-        GlStateManager.disableCull();
-        GL11.glEnable(GL11.GL_LINE_SMOOTH);
-        GL11.glHint(GL11.GL_LINE_SMOOTH_HINT, GL11.GL_NICEST);
-
-        GL11.glLineWidth(3.0f);
-        GL11.glBegin(GL11.GL_LINE_STRIP);
-        for (int i = 0; i < nPts; i++) {
-            float prog  = (float) i / (nPts - 1);       
-            float alpha = 1.0f - prog * 0.72f;          
-            GlStateManager.color(1.0f, 0.08f + prog * 0.08f, 0.08f, alpha);
-            // Render perfectly aligned to camera
-            GL11.glVertex3d(pts[i * 3] - renderX, pts[i * 3 + 1] - renderY, pts[i * 3 + 2] - renderZ);
-        }
-        GL11.glEnd();
-
-        if (hitVec != null && hitFace != null) {
-            double hx = hitVec[0] - renderX;
-            double hy = hitVec[1] - renderY;
-            double hz = hitVec[2] - renderZ;
-            final double HS  = 0.505;   
-            final double NUD = 0.002;   
-
-            GL11.glBegin(GL11.GL_QUADS);
-            GlStateManager.color(1.0f, 0.18f, 0.18f, 0.35f);
-            renderFaceQuad(hx, hy, hz, HS, NUD, hitFace);
+            GL11.glLineWidth(3.0f);
+            GL11.glBegin(GL11.GL_LINE_STRIP);
+            for (int i = 0; i < nPts; i++) {
+                float prog  = (float) i / (nPts - 1);       
+                float alpha = 1.0f - prog * 0.72f;          
+                GlStateManager.color(1.0f, 0.08f + prog * 0.08f, 0.08f, alpha);
+                // Render perfectly aligned to camera
+                GL11.glVertex3d(pts[i * 3] - renderX, pts[i * 3 + 1] - renderY, pts[i * 3 + 2] - renderZ);
+            }
             GL11.glEnd();
 
-            GL11.glLineWidth(1.5f);
-            GL11.glBegin(GL11.GL_LINE_LOOP);
-            GlStateManager.color(1.0f, 0.30f, 0.30f, 0.90f);
-            renderFaceQuad(hx, hy, hz, HS, NUD, hitFace);
-            GL11.glEnd();
-        }
+            if (hitVec != null && hitFace != null) {
+                double hx = hitVec[0] - renderX;
+                double hy = hitVec[1] - renderY;
+                double hz = hitVec[2] - renderZ;
+                final double HS  = 0.505;   
+                final double NUD = 0.002;   
 
-        // ── 4. PREVENT GL LEAK (RED SCREEN FIX) ────────────────────────────────
-        GlStateManager.resetColor();
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        
-        GL11.glPopAttrib();
-        GlStateManager.enableCull();
-        GlStateManager.enableDepth();
-        GlStateManager.depthMask(true);
-        GlStateManager.enableLighting();
-        GlStateManager.enableTexture2D();
-        GlStateManager.popMatrix();
+                GL11.glBegin(GL11.GL_QUADS);
+                GlStateManager.color(1.0f, 0.18f, 0.18f, 0.35f);
+                renderFaceQuad(hx, hy, hz, HS, NUD, hitFace);
+                GL11.glEnd();
+
+                GL11.glLineWidth(1.5f);
+                GL11.glBegin(GL11.GL_LINE_LOOP);
+                GlStateManager.color(1.0f, 0.30f, 0.30f, 0.90f);
+                renderFaceQuad(hx, hy, hz, HS, NUD, hitFace);
+                GL11.glEnd();
+            }
+        } finally {
+            // ── 4. PREVENT GL LEAK (RED SCREEN FIX) ────────────────────────────────
+            // Reset tất cả GL states về mặc định
+            GL11.glPopAttrib();
+            
+            // Reset màu về trắng
+            GlStateManager.resetColor();
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            
+            // Bật lại các states cần thiết cho rendering bình thường
+            GlStateManager.enableCull();
+            GlStateManager.enableDepth();
+            GlStateManager.depthMask(true);
+            GlStateManager.enableLighting();
+            GlStateManager.enableTexture2D();
+            
+            // Tắt blend và line smooth
+            GlStateManager.disableBlend();
+            GL11.glDisable(GL11.GL_LINE_SMOOTH);
+            
+            // Reset blend function về mặc định
+            GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            
+            // Reset line width về mặc định
+            GL11.glLineWidth(1.0f);
+            
+            GlStateManager.popMatrix();
+        }
     }
 
     private static void renderFaceQuad(double hx, double hy, double hz,

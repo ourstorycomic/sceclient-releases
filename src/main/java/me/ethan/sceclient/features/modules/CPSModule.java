@@ -40,4 +40,9 @@ public class CPSModule extends DefaultModuleRenderer
     public String getFormat() {
         return "[%value% CPS]";
     }
+
+    @Override
+    public net.minecraft.util.ResourceLocation getIcon() {
+        return new net.minecraft.util.ResourceLocation("sceclient/icons/modules/cpsdisplay.png");
+    }
 }

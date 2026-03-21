@@ -23,7 +23,7 @@ public class CustomFontRenderer
 {
     private static final Pattern COLOR_CODE_PATTERN;
     private final int[] colorCodes;
-    protected CharData[] charData = new CharData[256];
+    protected CharData[] charData = new CharData[8192];
     protected Font font;
     protected boolean antiAlias;
     protected boolean fractionalMetrics;
@@ -151,6 +151,8 @@ public class CustomFontRenderer
 
         for (int i = 0; i < chars.length; i++) {
             char ch = (char) i;
+            if (!font.canDisplay(ch) && i > 255) continue; // Optimization: skip empty glyphs but keep basic ASCII
+
             CharData charData = new CharData();
             Rectangle2D dimensions = fontMetrics.getStringBounds(String.valueOf(ch), g);
             
@@ -217,6 +219,9 @@ public class CustomFontRenderer
             drawColor |= 0xFF000000;
         }
         
+        // Ensure white base color before drawing to prevent leftover tinting
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        
         // 4. Draw Method: Scale down the massive texture
         GlStateManager.pushMatrix();
         GlStateManager.scale(this.drawScale, this.drawScale, 1.0f);
@@ -224,7 +229,6 @@ public class CustomFontRenderer
         // Adjust coordinates to local high-res space
         x /= this.drawScale;
         y /= this.drawScale;
-        // Center vertically based on actual font height vs line height
         
         float startX = x;
         
@@ -251,7 +255,7 @@ public class CustomFontRenderer
                     GlStateManager.bindTexture(this.texID);
                 }
                 i++;
-            } else if (c < charData.length && c >= 0) {
+            } else if (c < charData.length && c >= 0 && charData[c] != null) {
                 GL11.glBegin(GL11.GL_TRIANGLES);
                 drawChar(charData, c, x, y);
                 GL11.glEnd();
@@ -260,6 +264,7 @@ public class CustomFontRenderer
         }
         
         GlStateManager.popMatrix();
+        GlStateManager.color(1f, 1f, 1f, 1f);
         return (int) ((x - startX) * this.drawScale);
     }
 
@@ -272,7 +277,10 @@ public class CustomFontRenderer
     }
     
     public int drawStringWithShadow(final String text, final float x, final float y, final int color) {
-        this.drawString(StringUtils.stripControlCodes(text), x + 0.5f, y + 0.5f, 0);
+        // Correct shadow color: Black with alpha. If primary color has alpha, use half of it.
+        int alpha = (color >> 24 & 0xFF);
+        int shadowColor = (alpha / 4 << 24); // Dark shadow
+        this.drawString(text, x + 0.6f, y + 0.6f, shadowColor);
         return this.drawString(text, x, y, color);
     }
     
@@ -294,9 +302,16 @@ public class CustomFontRenderer
     }
     
     public float getWidth(final String text) {
+        if (text == null) return 0;
         float width = 0;
-        for (char c : text.toCharArray()) {
-            if (c < charData.length && c >= 0) {
+        char[] chars = text.toCharArray();
+        for (int i = 0; i < chars.length; i++) {
+            char c = chars[i];
+            if (c == '\u00A7' && i + 1 < chars.length) {
+                i++; // Skip formatting code
+                continue;
+            }
+            if (c < charData.length && c >= 0 && charData[c] != null) {
                 width += charData[c].width - 8;
             }
         }

@@ -2,13 +2,22 @@ package me.ethan.sceclient.mixins.client.renderer.entity;
 
 import me.ethan.sceclient.config.ModuleConfig;
 import me.ethan.sceclient.features.modules.ItemPhysicsModule;
+import me.ethan.sceclient.features.modules.ItemHighlightModule;
+import me.ethan.sceclient.utils.WorldBillboardRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.entity.RenderEntityItem;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.resources.model.IBakedModel;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
@@ -70,7 +79,6 @@ public class MixinRenderEntityItem {
         // On ground: no tilt (item rests flat).
         // In the air: tumble based on entity age so speed is consistent
         //             regardless of frame rate (uses partialTicks for sub-tick smoothness).
-        float time = partialTicks + entity.worldObj.getTotalWorldTime();
         if (entity.onGround) { 
             entity.rotationPitch = 0.0f;
         } else {
@@ -142,6 +150,63 @@ public class MixinRenderEntityItem {
         mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
         mc.getTextureManager().getTexture(TextureMap.locationBlocksTexture)
                 .restoreLastBlurMipmap();
+
+    }
+
+    @Inject(
+        method = "doRender(Lnet/minecraft/entity/item/EntityItem;DDDFF)V",
+        at = @At("TAIL"),
+        remap = false
+    )
+    private void injectFloatingLabelHighlight(EntityItem entity, double x, double y, double z,
+                                             float entityYaw, float partialTicks, CallbackInfo ci) {
+        // Old world-label logic removed from here and moved to MixinEntityRenderer + ItemHighlightModule
+        // for better distance and less matrix clobber.
+    }
+
+    // world-label logic removed from here and moved to MixinEntityRenderer + ItemHighlightModule
+
+    /** Renders a floating name tag above the item. */
+    private void renderHoverLabel(EntityItem entity, ItemStack stack, double x, double y, double z) {
+        Minecraft mc = Minecraft.getMinecraft();
+        String name = stack.getDisplayName();
+        if (stack.stackSize > 1) name = name + " x" + stack.stackSize;
+
+        net.minecraft.client.gui.FontRenderer fr = mc.fontRendererObj;
+        float s = 0.02f;
+        
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float)x, (float)y + 0.5f, (float)z);
+        GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(mc.getRenderManager().playerViewX, 1.0F, 0.0F, 0.0F);
+        GlStateManager.scale(-s, -s, s);
+        GlStateManager.disableLighting();
+        GlStateManager.depthMask(false);
+        GlStateManager.disableDepth();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+
+        int width = fr.getStringWidth(name) / 2;
+        GlStateManager.disableTexture2D();
+        net.minecraft.client.renderer.Tessellator tessellator = net.minecraft.client.renderer.Tessellator.getInstance();
+        net.minecraft.client.renderer.WorldRenderer worldrenderer = tessellator.getWorldRenderer();
+        worldrenderer.begin(7, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_COLOR);
+        worldrenderer.pos(-width - 1, -1, 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+        worldrenderer.pos(-width - 1, 8, 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+        worldrenderer.pos(width + 1, 8, 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+        worldrenderer.pos(width + 1, -1, 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+        tessellator.draw();
+        GlStateManager.enableTexture2D();
+        
+        fr.drawString(name, -width, 0, 553648127);
+        GlStateManager.enableDepth();
+        GlStateManager.depthMask(true);
+        fr.drawString(name, -width, 0, -1);
+        GlStateManager.enableLighting();
+        GlStateManager.disableBlend();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.popMatrix();
     }
 
     /** Mirror of Hyperium's getModelCount — determines how many item copies to draw. */

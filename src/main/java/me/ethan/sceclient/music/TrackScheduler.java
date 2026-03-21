@@ -94,6 +94,8 @@ public class TrackScheduler extends AudioEventAdapter {
         notify(msg);
         System.err.println("[MusicManager] Track exception on '" + track.getInfo().title + "': " + exception.getMessage());
         exception.printStackTrace();
+        // Auto-skip to next track on error so the playlist doesn't stop
+        nextTrack();
     }
 
     @Override

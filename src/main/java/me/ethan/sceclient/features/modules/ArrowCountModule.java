@@ -14,7 +14,8 @@ public class ArrowCountModule extends IModuleRenderer {
 
     public final Setting onlyHoldingBow;
     public final Setting shadow;
-    public final Setting color;
+    public final Setting labelColor;
+    public final Setting countColor;
 
     private int cachedWidth = 60;
     private int cachedHeight = 10;
@@ -24,7 +25,8 @@ public class ArrowCountModule extends IModuleRenderer {
         new Setting(this, "Visibility");
         this.onlyHoldingBow = new Setting(this, "Only Holding Bow").setDefault(true);
         this.shadow = new Setting(this, "Text Shadow").setDefault(true);
-        this.color = new Setting(this, "Text Color").setDefault(new Color(255, 255, 255).getRGB(), 0);
+        this.labelColor = new Setting(this, "Label Color").setDefault(new Color(170, 170, 170).getRGB(), 0); // Gray
+        this.countColor = new Setting(this, "Value Color").setDefault(new Color(255, 255, 85).getRGB(), 0);   // Yellow
         ArrowCountModule.INSTANCE = this;
     }
 
@@ -59,14 +61,21 @@ public class ArrowCountModule extends IModuleRenderer {
             }
         }
 
-        String text = "\u00a77Arrows: \u00a7e" + arrowCount;
-        cachedWidth = mc.fontRendererObj.getStringWidth(text);
+        String labelText = "Arrows: ";
+        String valueText = String.valueOf(arrowCount);
+        
+        int labelWidth = mc.fontRendererObj.getStringWidth(labelText);
+        int valueWidth = mc.fontRendererObj.getStringWidth(valueText);
+        
+        cachedWidth = labelWidth + valueWidth;
         cachedHeight = mc.fontRendererObj.FONT_HEIGHT;
 
         if (shadow.getBoolean()) {
-            mc.fontRendererObj.drawStringWithShadow(text, x, y, color.getColor());
+            mc.fontRendererObj.drawStringWithShadow(labelText, x, y, labelColor.getColor());
+            mc.fontRendererObj.drawStringWithShadow(valueText, x + labelWidth, y, countColor.getColor());
         } else {
-            mc.fontRendererObj.drawString(text, (int)x, (int)y, color.getColor());
+            mc.fontRendererObj.drawString(labelText, (int)x, (int)y, labelColor.getColor());
+            mc.fontRendererObj.drawString(valueText, (int)x + labelWidth, (int)y, countColor.getColor());
         }
     }
 }

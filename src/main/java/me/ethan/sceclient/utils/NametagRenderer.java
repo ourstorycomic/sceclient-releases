@@ -96,8 +96,10 @@ public class NametagRenderer
                         ? mc.thePlayer.getDisplayName().getFormattedText()
                         : mc.thePlayer.getCustomNameTag());
                         
-        int elo = KillTracker.getElo(mc.thePlayer.getName());
-        displayName = displayName + " \u00a7b[" + elo + " ELO]";
+        if (SettingsManager.INSTANCE.showEloInTab.getBoolean()) {
+            int elo = KillTracker.getElo(mc.thePlayer.getName());
+            displayName = displayName + " \u00a7b[" + elo + " ELO]";
+        }
         
         final Scoreboard scoreboard = mc.thePlayer.getWorldScoreboard();
         final ScoreObjective scoreobjective = scoreboard.getObjectiveInDisplaySlot(2);

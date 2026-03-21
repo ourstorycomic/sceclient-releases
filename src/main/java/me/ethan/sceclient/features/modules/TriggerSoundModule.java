@@ -92,7 +92,7 @@ public class TriggerSoundModule extends IModuleRenderer {
     private long lastProjectileAlertTime = 0L;
 
     public TriggerSoundModule() {
-        super("Command Center");
+        super("Command Center", Category.COMBAT);
 
         new Setting(this, "Alerts");
         this.alertGreeting     = new Setting(this, "Greeting").setDefault(true);
@@ -343,19 +343,37 @@ public class TriggerSoundModule extends IModuleRenderer {
     // ── Chat / Event detection ────────────────────────────────────────────────
     public void onChatMessage(String msg) {
         if (msg == null || !ModuleConfig.INSTANCE.isEnabled(this)) return;
-        String lower = msg.toLowerCase();
+        
+        // Strip formatting codes before matching
+        String plain = net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(msg);
+        String lower = plain.toLowerCase().trim();
         
         Minecraft mc = Minecraft.getMinecraft();
         String myName = (mc.getSession() != null) ? mc.getSession().getUsername().toLowerCase() : "";
 
+        // DEBUG: Capture all chat messages in Bedwars to help identify the exact phrase
+        if (isBedwars()) {
+            System.out.println("[TriggerSoundModule] [DEBUG] Chat: [" + plain + "]");
+        }
+
         // Bed lost detection
-        if (lower.contains("your bed was destroyed") || lower.contains("giường của bạn đã bị phá hủy") 
-            || lower.contains("giường của bạn đã bị đập")) {
+        if (lower.contains("your bed was destroyed") 
+            || lower.contains("giường của bạn đã bị phá hủy") 
+            || lower.contains("giường của bạn đã bị phá bởi")
+            || lower.contains("giường của bạn đã bị đập")
+            || lower.contains("giường của bạn đã bị")) { // Broad catch-all for Vietnamese Bed Lost
+            
+            System.out.println("[TriggerSoundModule] [DEBUG] Bed Lost Match Found!");
             if (alertBedLost.getBoolean()) trigger("bed lost sound.wav");
         }
         
-        // Final kill / Area secured
-        if (lower.contains("final kill") && !myName.isEmpty() && (lower.contains("by " + myName) || lower.contains("bởi " + myName))) {
+        // Final kill / Area secured / Team Elimination
+        boolean isFinalKill = lower.contains("final kill");
+        boolean killedByMe = !myName.isEmpty() && (lower.contains("by " + myName) || lower.contains("bởi " + myName));
+        boolean teamEliminated = lower.contains("elimination >") && lower.contains("bị loại khỏi trận đấu");
+
+        if ((isFinalKill && killedByMe) || (teamEliminated && isBedwars())) {
+            System.out.println("[TriggerSoundModule] [DEBUG] Area Secured Match Found!");
             if (alertAreaSecured.getBoolean()) trigger("Area secured.wav");
         }
     }

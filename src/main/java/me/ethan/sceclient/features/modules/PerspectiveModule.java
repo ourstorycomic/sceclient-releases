@@ -39,7 +39,8 @@ public class PerspectiveModule extends Module
     private boolean sideWasDown;
 
     public PerspectiveModule() {
-        super("Perspective", 22);
+        super("Perspective", Category.COMBAT);
+        INSTANCE = this;
         new Setting(this, "Freelook Options");
         this.freelook     = new Setting(this, "Keybind", "freelook.keybind").setDefault(new KeyBinding(47));
         this.freelookView = new Setting(this, "View", "freelook.view").setDefault(0).setRange("Behind", "In Front", "Side");

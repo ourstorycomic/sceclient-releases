@@ -76,7 +76,7 @@ public class TeamHealthModule extends IModuleRenderer {
     }
 
     public TeamHealthModule() {
-        super("Team Health", 12);
+        super("Team Health", Category.COMBAT, 12);
         new Setting(this, "Display");
         this.shadow          = new Setting(this, "Text Shadow").setDefault(false);
         this.showSelf        = new Setting(this, "Show Self").setDefault(false);

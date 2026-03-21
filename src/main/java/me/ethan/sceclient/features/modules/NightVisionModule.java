@@ -55,7 +55,7 @@ public class NightVisionModule extends Module {
     private static final Random RAND = new Random();
 
     public NightVisionModule() {
-        super("Night Vision");
+        super("Night Vision", Category.RENDER);
         INSTANCE = this;
 
         new Setting(this, "NVG Options");

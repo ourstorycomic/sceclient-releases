@@ -24,7 +24,7 @@ public class EnchantDisplayModule extends Module {
     public final Setting opacity;
 
     public EnchantDisplayModule() {
-        super("Enchant Display");
+        super("Enchant Display", Category.RENDER);
         this.mode      = new Setting(this, "Mode")
                              .setDefault(0)
                              .setRange("Hide", "Custom Color", "Rainbow");

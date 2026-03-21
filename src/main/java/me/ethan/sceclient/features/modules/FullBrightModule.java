@@ -10,7 +10,7 @@ public class FullBrightModule extends Module {
     private boolean wasEnabled = false;
 
     public FullBrightModule() {
-        super("Full Bright", Module.Category.UTILITY);
+        super("Full Bright", Module.Category.RENDER);
         FullBrightModule.INSTANCE = this;
     }
 

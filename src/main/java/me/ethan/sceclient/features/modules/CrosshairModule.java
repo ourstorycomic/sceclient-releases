@@ -34,7 +34,7 @@ public class CrosshairModule extends Module
     public boolean[][] customPattern = new boolean[5][5];
     
     public CrosshairModule() {
-        super("Crosshair");
+        super("Crosshair", Category.COMBAT);
         new Setting(this, "Style Options");
         this.crosshair = new Setting(this, "Mode").setDefault(0).setRange("Vanilla", "Cross", "Circle", "Arrow", "Custom");
         this.color = new Setting(this, "Color").setDefault(new Color(255, 255, 255, 255).getRGB(), 0);

@@ -3,12 +3,14 @@ package me.ethan.sceclient.cosmetics.gui;
 import me.ethan.sceclient.cosmetics.CosmeticManager;
 import me.ethan.sceclient.gui.settings.GuiSceBase;
 import me.ethan.sceclient.gui.utils.GLRectUtils;
+import me.ethan.sceclient.gui.GuiScrolling;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.entity.EntityLivingBase;
-import org.lwjgl.input.Mouse;
+import net.minecraft.util.MathHelper;
 import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,11 +24,7 @@ public class GuiCosmetics extends GuiSceBase {
     }
     public GuiCosmetics() { this(null); }
 
-    // Scroll & Accordion state
-    private int scrollY = 0;
-    private int maxScrollY = 0;
-    
-    // Group indexes: 0=Clothes, 1=Vests, 2=Masks, 3=Backpacks, 4=Animations
+    // Accordion state
     private boolean[] expanded = {true, false, false, false, false};
     
     // Tracks which element type was clicked last (for determining back view)
@@ -34,7 +32,9 @@ public class GuiCosmetics extends GuiSceBase {
 
     @Override
     protected void initContent() {
-        this.scrollY = 0;
+        int scrollBottom = this.startY + this.windowHeight - this.padding;
+        int sbX = this.startX + this.windowWidth - 6;
+        this.registerScroll(new Scroll(this.width, this.height, this.contentStartY + 25, scrollBottom, sbX));
     }
 
     @Override
@@ -52,7 +52,7 @@ public class GuiCosmetics extends GuiSceBase {
         int listX = this.contentStartX;
         int previewX = this.contentStartX + listWidth + 10;
         
-        // --- 1. Draw Player Preview (Right Side) - Offset by 25px ---
+        // --- 1. Draw Player Preview (Right Side) ---
         int prYOffset = 25;
         GLRectUtils.drawRoundedRect(previewX, this.contentStartY + prYOffset, previewX + previewWidth, this.contentStartY + this.contentHeight, 5f, new Color(0, 0, 0, 40).getRGB());
         
@@ -77,9 +77,9 @@ public class GuiCosmetics extends GuiSceBase {
             }
         }
         
-
-        // --- 2. Draw Accordion List - Offset by 25px ---
-        int startY = this.contentStartY + 25 - this.scrollY;
+        // --- 2. Draw Accordion List ---
+        int sc = (this.scroll != null) ? this.scroll.getAmountScrolled() : 0;
+        int startY = this.contentStartY + 25 - sc;
         int currY = startY;
         
         String[] titles = {"Clothes", "Vests", "Masks", "Backpacks", "Kill Animations"};
@@ -100,42 +100,45 @@ public class GuiCosmetics extends GuiSceBase {
         
         for (int g = 0; g < 5; g++) {
             final String searchTxt = (this.search != null) ? this.search.getText().toLowerCase() : "";
-            
             @SuppressWarnings("unchecked")
             List<CosmeticManager.Cosmetic> list = (List<CosmeticManager.Cosmetic>) lists[g];
             
-            // Lọc danh sách theo search
             List<CosmeticManager.Cosmetic> filteredList = list.stream()
                 .filter(c -> searchTxt.isEmpty() || c.name.toLowerCase().contains(searchTxt))
                 .collect(Collectors.toList());
             
-            if (filteredList.isEmpty() && !searchTxt.isEmpty()) continue; // Ẩn group nếu ko có gì khớp
+            if (filteredList.isEmpty() && !searchTxt.isEmpty()) continue;
 
             CosmeticManager.Cosmetic selected = selecteds[g];
             
             // Draw Group Header
             boolean hHov = mouseX >= listX && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 24;
-            GLRectUtils.drawRoundedRect(listX, currY, listX + listWidth, currY + 24, 4f, hHov ? new Color(255, 255, 255, 30).getRGB() : new Color(255, 255, 255, 15).getRGB());
-            this.mc.fontRendererObj.drawStringWithShadow("\u00A7l" + titles[g].toUpperCase(), listX + 8, currY + 8, Color.WHITE.getRGB());
-            this.mc.fontRendererObj.drawStringWithShadow(expanded[g] ? "-" : "+", listX + listWidth - 14, currY + 8, Color.CYAN.getRGB());
+            if (currY + 24 > this.contentStartY + 25 && currY < this.contentStartY + this.contentHeight) {
+                GLRectUtils.drawRoundedRect(listX, currY, listX + listWidth, currY + 24, 4f, hHov ? new Color(255, 255, 255, 30).getRGB() : new Color(255, 255, 255, 15).getRGB());
+                this.mc.fontRendererObj.drawStringWithShadow("\u00A7l" + titles[g].toUpperCase(), listX + 8, currY + 8, Color.WHITE.getRGB());
+                this.mc.fontRendererObj.drawStringWithShadow(expanded[g] ? "-" : "+", listX + listWidth - 14, currY + 8, Color.CYAN.getRGB());
+            }
             currY += 26;
             
             // Draw Items in Group
-            if (expanded[g] || !searchTxt.isEmpty()) { // Tự động bung nếu search khớp
+            if (expanded[g] || !searchTxt.isEmpty()) {
                 for (int i = 0; i < filteredList.size(); i++) {
                     CosmeticManager.Cosmetic c = filteredList.get(i);
                     boolean sHov = mouseX >= listX + 10 && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 18;
                     boolean sSel = (c == selected);
-                    drawCosmeticItem(listX + 10, currY, listWidth - 10, 18, c.name, sSel, sHov);
+                    if (currY + 18 > this.contentStartY + 25 && currY < this.contentStartY + this.contentHeight) {
+                        drawCosmeticItem(listX + 10, currY, listWidth - 10, 18, c.name, sSel, sHov);
+                    }
                     currY += 20;
                 }
                 currY += 5;
             }
         }
         
-        // Calculate max scroll
-        int totalHeight = currY - startY;
-        this.maxScrollY = Math.max(0, totalHeight - (this.contentHeight - 25) + 20);
+        // Update total height for scroll
+        if (this.scroll instanceof Scroll) {
+            ((Scroll)this.scroll).setTotalContentHeight(currY - startY + 20);
+        }
     }
     
     private void drawCosmeticItem(int x, int y, int w, int h, String name, boolean selected, boolean hovered) {
@@ -152,10 +155,10 @@ public class GuiCosmetics extends GuiSceBase {
 
     @Override
     protected void mouseClickedContent(int mouseX, int mouseY, int mouseButton) throws IOException {
+        int sc = (this.scroll != null) ? this.scroll.getAmountScrolled() : 0;
         int listWidth = this.contentWidth / 2 - 10;
         int listX = this.contentStartX;
-        
-        int startY = this.contentStartY + 25 - this.scrollY;
+        int startY = this.contentStartY + 25 - sc;
         int currY = startY;
         
         List<?>[] lists = {
@@ -170,14 +173,12 @@ public class GuiCosmetics extends GuiSceBase {
             final String searchTxt = (this.search != null) ? this.search.getText().toLowerCase() : "";
             @SuppressWarnings("unchecked")
             List<CosmeticManager.Cosmetic> list = (List<CosmeticManager.Cosmetic>) lists[g];
-            
             List<CosmeticManager.Cosmetic> filteredList = list.stream()
                 .filter(c -> searchTxt.isEmpty() || c.name.toLowerCase().contains(searchTxt))
                 .collect(Collectors.toList());
             
             if (filteredList.isEmpty() && !searchTxt.isEmpty()) continue;
 
-            // Group Header Click
             if (mouseX >= listX && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 24) {
                 expanded[g] = !expanded[g];
                 return;
@@ -185,7 +186,6 @@ public class GuiCosmetics extends GuiSceBase {
             currY += 26;
             
             if (expanded[g] || !searchTxt.isEmpty()) {
-                // Click Items
                 for (int i = 0; i < filteredList.size(); i++) {
                     if (mouseX >= listX + 10 && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 18) {
                         setCosmetic(g, filteredList.get(i));
@@ -213,20 +213,14 @@ public class GuiCosmetics extends GuiSceBase {
     
     @Override
     public void handleMouseInput() throws IOException {
-        int wheel = Mouse.getEventDWheel();
         super.handleMouseInput();
-        if (wheel != 0) {
-            int dir = wheel > 0 ? -1 : 1;
-            this.scrollY += dir * 15;
-            this.scrollY = Math.max(0, Math.min(this.scrollY, this.maxScrollY));
-        }
     }
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) throws IOException {
         super.keyTyped(typedChar, keyCode);
         if (this.search != null && this.search.isFocused()) {
-            this.scrollY = 0;
+            if (this.scroll != null) this.scroll.scrollTo(0, false);
         }
     }
 
@@ -251,7 +245,7 @@ public class GuiCosmetics extends GuiSceBase {
         ent.rotationYawHead     = 180.0F;
         ent.prevRotationYawHead = 180.0F;
 
-        net.minecraft.client.Minecraft mc2 = net.minecraft.client.Minecraft.getMinecraft();
+        Minecraft mc2 = Minecraft.getMinecraft();
         mc2.getRenderManager().setPlayerViewY(180.0F);
         mc2.getRenderManager().setRenderShadow(false);
         mc2.getRenderManager().renderEntityWithPosYaw(ent, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F);
@@ -271,5 +265,38 @@ public class GuiCosmetics extends GuiSceBase {
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
         GlStateManager.disableColorMaterial();
         GlStateManager.enableTexture2D();
+    }
+
+    public static class Scroll extends GuiScrolling {
+        private final int sbX;
+        private int contentH;
+
+        public Scroll(int width, int height, int top, int bottom, int sbX) {
+            super(Minecraft.getMinecraft(), width, height, top, bottom, 20);
+            this.sbX = sbX;
+        }
+
+        public void setTotalContentHeight(int h) { this.contentH = h; }
+
+        @Override public int getContentHeight() { return contentH; }
+        @Override public int getScrollBarX() { return sbX; }
+
+        @Override
+        public void drawScroll(int i, int j) {
+            final int maxScroll = this.func_148135_f();
+            if (maxScroll > 0) {
+                int trackH = this.bottom - this.top;
+                int thumbH = MathHelper.clamp_int(trackH * trackH / this.getContentHeight(), 20, trackH - 4);
+                int thumbY = Math.min(Math.max((int) (this.getAmountScrolled() * (trackH - thumbH) / maxScroll) + this.top, this.top), this.bottom - thumbH);
+                GLRectUtils.drawRoundedRect(sbX, this.top, sbX + 4, this.bottom, 2f, new Color(255, 255, 255, 30).getRGB());
+                GLRectUtils.drawRoundedRect(sbX, thumbY, sbX + 4, thumbY + thumbH, 2f, GuiSceBase.getMainColor(200));
+            }
+        }
+
+        @Override protected int getSize() { return 0; }
+        @Override protected void elementClicked(int p0, boolean p1, int p2, int p3) {}
+        @Override protected boolean isSelected(int p0) { return false; }
+        @Override protected void drawBackground() {}
+        @Override protected void drawSlot(int p0, int p1, int p2, int p3, int p4, int p5) {}
     }
 }

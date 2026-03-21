@@ -61,12 +61,14 @@ public final class YtDlpHelper {
 
         java.util.List<String> urls = new java.util.ArrayList<>();
         try {
+            // Thử với --print url để lấy full URLs thay vì chỉ IDs
             ProcessBuilder pb = new ProcessBuilder(
                     exe,
                     "--flat-playlist",
                     "--no-warnings",
                     "--quiet",
-                    "--print", "id",
+                    "--print", "url",
+                    "--playlist-end", String.valueOf(count),
                     query);
             pb.redirectErrorStream(false);
             Process p = pb.start();
@@ -78,24 +80,73 @@ public final class YtDlpHelper {
                     byte[] buf = new byte[512]; while (es.read(buf) != -1) {}
                 } catch (IOException ignored) {}
             }, "yt-dlp-ids-stderr");
-            stderrDrain.setDaemon(true); stderrDrain.start();
+            stderrDrain.setDaemon(true);
+            stderrDrain.start();
 
-            try (BufferedReader r = new BufferedReader(
-                    new InputStreamReader(p.getInputStream(), "UTF-8"))) {
-                String id;
-                while ((id = r.readLine()) != null) {
-                    id = id.trim();
-                    if (!id.isEmpty()) {
-                        urls.add("https://www.youtube.com/watch?v=" + id);
-                        if (urls.size() >= count) break;
-                    }
+            java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), "UTF-8"));
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                System.out.println("[YtDlpHelper] Output line: " + line);
+                if (!line.isEmpty() && line.startsWith("http")) {
+                    urls.add(line);
+                    if (urls.size() >= count) break;
                 }
             }
-            p.waitFor();
+            int exit = p.waitFor();
+            System.out.println("[YtDlpHelper] Exit code: " + exit + ", found " + urls.size() + " URLs.");
+            
+            // Nếu không tìm được gì, thử lại với --print id
+            if (urls.isEmpty() && exit != 0) {
+                System.out.println("[YtDlpHelper] Retrying with --print id...");
+                urls = getSearchIdsWithId(exe, query, count);
+            }
         } catch (Exception e) {
             System.err.println("[MusicManager] getSearchIds error: " + e);
+            e.printStackTrace();
         }
         System.out.println("[MusicManager] getSearchIds: found " + urls.size() + " results for: " + searchQuery);
+        return urls;
+    }
+    
+    private static java.util.List<String> getSearchIdsWithId(String exe, String query, int count) {
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        try {
+            ProcessBuilder pb = new ProcessBuilder(
+                    exe,
+                    "--flat-playlist",
+                    "--no-warnings",
+                    "--quiet",
+                    "--print", "id",
+                    "--playlist-end", String.valueOf(count),
+                    query);
+            pb.redirectErrorStream(false);
+            Process p = pb.start();
+
+            final Process proc = p;
+            Thread stderrDrain = new Thread(() -> {
+                try (InputStream es = proc.getErrorStream()) {
+                    byte[] buf = new byte[512]; while (es.read(buf) != -1) {}
+                } catch (IOException ignored) {}
+            }, "yt-dlp-ids-stderr");
+            stderrDrain.setDaemon(true);
+            stderrDrain.start();
+
+            java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), "UTF-8"));
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                System.out.println("[YtDlpHelper] ID output: " + line);
+                if (!line.isEmpty() && line.length() >= 10 && !line.contains(" ")) {
+                    urls.add("https://www.youtube.com/watch?v=" + line);
+                    if (urls.size() >= count) break;
+                }
+            }
+            int exit = p.waitFor();
+            System.out.println("[YtDlpHelper] ID method exit code: " + exit + ", found " + urls.size() + " IDs.");
+        } catch (Exception e) {
+            System.err.println("[YtDlpHelper] getSearchIdsWithId error: " + e);
+        }
         return urls;
     }
 
@@ -126,10 +177,11 @@ public final class YtDlpHelper {
             File tempDir = new File(System.getProperty("java.io.tmpdir"), "ytdlp_mc");
             tempDir.mkdirs();
 
-            // Use a timestamp so concurrent requests don't collide
+            // Use a timestamp + hash so concurrent requests don't collide
             long ts = System.currentTimeMillis();
-            // Output template: ytdlp_mc/track_TS.%(ext)s  (yt-dlp chooses the extension)
-            String outTemplate = new File(tempDir, "track_" + ts + ".%(ext)s").getAbsolutePath();
+            int hash = identifier.hashCode() & 0xFFFF;
+            // Output template: ytdlp_mc/track_TS_HASH.%(ext)s  (yt-dlp chooses the extension)
+            String outTemplate = new File(tempDir, "track_" + ts + "_" + hash + ".%(ext)s").getAbsolutePath();
 
             // Single yt-dlp invocation:
             //   -f bestaudio    → download best audio stream directly (NO ffmpeg required)

@@ -10,7 +10,7 @@ public class TimeChangerModule extends Module
     public final Setting time;
     
     public TimeChangerModule() {
-        super("Time Changer");
+        super("Time Changer", Category.RENDER);
         new Setting(this, "Time Options");
         this.time = new Setting(this, "Time").setDefault(0).setRange("Vanilla", "Day", "Sunset", "Night");
         TimeChangerModule.INSTANCE = this;

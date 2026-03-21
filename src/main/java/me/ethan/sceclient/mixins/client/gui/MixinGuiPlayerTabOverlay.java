@@ -16,4 +16,13 @@ import me.ethan.sceclient.utils.SceClientDetector;
 
 @Mixin(GuiPlayerTabOverlay.class)
 public abstract class MixinGuiPlayerTabOverlay extends Gui {
+    @Inject(method = "renderPlayerlist", at = @At("HEAD"))
+    private void onRenderPlayerlistHead(int width, net.minecraft.scoreboard.Scoreboard scoreboardIn, net.minecraft.scoreboard.ScoreObjective scoreObjectiveIn, CallbackInfo ci) {
+        Client.ignoreCustomFont = true;
+    }
+
+    @Inject(method = "renderPlayerlist", at = @At("RETURN"))
+    private void onRenderPlayerlistReturn(int width, net.minecraft.scoreboard.Scoreboard scoreboardIn, net.minecraft.scoreboard.ScoreObjective scoreObjectiveIn, CallbackInfo ci) {
+        Client.ignoreCustomFont = false;
+    }
 }

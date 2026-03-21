@@ -37,7 +37,7 @@ public class LeanModule extends Module {
     private boolean hasOrigin = false;
 
     public LeanModule() {
-        super("Lean");
+        super("Lean", Category.COMBAT);
 
         this.keyLeft    = new Setting(this, "Lean Left")
                 .setDefault(new me.ethan.sceclient.utils.KeyBinding(Keyboard.KEY_Q));

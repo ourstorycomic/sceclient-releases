@@ -10,9 +10,6 @@ import net.minecraft.util.*;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
-import net.minecraft.item.ItemBow;
-import net.minecraft.item.ItemStack;
-import net.minecraft.init.Items;
 // Fixed: Sử dụng init.Items chuẩn của 1.8.9
 import me.ethan.sceclient.*;
 import me.ethan.sceclient.config.*;
@@ -37,6 +34,12 @@ public class MixinGuiIngame extends Gui {
     @Inject(method = "renderGameOverlay", at = @At("RETURN"))
     private void renderGameOverlay(float partialTicks, CallbackInfo ci) {
         Client.INSTANCE.onRenderOverlay();
+    }
+
+    @Inject(method = "renderGameOverlay", at = @At("HEAD"))
+    private void onRenderOverlayHead(float partialTicks, CallbackInfo ci) {
+        // We will use specialized exemptions instead of a global flag here for now
+        // to avoid disabling it for everything in the overlay.
     }
 
     @Inject(method = "renderGameOverlay", at = @At("RETURN"))
@@ -112,7 +115,9 @@ public class MixinGuiIngame extends Gui {
      */
     @Overwrite
     protected void renderScoreboard(ScoreObjective objective, ScaledResolution scaledRes) {
-        ScoreboardModule mod = ScoreboardModule.INSTANCE;
+        Client.ignoreCustomFont = true;
+        try {
+            ScoreboardModule mod = ScoreboardModule.INSTANCE;
         boolean custom       = mod != null && ModuleConfig.INSTANCE.isEnabled(mod);
 
         if (custom && mod.hideSidebar.getBoolean()) return;
@@ -147,7 +152,7 @@ public class MixinGuiIngame extends Gui {
 
         int bgColor  = custom ? mod.backgroundColor.getColor() : 0x50000000;
         int bgTitle  = custom ? (mod.backgroundColor.getColor() | 0xFF000000) : 0x60000000;
-        float scale  = (custom && mod.scale != null) ? mod.scale.getFloat() : 1.0f;
+        float scale  = (custom) ? ModuleConfig.INSTANCE.getScale(mod) : 1.0f;
         boolean hideBg  = custom && mod.hideBackground.getBoolean();
         boolean hideNum = custom && mod.hideNumbers.getBoolean();
 
@@ -191,5 +196,8 @@ public class MixinGuiIngame extends Gui {
         }
 
         GlStateManager.popMatrix();
+        } finally {
+            Client.ignoreCustomFont = false;
+        }
     }
 }

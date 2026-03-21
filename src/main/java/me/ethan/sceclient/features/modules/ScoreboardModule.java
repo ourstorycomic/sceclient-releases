@@ -27,7 +27,6 @@ public class ScoreboardModule extends IModuleRenderer {
     public final Setting hideBackground;
     public final Setting hideNumbers;
     public final Setting backgroundColor;
-    public final Setting scale;
 
     // Placeholder size shown in the HUD editor.
     private static final int SB_W = 130;
@@ -42,8 +41,6 @@ public class ScoreboardModule extends IModuleRenderer {
         new Setting(this, "Colors");
         this.backgroundColor = new Setting(this, "BG Color")
                 .setDefault(new Color(0, 0, 0, 100).getRGB(), 0);
-        new Setting(this, "Size");
-        this.scale = new Setting(this, "Scale").setDefault(1.0f).setRange(0.5f, 2.0f, 0.05f);
         // Default: CENTER_RIGHT, matching vanilla scoreboard position.
         // actualX = scaledWidth - 1 (vanilla rightX), actualY = scaledHeight/2 + 45
         // (45 ≈ totalH/3 for a typical 15-entry scoreboard with font-height 9).

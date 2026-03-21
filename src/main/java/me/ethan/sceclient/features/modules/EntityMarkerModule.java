@@ -56,9 +56,9 @@ public class EntityMarkerModule extends Module {
 
     // ------------------------------------------------------------------ init
     public EntityMarkerModule() {
-        super("Entity Marker");
-        INSTANCE    = this;
-        new Setting(this, "Options");
+        super("Entity Marker", Category.COMBAT);
+        INSTANCE = this;
+        new Setting(this, "Appearance");
         markerKey   = new Setting(this, "Mark Key", "entitymarker.key").setDefault(new KeyBinding(50));
         markerColor = new Setting(this, "Color")
                 .setDefault(new Color(255, 0, 0, 255).getRGB(), 0);

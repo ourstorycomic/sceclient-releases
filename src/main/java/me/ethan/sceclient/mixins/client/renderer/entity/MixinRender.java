@@ -49,7 +49,7 @@ public abstract class MixinRender<T extends Entity>
                 } catch (Exception ignored) {}
             }
             
-            if (!isScoreboard && SceClientDetector.INSTANCE.isDetected(player.getUniqueID())) {
+            if (!isScoreboard && SettingsManager.INSTANCE.showEloInTab.getBoolean() && SceClientDetector.INSTANCE.isDetected(player.getUniqueID())) {
                 int elo = KillTracker.getElo(player.getName());
                 displayStr = str + " \u00a7b[" + elo + " ELO]";
             }

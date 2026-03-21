@@ -28,7 +28,7 @@ public class HealthIndicatorModule extends Module {
     public final Setting textColor;
 
     public HealthIndicatorModule() {
-        super("Health Indicator");
+        super("Health Indicator", Category.COMBAT);
         new Setting(this, "Display");
         this.mode           = new Setting(this, "Mode").setDefault(0).setRange("Number", "Percentage", "Hearts", "Blocks");
         this.size           = new Setting(this, "Size").setDefault(1.0f).setRange(0.5f, 2.0f, 0.1f);

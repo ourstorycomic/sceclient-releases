@@ -35,7 +35,7 @@ public class VoiceModule extends IModuleRenderer {
     }
 
     public VoiceModule() {
-        super("VoiceAI");
+        super("VoiceAI", Category.COMBAT);
         this.apiKey = new Setting(this, "API Key", "voice.apikey").setDefault("");
         this.volume = new Setting(this, "Volume").setDefault(100).setRange(0, 100, 1);
         this.keybind = new Setting(this, "Keybind", "voice.keybind").setDefault(new KeyBinding(Keyboard.KEY_V));

@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import net.minecraft.item.*;
 import net.minecraft.potion.*;
 import net.minecraft.src.Config;
+
 @Mixin(value = {EntityRenderer.class}, priority = 10000)
 public abstract class MixinEntityRenderer {
     @Shadow
@@ -51,34 +52,8 @@ public abstract class MixinEntityRenderer {
      * Trail rendering + PerspectiveModule tick + ThrowPreview arc.
      * remap=false required — no refmap is generated in this project.
      */
-    @Inject(method = "renderWorldPass", at = @At("RETURN"), remap = false)
-    private void onRenderWorldPass(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
-        if (PerspectiveModule.INSTANCE != null && this.mc.thePlayer != null) {
-            PerspectiveModule.INSTANCE.onTick();
-        }
-        if (LeanModule.INSTANCE != null && this.mc.thePlayer != null) {
-            LeanModule.INSTANCE.onTick(partialTicks);
-        }
-        // crosshair no longer has a tick handler
-        if (this.mc.theWorld == null) {
-            if (ProjectileTrailModule.INSTANCE != null) ProjectileTrailModule.INSTANCE.onWorldUnload();
-            if (EntityMarkerModule.INSTANCE    != null) EntityMarkerModule.INSTANCE.onWorldUnload();
-            if (TeamHealthModule.INSTANCE      != null) TeamHealthModule.onWorldUnload();
-            return;
-        }
-        if (ProjectileTrailModule.INSTANCE != null) {
-            ProjectileTrailModule.INSTANCE.onRenderWorld(this.mc.theWorld, partialTicks);
-        }
-        if (ThrowPreviewModule.INSTANCE != null) {
-            ThrowPreviewModule.INSTANCE.onRenderWorld(partialTicks);
-        }
-        if (EntityMarkerModule.INSTANCE != null) {
-            EntityMarkerModule.INSTANCE.onRenderWorld(partialTicks);
-        }
+    // Trail and Label logic moved to HEAD hook for reliability
 
-        // Tactical kill animation render tick for smooth interpolation
-        KillAnimationHandler.INSTANCE.onRenderTick(partialTicks);
-    }
 
     /**
      * Lean: apply camera roll (Z-axis rotation) BEFORE vanilla pitch/yaw so the
@@ -87,25 +62,51 @@ public abstract class MixinEntityRenderer {
      */
     @Inject(method = "orientCamera", at = @At("HEAD"), remap = false)
     private void leanCameraRoll(float partialTicks, CallbackInfo ci) {
-        if (LeanModule.INSTANCE == null) return;
-        float roll = LeanModule.INSTANCE.getRoll(partialTicks);
-        if (Math.abs(roll) > 0.01f) {
-            GlStateManager.rotate(roll, 0f, 0f, 1f);
+        if (LeanModule.INSTANCE != null) {
+            float roll = LeanModule.INSTANCE.getRoll(partialTicks);
+            if (Math.abs(roll) > 0.01f) {
+                GlStateManager.rotate(roll, 0f, 0f, 1f);
+            }
         }
     }
 
-    /**
-     * Zoom tick — called once per frame at the very start of renderWorldPass,
-     * before any getFOVModifier calls happen. This guarantees the lerp runs
-     * exactly once per frame regardless of how many FOV queries occur.
-     */
-
     @Inject(method = "renderWorldPass", at = @At("HEAD"), remap = false)
-    private void onZoomTick(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
-        if (BowZoomModule.INSTANCE != null && this.mc.thePlayer != null) {
-            // System.out.println("[SCE-Renderer] onZoomTick with valid INSTANCE and Player");
+    private void onRenderWorldPassHead(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
+        if (this.mc.thePlayer == null) return;
+
+        // Perspective & Lean
+        if (PerspectiveModule.INSTANCE != null) PerspectiveModule.INSTANCE.onTick();
+        if (LeanModule.INSTANCE != null) LeanModule.INSTANCE.onTick(partialTicks);
+
+        // Zoom tick
+        if (BowZoomModule.INSTANCE != null) {
             BowZoomModule.INSTANCE.tick(partialTicks, BowZoomModule.lastDWheel);
             BowZoomModule.lastDWheel = 0;
+        }
+
+        if (this.mc.theWorld == null) {
+            if (ProjectileTrailModule.INSTANCE != null) ProjectileTrailModule.INSTANCE.onWorldUnload();
+            if (EntityMarkerModule.INSTANCE    != null) EntityMarkerModule.INSTANCE.onWorldUnload();
+            if (TeamHealthModule.INSTANCE      != null) TeamHealthModule.onWorldUnload();
+            return;
+        }
+
+        // World renderers
+        if (ProjectileTrailModule.INSTANCE != null) ProjectileTrailModule.INSTANCE.onRenderWorld(this.mc.theWorld, partialTicks);
+        if (ThrowPreviewModule.INSTANCE != null) ThrowPreviewModule.INSTANCE.onRenderWorld(partialTicks);
+        if (EntityMarkerModule.INSTANCE != null) EntityMarkerModule.INSTANCE.onRenderWorld(partialTicks);
+        
+        KillAnimationHandler.INSTANCE.onRenderTick(partialTicks);
+    }
+
+    @Inject(
+        method = "renderWorldPass",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/EntityRenderer;setupCameraTransform(FI)V", shift = At.Shift.AFTER),
+        remap = false
+    )
+    private void onRenderWorldPassAfterCamera(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
+        if (ItemHighlightModule.INSTANCE != null && ModuleConfig.INSTANCE.isEnabled(ItemHighlightModule.INSTANCE)) {
+            ItemHighlightModule.INSTANCE.onRenderWorld(partialTicks);
         }
     }
 

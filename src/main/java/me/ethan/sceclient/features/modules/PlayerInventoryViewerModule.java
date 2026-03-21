@@ -58,7 +58,7 @@ public class PlayerInventoryViewerModule extends Module {
     private static final int TITLE_H = 9;
 
     public PlayerInventoryViewerModule() {
-        super("Inventory Viewer");
+        super("Inventory Viewer", Category.RENDER);
         new Setting(this, "Controls");
         this.keybind = new Setting(this, "Keybind", "invviewer.keybind")
                 .setDefault(new KeyBinding(44));  // Z key

@@ -10,6 +10,7 @@ import me.ethan.sceclient.features.modules.EntityMarkerModule;
 import me.ethan.sceclient.features.modules.NoHitDelayModule;
 import me.ethan.sceclient.features.modules.ProjectileTrailModule;
 import me.ethan.sceclient.features.modules.TriggerSoundModule;
+import me.ethan.sceclient.features.modules.ItemPhysicsModule;
 import me.ethan.sceclient.features.modules.VoiceModule;
 import me.ethan.sceclient.features.tacticalkill.KillAnimationHandler;
 import me.ethan.sceclient.features.modules.HitDirectionModule;
@@ -84,6 +85,10 @@ public abstract class MixinMinecraft
 
         // Tactical kill animation tick handler
         KillAnimationHandler.INSTANCE.onClientTick();
+
+        if (ItemPhysicsModule.INSTANCE != null) {
+            ItemPhysicsModule.INSTANCE.onUpdate();
+        }
     }
 
     @Inject(method = "runTick", at = @At("HEAD"), remap = false)

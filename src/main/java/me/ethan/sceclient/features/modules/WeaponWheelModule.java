@@ -70,10 +70,9 @@ public class WeaponWheelModule extends Module {
     private float lockPitch;
 
     public WeaponWheelModule() {
-        super("Weapon Wheel", Module.Category.COSMETICS);
+        super("Weapon Wheel", Category.COMBAT);
         INSTANCE = this;
-
-        new Setting(this, "Controls");
+        new Setting(this, "Layout");
         this.keybind      = new Setting(this, "Toggle Key", "weaponwheel.key").setDefault(new KeyBinding(Keyboard.KEY_R));
         new Setting(this, "Behaviour");
         this.autoPopulate = new Setting(this, "Auto Populate" ).setDefault(true);

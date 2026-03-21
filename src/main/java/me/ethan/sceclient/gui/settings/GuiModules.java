@@ -16,9 +16,8 @@ import net.minecraft.util.*;
 import java.awt.Color;
 import net.minecraft.client.renderer.GlStateManager;
 
-public class GuiModules extends GuiSceBase
-{
-    private int cardHeight = 95; 
+public class GuiModules extends GuiSceBase {
+    private int cardHeight = 95;
     private int cardPadX = 12;
     private int cardPadY = 12;
     private int iconSize = 42;
@@ -33,10 +32,13 @@ public class GuiModules extends GuiSceBase
     public GuiModules(net.minecraft.client.gui.GuiScreen parentScreen, int tabIndex) {
         super(parentScreen);
         this.currentTab = (tabIndex >= 0 && tabIndex <= 2) ? tabIndex : 0;
-        
-        if (this.currentTab == 0) this.filterCategory = null;           // ALL
-        else if (this.currentTab == 1) this.filterCategory = Module.Category.COMBAT;
-        else if (this.currentTab == 2) this.filterCategory = Module.Category.RENDER;
+
+        if (this.currentTab == 0)
+            this.filterCategory = null; // ALL
+        else if (this.currentTab == 1)
+            this.filterCategory = Module.Category.COMBAT;
+        else if (this.currentTab == 2)
+            this.filterCategory = Module.Category.RENDER;
     }
 
     public GuiModules(net.minecraft.client.gui.GuiScreen parentScreen) {
@@ -47,7 +49,7 @@ public class GuiModules extends GuiSceBase
     protected void initContent() {
         // Cột (Luôn luôn cố định 3 cột)
         this.columns = 3;
-        
+
         // Dynamic scaling based on width
         this.cardPadX = (this.contentWidth < 400) ? 6 : 12;
         this.cardPadY = (this.contentWidth < 400) ? 6 : 12;
@@ -67,7 +69,7 @@ public class GuiModules extends GuiSceBase
                     boolean srchOk = searchTxt.isEmpty()
                             || Client.getSearchPattern(searchTxt).matcher(m.displayName).find()
                             || m.settings.stream().anyMatch(s -> s != null &&
-                               Client.getSearchPattern(searchTxt).matcher(s.getDescription()).find());
+                                    Client.getSearchPattern(searchTxt).matcher(s.getDescription()).find());
                     return catOk && srchOk;
                 })
                 .collect(Collectors.toCollection(LinkedHashSet::new));
@@ -93,9 +95,10 @@ public class GuiModules extends GuiSceBase
     @Override
     protected void drawStatic(int mouseX, int mouseY, float partialTicks) {
         // Title area consistent with Settings
-        Client.titleRenderer2.drawString("MODULES", 
+        Client.titleRenderer2.drawString("MODULES",
                 this.contentStartX + 20, this.contentStartY + 5, new Color(200, 200, 200, 255).getRGB());
-        GuiUtils.drawRect(this.contentStartX + 10, this.contentStartY + 19, this.contentStartX + this.contentWidth - 10, this.contentStartY + 20, new Color(255, 255, 255, 30).getRGB());
+        GuiUtils.drawRect(this.contentStartX + 10, this.contentStartY + 19, this.contentStartX + this.contentWidth - 10,
+                this.contentStartY + 20, new Color(255, 255, 255, 30).getRGB());
     }
 
     @Override
@@ -106,8 +109,9 @@ public class GuiModules extends GuiSceBase
         for (Module module : this.visibleModules) {
             int cx = this.contentStartX + (i % this.columns) * (this.cardWidth + this.cardPadX);
             // Dịch cy xuống 25px để clear title và line, tương tự Settings screen
-            int cy = this.contentStartY + 25 + (i / this.columns) * (this.cardHeight + this.cardPadY) - this.getScrollState();
-            
+            int cy = this.contentStartY + 25 + (i / this.columns) * (this.cardHeight + this.cardPadY)
+                    - this.getScrollState();
+
             // Xén bớt cho nhẹ, tránh vẽ ngoài screen
             if (cy + this.cardHeight > this.startY && cy < this.startY + this.windowHeight) {
                 drawModuleCard(module, cx, cy, mouseX, mouseY);
@@ -144,21 +148,24 @@ public class GuiModules extends GuiSceBase
         GLRectUtils.drawRoundedRect(x, y, x2, y2, 8f, bgColor);
 
         // Border sáng hơn khi hover
-        int borderColor = enabled ? GuiSceBase.getMainColor(hov ? 255 : 180) : new Color(255, 255, 255, hov ? 60 : 30).getRGB();
+        int borderColor = enabled ? GuiSceBase.getMainColor(hov ? 255 : 180)
+                : new Color(255, 255, 255, hov ? 60 : 30).getRGB();
         GLRectUtils.drawRoundedOutline(x, y, x2, y2, 8f, 1f, borderColor);
 
         // Tên Module (Truncate with "..." if too long)
         int maxTextW = this.cardWidth - 38;
         String rawName = module.displayName.toUpperCase();
         int textColor = enabled ? Color.WHITE.getRGB() : new Color(220, 220, 220).getRGB();
-        
+
         if (this.cardWidth < 100) {
             String name = Client.textRenderer.trimStringToWidth(rawName, maxTextW);
-            if (rawName.length() > name.length()) name += "...";
+            if (rawName.length() > name.length())
+                name += "...";
             Client.textRenderer.drawString(name, x + 8, y + 8, textColor);
         } else {
             String name = Client.titleRenderer.trimStringToWidth(rawName, maxTextW);
-            if (rawName.length() > name.length()) name += "...";
+            if (rawName.length() > name.length())
+                name += "...";
             Client.titleRenderer.drawString(name, x + 10, y + 10, textColor);
         }
 
@@ -167,7 +174,8 @@ public class GuiModules extends GuiSceBase
             int gearX = x2 - 14;
             int gearY = y + 8;
             boolean gearHov = (mouseX >= gearX && mouseX < gearX + 10 && mouseY >= gearY && mouseY < gearY + 10);
-            this.mc.fontRendererObj.drawString("\u2699", gearX, gearY, gearHov ? Color.WHITE.getRGB() : (enabled ? new Color(255, 255, 255, 200).getRGB() : new Color(200, 200, 200, 120).getRGB()));
+            this.mc.fontRendererObj.drawString("\u2699", gearX, gearY, gearHov ? Color.WHITE.getRGB()
+                    : (enabled ? new Color(255, 255, 255, 200).getRGB() : new Color(200, 200, 200, 120).getRGB()));
         }
 
         // Module Icon (Căn GIỮA card)
@@ -175,10 +183,11 @@ public class GuiModules extends GuiSceBase
             this.mc.getTextureManager().bindTexture(module.getIcon());
             int iconX = x + (this.cardWidth - this.iconSize) / 2;
             int iconY = y + (this.cardHeight - this.iconSize) / 2 + 3;
-            
+
             GlStateManager.enableBlend();
             GlStateManager.color(1f, 1f, 1f, enabled ? 1.0f : (hov ? 0.6f : 0.4f));
-            Gui.drawModalRectWithCustomSizedTexture(iconX, iconY, 0, 0, this.iconSize, this.iconSize, this.iconSize, this.iconSize);
+            Gui.drawModalRectWithCustomSizedTexture(iconX, iconY, 0, 0, this.iconSize, this.iconSize, this.iconSize,
+                    this.iconSize);
             GlStateManager.color(1f, 1f, 1f, 1f);
         }
 
@@ -194,10 +203,10 @@ public class GuiModules extends GuiSceBase
         int trackAlpha = enabled ? (hov ? 255 : 200) : (hov ? 60 : 40);
         int track = enabled ? GuiSceBase.getMainColor(trackAlpha) : new Color(255, 255, 255, trackAlpha).getRGB();
         GLRectUtils.drawRoundedRect(x, y, x + w, y + h, h / 2f, track);
-        
+
         // Thêm viền mỏng cho track để nhìn sắc nét hơn
         GLRectUtils.drawRoundedOutline(x, y, x + w, y + h, h / 2f, 0.5f, new Color(255, 255, 255, 30).getRGB());
-        
+
         int ks = h - 4; // Cục Knob bên trong
         int kx = enabled ? (x + w - ks - 2) : (x + 2);
         GLRectUtils.drawRoundedRect(kx, y + 2, kx + ks, y + 2 + ks, ks / 2f, Color.WHITE.getRGB());
@@ -208,9 +217,11 @@ public class GuiModules extends GuiSceBase
         int i = 0;
         for (Module module : this.visibleModules) {
             int cardX = this.contentStartX + (i % this.columns) * (this.cardWidth + this.cardPadX);
-            int cardY = this.contentStartY + 25 + (i / this.columns) * (this.cardHeight + this.cardPadY) - this.getScrollState();
+            int cardY = this.contentStartY + 25 + (i / this.columns) * (this.cardHeight + this.cardPadY)
+                    - this.getScrollState();
 
-            if (mouseX >= cardX && mouseX < cardX + this.cardWidth && mouseY >= cardY && mouseY < cardY + this.cardHeight) {
+            if (mouseX >= cardX && mouseX < cardX + this.cardWidth && mouseY >= cardY
+                    && mouseY < cardY + this.cardHeight) {
                 // Gear Icon click
                 if (!module.settings.isEmpty()) {
                     int gearX = cardX + this.cardWidth - 14;
@@ -234,7 +245,9 @@ public class GuiModules extends GuiSceBase
         ModuleConfig.INSTANCE.saveConfig();
     }
 
-    static { GuiModules.scrollState = 0; }
+    static {
+        GuiModules.scrollState = 0;
+    }
 
     // Dùng chung cấu trúc scroll của settings
     public static class Scroll extends GuiScrolling {
@@ -244,25 +257,30 @@ public class GuiModules extends GuiSceBase
         private int expandedWidth;
 
         public Scroll(final Collection<?> list, final int width, final int height,
-                      final int topIn, final int bottomIn, final int slotHeightIn,
-                      final int scrollbarX, final int columns) {
+                final int topIn, final int bottomIn, final int slotHeightIn,
+                final int scrollbarX, final int columns) {
             super(Minecraft.getMinecraft(), width, height, topIn, bottomIn, slotHeightIn);
             this.list = (list != null) ? list : new ArrayList<>();
             this.scrollbarX = scrollbarX;
             this.columns = columns;
         }
 
-        public void expandBy(final int expandBy) { this.expandedWidth += expandBy; }
+        public void expandBy(final int expandBy) {
+            this.expandedWidth += expandBy;
+        }
 
         @Override
-        protected int getContentHeight() {
-            if (list.isEmpty()) return 0;
+        public int getContentHeight() {
+            if (list.isEmpty())
+                return 0;
             int rows = (int) Math.ceil((double) list.size() / columns);
             return rows * this.slotHeight + this.expandedWidth + 40; // Extra padding at bottom
         }
 
         @Override
-        public int getScrollBarX() { return this.scrollbarX; }
+        public int getScrollBarX() {
+            return this.scrollbarX;
+        }
 
         @Override
         public void drawScroll(final int i, final int j) {
@@ -275,13 +293,15 @@ public class GuiModules extends GuiSceBase
                                 : (this.amountScrolled > maxScroll ? this.amountScrolled - maxScroll : 0)),
                         thumbH * 0.75);
                 int thumbY = Math.min(
-                        Math.max((int)(this.getAmountScrolled() * (trackH - thumbH) / maxScroll) + this.top, this.top),
+                        Math.max((int) (this.getAmountScrolled() * (trackH - thumbH) / maxScroll) + this.top, this.top),
                         this.bottom - thumbH);
 
                 // Track
-                GLRectUtils.drawRoundedRect(this.getScrollBarX(), this.top, this.getScrollBarX() + 4, this.bottom, 2f, new Color(255, 255, 255, 30).getRGB());
+                GLRectUtils.drawRoundedRect(this.getScrollBarX(), this.top, this.getScrollBarX() + 4, this.bottom, 2f,
+                        new Color(255, 255, 255, 30).getRGB());
                 // Thumb
-                GLRectUtils.drawRoundedRect(this.getScrollBarX(), thumbY, this.getScrollBarX() + 4, thumbY + thumbH, 2f, new Color(255, 255, 255, 180).getRGB());
+                GLRectUtils.drawRoundedRect(this.getScrollBarX(), thumbY, this.getScrollBarX() + 4, thumbY + thumbH, 2f,
+                        new Color(255, 255, 255, 180).getRGB());
             }
             this.func_148142_b(this.mouseX, this.mouseY);
         }
@@ -298,9 +318,21 @@ public class GuiModules extends GuiSceBase
             return (int) Math.ceil((double) this.list.size() / this.columns);
         }
 
-        @Override protected void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {}
-        @Override protected boolean isSelected(int slotIndex) { return false; }
-        @Override protected void drawBackground() {}
-        @Override protected void drawSlot(int entryID, int p1, int p2, int p3, int mouseX, int mouseY) {}
+        @Override
+        protected void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
+        }
+
+        @Override
+        protected boolean isSelected(int slotIndex) {
+            return false;
+        }
+
+        @Override
+        protected void drawBackground() {
+        }
+
+        @Override
+        protected void drawSlot(int entryID, int p1, int p2, int p3, int mouseX, int mouseY) {
+        }
     }
 }

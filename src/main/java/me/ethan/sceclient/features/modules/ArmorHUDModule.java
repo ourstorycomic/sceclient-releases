@@ -25,8 +25,6 @@ public class ArmorHUDModule extends IModuleRenderer {
     // ── settings ──────────────────────────────────────────────────────────
     /** 0 = Vertical, 1 = Horizontal */
     public final Setting orientation;
-    /** Item icon scale (multiplier on the 16x16 base) */
-    public final Setting scale;
     /** Pixel gap between item cells */
     public final Setting spacing;
     /** Individual slot visibility */
@@ -49,7 +47,6 @@ public class ArmorHUDModule extends IModuleRenderer {
         new Setting(this, "Layout");
         this.orientation = new Setting(this, "Orientation").setDefault(0)
                 .setRange("Vertical", "Horizontal");
-        this.scale   = new Setting(this, "Scale").setDefault(1.5f).setRange(0.5f, 3.0f, 0.25f);
         this.spacing = new Setting(this, "Spacing").setDefault(2).setRange(0, 12, 1);
         new Setting(this, "Slots");
         this.showHelmet = new Setting(this, "Show Helmet").setDefault(true);
@@ -75,9 +72,8 @@ public class ArmorHUDModule extends IModuleRenderer {
     public void render(float ox, float oy) {
         if (mc.thePlayer == null) return;
 
-        float  s    = scale.getFloat();
         int    gap  = spacing.getInt();
-        int    cell = (int)(16 * s);
+        int    cell = 16;
         boolean showDur  = showDurability.getBoolean();
         boolean showBg   = background.getBoolean();
         boolean vertical = orientation.getInt() == 0;
@@ -131,10 +127,9 @@ public class ArmorHUDModule extends IModuleRenderer {
             float drawY = vertical ? oy + cursor     : oy;
 
             if (stack != null) {
-                // Render item icon at (drawX, drawY) with scale s
+                // Render item icon at (drawX, drawY)
                 GlStateManager.pushMatrix();
                 GlStateManager.translate(drawX, drawY, 0);
-                GlStateManager.scale(s, s, 1.0f);
                 GlStateManager.translate(0, 0, 32);   // z-offset for item on top of bg
                 mc.getRenderItem().zLevel = 200.0f;
                 mc.getRenderItem().renderItemAndEffectIntoGUI(stack, 0, 0);

@@ -34,7 +34,7 @@ public class BowZoomModule extends Module {
     private boolean wasKeyZoom = false;
 
     public BowZoomModule() {
-        super("Zoom", Module.Category.UTILITY);
+        super("Bow Zoom", Category.COMBAT);
         new Setting(this, "Zoom Options");
         this.keybind    = new Setting(this, "Keybind", "zoom.keybind")
                 .setDefault(new KeyBinding(org.lwjgl.input.Keyboard.KEY_C));

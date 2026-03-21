@@ -16,7 +16,7 @@ public class AutoGLHFModule extends Module
     private boolean shouldSend;
     
     public AutoGLHFModule() {
-        super("AutoGLHF");
+        super("AutoGLHF", Category.RENDER);
         this.lastTrigger = 0L;
         this.shouldSend = true;
         AutoGLHFModule.INSTANCE = this;

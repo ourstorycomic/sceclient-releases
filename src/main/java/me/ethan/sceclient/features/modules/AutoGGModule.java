@@ -14,7 +14,7 @@ public class AutoGGModule extends Module
     private final String[] triggers;
     
     public AutoGGModule() {
-        super("AutoGG");
+        super("AutoGG", Category.RENDER);
         this.lastTrigger = 0L;
         this.triggers = this.getHypixelTrigger().split("\n");
         AutoGGModule.INSTANCE = this;

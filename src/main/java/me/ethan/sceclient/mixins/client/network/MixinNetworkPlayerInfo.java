@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import me.ethan.sceclient.utils.SceClientDetector;
 import me.ethan.sceclient.utils.KillTracker;
+import me.ethan.sceclient.features.SettingsManager;
 
 @Mixin(NetworkPlayerInfo.class)
 public abstract class MixinNetworkPlayerInfo {
@@ -31,12 +32,14 @@ public abstract class MixinNetworkPlayerInfo {
             if (current == null) {
                 current = new ChatComponentText(ScorePlayerTeam.formatPlayerName(this.getPlayerTeam(), this.getGameProfile().getName()));
             }
-            int elo = KillTracker.getElo(this.getGameProfile().getName());
-            // Loại bỏ 3 khoảng trắng vì Logo được vẽ thủ công trong GuiPlayerTabOverlay
-            // Việc thêm khoảng trắng vào IChatComponent làm hỏng prefix color detection của TeamHealthModule
-            IChatComponent newComponent = current.createCopy();
-            newComponent.appendSibling(new ChatComponentText(" \u00a7b[" + elo + " ELO]"));
-            cir.setReturnValue(newComponent);
+            if (SettingsManager.INSTANCE.showEloInTab.getBoolean()) {
+                int elo = KillTracker.getElo(this.getGameProfile().getName());
+                // Loại bỏ 3 khoảng trắng vì Logo được vẽ thủ công trong GuiPlayerTabOverlay
+                // Việc thêm khoảng trắng vào IChatComponent làm hỏng prefix color detection của TeamHealthModule
+                IChatComponent newComponent = current.createCopy();
+                newComponent.appendSibling(new ChatComponentText(" \u00a7b[" + elo + " ELO]"));
+                cir.setReturnValue(newComponent);
+            }
         }
     }
 }

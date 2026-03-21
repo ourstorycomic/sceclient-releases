@@ -20,7 +20,7 @@ public class HotbarModule extends Module
     private final Setting showEnchantments;
     
     public HotbarModule() {
-        super("Hotbar");
+        super("Hotbar", Category.RENDER);
         new Setting(this, "General Options");
         this.showAttackDamage = new Setting(this, "Show held item attack damage").setDefault(false);
         this.showEnchantments = new Setting(this, "Show held item enchantments").setDefault(false);

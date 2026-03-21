@@ -13,7 +13,7 @@ public class AutoFriendModule extends Module
     private final Pattern pattern;
     
     public AutoFriendModule() {
-        super("Auto Friend");
+        super("Auto Friend", Category.RENDER);
         this.pattern = Pattern.compile("�m----------------------------------------------------Friend request from (?<name>.+)\\[ACCEPT\\] - \\[DENY\\] - \\[IGNORE\\].*");
         AutoFriendModule.INSTANCE = this;
     }

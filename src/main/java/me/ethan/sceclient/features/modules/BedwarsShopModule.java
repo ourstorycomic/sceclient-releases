@@ -34,7 +34,7 @@ public class BedwarsShopModule extends Module {
     public static final int ID_DIAMOND = 264; // Diamond
 
     public BedwarsShopModule() {
-        super("BW Shop Highlight");
+        super("BW Shop Highlight", Category.RENDER);
         new Setting(this, "Options");
         this.enabled        = new Setting(this, "Highlight").setDefault(true);
         this.colorAffordable = new Setting(this, "Afford Color")
