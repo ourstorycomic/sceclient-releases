@@ -100,10 +100,10 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🚀 [1.8.19] - Update Test 2
-          - **Update System Verification:** A follow-up version bump to confirm the UI fix in `v1.8.18` correctly displays the update notification without hiding main menu buttons.
-          - **Reliability:** Ensures the `SCEClient-1.8.8` profile remains persistent across multiple updates.
-          - **All Features Included:** Standardized item labels and Mixin loading fixes are fully integrated.
+          ### 🏆 [1.8.20] - Ultimate Stability Fix
+          - **Reliable Updates:** Switched to a persistent `latest` library path to ensure the in-game updater always targets the correct file regardless of version bumps.
+          - **UI Bug Squashed:** Refactored the update notification into a direct-render component. Your main menu buttons will now STAY visible even when an update is available!
+          - **Vanilla Launch Fix:** Addressed the library-mismatch issue that caused the game to launch as vanilla after an automated update.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.

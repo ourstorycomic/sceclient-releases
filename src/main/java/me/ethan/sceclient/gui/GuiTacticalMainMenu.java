@@ -45,6 +45,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
     // ---- Caching for optimization ----
     private ResourceLocation cachedSkin = null;
     private String lastPlayerId = null;
+    private GuiUpdateNotification updateNotificationLayer;
 
     @Override
     public void initGui() {
@@ -122,10 +123,16 @@ public class GuiTacticalMainMenu extends GuiScreen {
         this.buttonList.add(new GuiTextButton(99, fw - 60, fh - 40, 40, 20, "EXIT"));
 
         // Catch skipped update notification AFTER buttons are initialized
-        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable() && !Client.updateCheckerGlobal.isNotified()) {
-            Client.updateCheckerGlobal.setNotified(true);
-            this.mc.displayGuiScreen(new GuiUpdateNotification(this, Client.updateCheckerGlobal));
+        // No longer switching to GuiUpdateNotification here to avoid clearing buttons.
+        // The toast will be drawn directly in drawScreen below.
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws java.io.IOException {
+        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable() && updateNotificationLayer != null) {
+            updateNotificationLayer.mouseClicked(mouseX, mouseY, mouseButton);
         }
+        super.mouseClicked(mouseX, mouseY, mouseButton);
     }
 
     @Override
@@ -218,6 +225,17 @@ public class GuiTacticalMainMenu extends GuiScreen {
         GlStateManager.popMatrix();
 
         super.drawScreen(mouseX, mouseY, partialTicks);
+        
+        // --- INTEGRATED UPDATE TOAST ---
+        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable()) {
+            // Instantiate the notification layer if not already done (re-using its drawing logic)
+            // But we don't display it as a screen. We just draw it.
+            if (this.updateNotificationLayer == null) {
+                this.updateNotificationLayer = new GuiUpdateNotification(this, Client.updateCheckerGlobal);
+            }
+            this.updateNotificationLayer.setWorldAndResolution(this.mc, this.width, this.height);
+            this.updateNotificationLayer.drawScreen(mouseX, mouseY, partialTicks);
+        }
 
         // custom profile display (Top Right)
         if (mc.getSession() != null) {
