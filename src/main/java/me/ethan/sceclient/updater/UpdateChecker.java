@@ -140,6 +140,14 @@ public class UpdateChecker {
     public boolean isUpdateAvailable() {
         return updateAvailable;
     }
+
+    /**
+     * Compatibility setter used by some GUI flows to suppress the toast
+     * after users dismiss/skip an available update.
+     */
+    public void setUpdateAvailable(boolean updateAvailable) {
+        this.updateAvailable = updateAvailable;
+    }
     
     public String getLatestVersion() {
         return latestVersion;
