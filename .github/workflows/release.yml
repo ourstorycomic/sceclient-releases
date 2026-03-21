@@ -100,9 +100,9 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🏆 [1.8.31] - Verification Test for v1.8.30
-          - **UI Integrity:** Testing the new integrated main menu toast (No stacking/white-screen).
-          - **Update Logic:** Testing the new `tasklist` wait loop in `update.bat` to ensure perfect JAR replacement after game close.
+          ### 🏆 [1.8.33] - Definitive Verification Test
+          - **Dual-Target Sync:** Verifying the updater overwrites `versions/SCEClient-1.8.9/SCEClient-1.8.9.jar` and the library JAR.
+          - **Graphics Fix:** Verifying the `GlStateManager` hard-reset in the integrated UI.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
