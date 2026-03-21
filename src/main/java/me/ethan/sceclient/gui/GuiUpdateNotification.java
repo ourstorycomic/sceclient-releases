@@ -157,8 +157,8 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
         int tw = TOAST_W;
         int th = toastH();
 
-        // ── background ────────────────────────────────────────────────────
-        drawRoundRect(tx, ty, tx + tw, ty + th, COL_BG);
+        // ── background (Subtle dark toast box) ───────────────────────────
+        drawRect(tx, ty, tx + tw, ty + th, COL_BG); 
 
         // ── accent border on left ─────────────────────────────────────────
         drawRect(tx, ty + CORNER, tx + 3, ty + th - CORNER, COL_BORDER);
