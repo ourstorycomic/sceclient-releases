@@ -33,7 +33,8 @@ public class InstallerMain extends JFrame {
     static final Color GREEN       = new Color(0x3F, 0xB9, 0x50);
     static final Color RED_COL     = new Color(0xF8, 0x51, 0x49);
 
-    static final String VERSION_ID = "SCEClient-1.9.0";
+    static final String VERSION_ID = "SCEClient-1.8.8";
+    static final String CLIENT_LIB_VERSION = "1.8.8";
 
     // ── State ─────────────────────────────────────────────────────────────────
     private JTextField pathField;
@@ -143,7 +144,7 @@ public class InstallerMain extends JFrame {
         name.setForeground(TEXT);
         body.add(name);
 
-        JLabel sub = centered(new JLabel("v1.9.0  ·  Minecraft 1.8.9"));
+        JLabel sub = centered(new JLabel("v1.8.8 (stable profile)  ·  Minecraft 1.8.9"));
         sub.setFont(new Font("SansSerif", Font.PLAIN, 13));
         sub.setForeground(TEXT_DIM);
         body.add(sub);
@@ -316,11 +317,11 @@ public class InstallerMain extends JFrame {
                 // puts it on the classpath BEFORE vanilla 1.8.9 classes.
                 // The launcher will never try to download it (no url/sha1) and
                 // will not overwrite it because "downloads" is absent.
-                File clientLibDir = new File(mcDir, "libraries/me/ethan/sceclient/sceclient-client/1.9.0");
+                File clientLibDir = new File(mcDir, "libraries/me/ethan/sceclient/sceclient-client/" + CLIENT_LIB_VERSION);
                 clientLibDir.mkdirs();
                 try (InputStream clientStream = InstallerMain.class.getResourceAsStream("/client.jar")) {
                     Files.copy(clientStream,
-                               new File(clientLibDir, "sceclient-client-1.9.0.jar").toPath(),
+                               new File(clientLibDir, "sceclient-client-" + CLIENT_LIB_VERSION + ".jar").toPath(),
                                StandardCopyOption.REPLACE_EXISTING);
                 }
 
@@ -396,7 +397,7 @@ public class InstallerMain extends JFrame {
             + "      \"name\": \"me.ethan.sceclient:sceclient-tweaker:1.0\"\n"
             + "    },\n"
             + "    {\n"
-            + "      \"name\": \"me.ethan.sceclient:sceclient-client:1.9.0\"\n"
+            + "      \"name\": \"me.ethan.sceclient:sceclient-client:" + CLIENT_LIB_VERSION + "\"\n"
             + "    }\n"
             + "  ]\n"
             + "}\n";
