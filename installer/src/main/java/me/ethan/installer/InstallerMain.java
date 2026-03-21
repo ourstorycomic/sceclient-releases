@@ -143,7 +143,7 @@ public class InstallerMain extends JFrame {
         name.setForeground(TEXT);
         body.add(name);
 
-        JLabel sub = centered(new JLabel("v1.8.15  ·  Minecraft 1.8.9"));
+        JLabel sub = centered(new JLabel("v1.8.16  ·  Minecraft 1.8.9"));
         sub.setFont(new Font("SansSerif", Font.PLAIN, 13));
         sub.setForeground(TEXT_DIM);
         body.add(sub);
@@ -316,11 +316,11 @@ public class InstallerMain extends JFrame {
                 // puts it on the classpath BEFORE vanilla 1.8.9 classes.
                 // The launcher will never try to download it (no url/sha1) and
                 // will not overwrite it because "downloads" is absent.
-                File clientLibDir = new File(mcDir, "libraries/me/ethan/sceclient/sceclient-client/1.8.15");
+                File clientLibDir = new File(mcDir, "libraries/me/ethan/sceclient/sceclient-client/1.8.16");
                 clientLibDir.mkdirs();
                 try (InputStream clientStream = InstallerMain.class.getResourceAsStream("/client.jar")) {
                     Files.copy(clientStream,
-                               new File(clientLibDir, "sceclient-client-1.8.15.jar").toPath(),
+                               new File(clientLibDir, "sceclient-client-1.8.16.jar").toPath(),
                                StandardCopyOption.REPLACE_EXISTING);
                 }
 
@@ -396,7 +396,7 @@ public class InstallerMain extends JFrame {
             + "      \"name\": \"me.ethan.sceclient:sceclient-tweaker:1.0\"\n"
             + "    },\n"
             + "    {\n"
-            + "      \"name\": \"me.ethan.sceclient:sceclient-client:1.8.15\"\n"
+            + "      \"name\": \"me.ethan.sceclient:sceclient-client:1.8.16\"\n"
             + "    }\n"
             + "  ]\n"
             + "}\n";
