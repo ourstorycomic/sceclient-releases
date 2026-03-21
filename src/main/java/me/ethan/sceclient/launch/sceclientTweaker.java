@@ -36,9 +36,9 @@ public class sceclientTweaker implements ITweaker {
     public void injectIntoClassLoader(LaunchClassLoader classLoader) {
         logger.info("Injecting SceClient Transformers...");
 
-        // Standard Mixin exclusions to ensure it loads via AppClassLoader
-        classLoader.addClassLoaderExclusion("org.spongepowered.asm.");
-        classLoader.addClassLoaderExclusion("org.spongepowered.tools.");
+        // Standard Mixin initialization via reflection.
+        // We do NOT use addClassLoaderExclusion here because Mixin needs to be reachable
+        // via LaunchClassLoader if it's not present on the system classpath (common in launchers).
 
         try {
             // Use reflection to initialize Mixin to prevent NoClassDefFoundError during Tweaker class loading.

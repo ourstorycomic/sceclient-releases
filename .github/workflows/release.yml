@@ -100,10 +100,11 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🛠️ [1.8.14] - Professional Hotfix
-          - **Proper Versioning:** Kept the launcher profile as `SCEClient-1.8.8` for consistency, but correctly updated all internal client libraries and version checkers to `v1.8.14`.
-          - **Robust Mixin Loading:** Used reflection in `sceclientTweaker` to safely initialize Mixin, fixing the `NoClassDefFoundError` on all environments.
-          - **UI Visibility Fix:** Main menu buttons (Singleplayer, Multiplayer, etc.) are correctly visible even when update notifications are active.
+          ### 🛠️ [1.8.15] - Ultimate Hotfix
+          - **Mixin Fix (No Vanillia):** Removed classloader exclusions that were accidentally hiding Mixin from the client code. This ensures all client features are active.
+          - **Proper Versioning:** Maintained `SCEClient-1.8.8` launcher profile name while correctly updating all internal libraries to `v1.8.15`.
+          - **Robust Mixin Loading:** Kept reflection-based initialization for maximum launcher compatibility.
+          - **UI Visibility Fix:** Main menu buttons are correctly visible.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
