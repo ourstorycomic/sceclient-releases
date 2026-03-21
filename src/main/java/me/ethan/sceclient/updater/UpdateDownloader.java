@@ -175,12 +175,29 @@ public class UpdateDownloader {
      */
     public void applyUpdate() {
         try {
+            File updatesDir = new File(Client.dir, "updates");
             File scriptFile;
+            
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
-                scriptFile = new File(Client.dir, "updates/update.bat");
-                Runtime.getRuntime().exec("cmd /c start \"\" \"" + scriptFile.getAbsolutePath() + "\"");
+                scriptFile = new File(updatesDir, "update.bat");
+                
+                try {
+                    // Log the attempt
+                    java.io.PrintWriter logWriter = new java.io.PrintWriter(new java.io.FileWriter(new File(updatesDir, "exec_log.txt"), true));
+                    logWriter.println("Launching v1.8.27 script at: " + new java.util.Date());
+                    logWriter.println("CWD: " + updatesDir.getAbsolutePath());
+                    logWriter.println("File exists: " + scriptFile.exists());
+                    logWriter.close();
+
+                    // RUN SCRIPT: Use cmd /c directly from the working directory
+                    ProcessBuilder pb = new ProcessBuilder("cmd.exe", "/c", "update.bat");
+                    pb.directory(updatesDir);
+                    pb.start();
+                } catch (Exception e) {
+                    Client.error("Failed to launch update script: {}", e.getMessage());
+                }
             } else {
-                scriptFile = new File(Client.dir, "updates/update.sh");
+                scriptFile = new File(updatesDir, "update.sh");
                 Runtime.getRuntime().exec(new String[]{"sh", scriptFile.getAbsolutePath()});
             }
             

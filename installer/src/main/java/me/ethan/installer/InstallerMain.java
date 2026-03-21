@@ -143,7 +143,7 @@ public class InstallerMain extends JFrame {
         name.setForeground(TEXT);
         body.add(name);
 
-        JLabel sub = centered(new JLabel("v1.8.26  ·  Minecraft 1.8.9"));
+        JLabel sub = centered(new JLabel("v1.8.27  ·  Minecraft 1.8.9"));
         sub.setFont(new Font("SansSerif", Font.PLAIN, 13));
         sub.setForeground(TEXT_DIM);
         body.add(sub);

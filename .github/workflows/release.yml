@@ -100,10 +100,10 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🛠️ [1.8.26] - Definitive Update System Fix
-          - **UI Polish:** Stripped the update toast to a non-blocking overlay, ensuring main menu buttons are never obscured or "whitespace" rendered.
-          - **Update Script Robustness:** Fixed the "Windows cannot find" batch script error by refining process execution and path quoting.
-          - **Diagnostics:** Added even more logging (`exec_log.txt`) to ensure any post-update failures are easy to debug.
+          ### 🏆 [1.8.27] - The Final Stability Hotfix
+          - **Update Logic Perfection:** Re-engineered the script execution to handle Windows folder structures and quoting issues flawlessly.
+          - **UI Refinement:** Further simplified the update toast to ensure total transparency and no "whitespace" issues on the main menu.
+          - **Advanced Logging:** Added `exec_log.txt` to the `updates` folder for zero-blind-spot debugging of the update process.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
