@@ -128,14 +128,6 @@ public class GuiTacticalMainMenu extends GuiScreen {
     }
 
     @Override
-    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws java.io.IOException {
-        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable() && updateNotificationLayer != null) {
-            updateNotificationLayer.mouseClicked(mouseX, mouseY, mouseButton);
-        }
-        super.mouseClicked(mouseX, mouseY, mouseButton);
-    }
-
-    @Override
     public void updateScreen() {
         super.updateScreen();
         // Auto-resume background music if idle and on main menu
@@ -552,6 +544,9 @@ public class GuiTacticalMainMenu extends GuiScreen {
             }
         } else if (ddOpen) {
             ddOpen = false;
+        }
+        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable() && updateNotificationLayer != null) {
+            updateNotificationLayer.mouseClicked(mx, my, mb);
         }
         super.mouseClicked(mx, my, mb);
     }
