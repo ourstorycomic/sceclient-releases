@@ -56,12 +56,6 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int fw = this.width;
         int fh = this.height;
 
-        // Catch skipped update notification from startup race condition
-        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable() && !Client.updateCheckerGlobal.isNotified()) {
-            Client.updateCheckerGlobal.setNotified(true);
-            this.mc.displayGuiScreen(new GuiUpdateNotification(this, Client.updateCheckerGlobal));
-            return;
-        }
         
         // Top Navigation
         String[] leftNav = {"Controls", "Resourcepack", "Music"};
@@ -125,8 +119,13 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int changelogX = startX + (txtBtnW * 2 + 10) + 5;
         this.buttonList.add(new GuiTextButton(98, changelogX, txtY, 80, 20, "Changelog"));
 
-        // Exit Button (Bottom Right Corner)
         this.buttonList.add(new GuiTextButton(99, fw - 60, fh - 40, 40, 20, "EXIT"));
+
+        // Catch skipped update notification AFTER buttons are initialized
+        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable() && !Client.updateCheckerGlobal.isNotified()) {
+            Client.updateCheckerGlobal.setNotified(true);
+            this.mc.displayGuiScreen(new GuiUpdateNotification(this, Client.updateCheckerGlobal));
+        }
     }
 
     @Override

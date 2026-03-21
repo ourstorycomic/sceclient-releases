@@ -99,9 +99,13 @@ jobs:
         name: SCE Client ${{ steps.artifact.outputs.VERSION }}
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
+          
+          ### 🛠️ [1.8.10] - Hotfix
+          - **Fixed Startup Crash:** Temporarily bypassed Mixin classloader exclusions to resolve `NoClassDefFoundError` on TLauncher and other environments.
+          - **UI Bug Fix:** Main menu buttons (Singleplayer, Multiplayer, etc.) are now correctly visible when an update notification is active.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
-          - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly in Modules, Settings, and Cosmetics.
+          - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
           - **Smooth GUI Animations:** Jumps now feature fluid, high-performance animations instead of abrupt snaps.
           - **Smart Navigation:** Added automated scroll state resets when switching between module categories (Combat/Render/Utility).
           - **Enhanced Cosmetics GUI:** Added a visual scrollbar and fixed global mouse wheel support for a premium feel.

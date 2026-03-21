@@ -40,8 +40,8 @@ public class sceclientTweaker implements ITweaker {
         // so that Mixin classes are loaded by AppClassLoader (parent) only.
         // Without this, LaunchClassLoader may load Mixin classes twice causing
         // ClassCastException / LinkageError in production (installed) environments.
-        classLoader.addClassLoaderExclusion("org.spongepowered.asm.");
-        classLoader.addClassLoaderExclusion("org.spongepowered.tools.");
+        // classLoader.addClassLoaderExclusion("org.spongepowered.asm.");
+        // classLoader.addClassLoaderExclusion("org.spongepowered.tools.");
 
         MixinBootstrap.init();
         Mixins.addConfiguration("mixins.sceclient.json");
