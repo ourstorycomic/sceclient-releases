@@ -100,10 +100,9 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🚀 [1.8.29] - Final Update Verification Test
-          - **Verification Release:** This version is used to test the stability of the `v1.8.28` update logic.
-          - **UI Status:** Confirms that the transparent toast is working as intended.
-          - **Execution Check:** Verifies that `update.bat` correctly moves from the root folder to replace the JAR.
+          ### 🏆 [1.8.31] - Verification Test for v1.8.30
+          - **UI Integrity:** Testing the new integrated main menu toast (No stacking/white-screen).
+          - **Update Logic:** Testing the new `tasklist` wait loop in `update.bat` to ensure perfect JAR replacement after game close.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
