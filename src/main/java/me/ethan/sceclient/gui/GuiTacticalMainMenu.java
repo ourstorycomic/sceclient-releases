@@ -45,7 +45,6 @@ public class GuiTacticalMainMenu extends GuiScreen {
     // ---- Caching for optimization ----
     private ResourceLocation cachedSkin = null;
     private String lastPlayerId = null;
-    private GuiUpdateNotification updateNotificationLayer;
 
     @Override
     public void initGui() {

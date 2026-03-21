@@ -137,6 +137,10 @@ public class UpdateChecker {
         }
     }
     
+    public void setUpdateAvailable(boolean updateAvailable) {
+        this.updateAvailable = updateAvailable;
+    }
+
     public boolean isUpdateAvailable() {
         return updateAvailable;
     }
