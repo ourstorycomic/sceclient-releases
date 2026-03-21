@@ -5,6 +5,7 @@ import net.minecraft.client.*;
 import net.minecraft.client.renderer.*;
 import net.minecraft.util.*;
 import me.ethan.sceclient.discord.*;
+import me.ethan.sceclient.gui.GuiTacticalMainMenu;
 import me.ethan.sceclient.updater.UpdateChecker;
 import me.ethan.sceclient.gui.GuiUpdateNotification;
 import me.ethan.sceclient.cosmetics.*;
@@ -268,9 +269,13 @@ public class Client
                     Minecraft mc = Minecraft.getMinecraft();
                     mc.addScheduledTask(() -> {
                         GuiScreen parent = mc.currentScreen;
-                        if (parent == null) parent = new GuiMainMenu();
-                        checker.setNotified(true);
-                        mc.displayGuiScreen(new GuiUpdateNotification(parent, checker));
+                        if (parent instanceof GuiTacticalMainMenu) {
+                            checker.setNotified(true);
+                            mc.displayGuiScreen(new GuiUpdateNotification(parent, checker));
+                        } else {
+                            // Let GuiTacticalMainMenu show it safely on next init.
+                            checker.setNotified(false);
+                        }
                     });
                 } catch (Exception e) {
                     LOGGER.warn("Failed to schedule update notification", e);

@@ -1,8 +1,10 @@
 package me.ethan.sceclient.gui;
 
 import me.ethan.sceclient.Client;
+import me.ethan.sceclient.gui.GuiTacticalMainMenu;
 import me.ethan.sceclient.updater.*;
 import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
 
@@ -37,6 +39,7 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
     private final net.minecraft.client.gui.GuiScreen parent;
     private final UpdateChecker checker;
     private final UpdateDownloader downloader;
+    private GuiTacticalMainMenu tacticalBackdrop;
     private boolean downloading  = false;
     private boolean downloadDone = false;
 
@@ -141,14 +144,31 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
         });
     }
 
-    @Override
-    public void mouseClicked(int mouseX, int mouseY, int mouseButton) throws java.io.IOException {
-        super.mouseClicked(mouseX, mouseY, mouseButton);
+    // ── drawScreen ────────────────────────────────────────────────────────
+
+    private GuiScreen resolveBackdrop() {
+        GuiScreen backdrop = parent;
+
+        // GuiMainMenu is mixin-overridden and can render a stripped fallback.
+        // Force tactical menu as the visual backdrop for consistent UX.
+        if (backdrop == null || backdrop == this || backdrop instanceof GuiMainMenu) {
+            if (tacticalBackdrop == null) {
+                tacticalBackdrop = new GuiTacticalMainMenu();
+            }
+            tacticalBackdrop.setWorldAndResolution(mc, width, height);
+            backdrop = tacticalBackdrop;
+        }
+
+        return backdrop;
     }
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        // parent.drawScreen(mouseX, mouseY, partialTicks); // REMOVED to avoid infinite recursion when used as a layer
+        // Draw parent behind us (no dimmed overlay)
+        GuiScreen backdrop = resolveBackdrop();
+        if (backdrop != null) {
+            backdrop.drawScreen(-9999, -9999, partialTicks);
+        }
 
         if (spawnTime < 0) spawnTime = System.currentTimeMillis();
 
@@ -157,8 +177,8 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
         int tw = TOAST_W;
         int th = toastH();
 
-        // ── background (REMOVED to prevent main menu overlap) ──
-        // drawRect(tx, ty, tx + tw, ty + th, COL_BG); 
+        // ── background ────────────────────────────────────────────────────
+        drawRoundRect(tx, ty, tx + tw, ty + th, COL_BG);
 
         // ── accent border on left ─────────────────────────────────────────
         drawRect(tx, ty + CORNER, tx + 3, ty + th - CORNER, COL_BORDER);

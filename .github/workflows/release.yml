@@ -99,21 +99,16 @@ jobs:
         name: SCE Client ${{ steps.artifact.outputs.VERSION }}
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
-          
-          ### 🏆 [1.8.33] - Definitive Verification Test
-          - **Dual-Target Sync:** Verifying the updater overwrites `versions/SCEClient-1.8.9/SCEClient-1.8.9.jar` and the library JAR.
-          - **Graphics Fix:** Verifying the `GlStateManager` hard-reset in the integrated UI.
 
-          ### 🚀 Robust Scrollbar System (v1.8.9)
-          - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
-          - **Smooth GUI Animations:** Jumps now feature fluid, high-performance animations instead of abrupt snaps.
-          - **Smart Navigation:** Added automated scroll state resets when switching between module categories (Combat/Render/Utility).
-          - **Enhanced Cosmetics GUI:** Added a visual scrollbar and fixed global mouse wheel support for a premium feel.
-          - **Unified Logic:** Consolidated duplicate scrolling classes into a single, optimized and animated `GuiScrolling` system.
+          ### 🚀 Update Notification Refinement (v1.9.0)
+          - **Inhibited Auto-Switch:** Fixed the "flashing" notification by preventing `MixinGuiMainMenu` from automatically switching to the Tactical menu while an update notice is active.
+          - **Robust Catch-up:** Improved the fallback logic in `GuiTacticalMainMenu` to handle rare startup race conditions more effectively.
+          - **General Stability:** Ensured the update notification process is non-disruptive and blocks automated screen transitions until user interaction.
 
-          ### 🏗️ Update Notification & HUD Refinement (v1.8.8)
-          - **Inhibited Auto-Switch:** Fixed the "flashing" notification by preventing transition to the Tactical menu while updates are active.
-          - **HUD Editor Multi-Control:** Drag-selection box for moving multiple modules and pixel-perfect alignment outlines.
+          ### 🏗️ HUD Editor Multi-Module Control (v1.8.6+)
+          - **Multi-Module Selection:** Added a drag-selection box to select and move multiple modules at once.
+          - **Pixel-Perfect Alignment:** Rewrote highlight rendering to ensure cyan outlines are perfectly aligned with module backgrounds.
+          - **Real-time Preview:** Real-time visual feedback of modules within the selection box during drag.
         files: |
           ${{ steps.artifact.outputs.DIST_JAR }}
           ${{ steps.artifact.outputs.INSTALLER_JAR }}
