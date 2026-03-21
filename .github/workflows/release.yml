@@ -100,10 +100,10 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🏆 [1.8.28] - The "Real" Final Stability Fix
-          - **UI Perfection:** Removed all background rendering from the update toast to ensure 0% chance of "white screen" overlaps. You'll see only the text and buttons.
-          - **Root Update Script:** Moved `update.bat` to the game root folder to solve "Windows cannot find" errors caused by subfolder permission/pathing issues.
-          - **Robust Logic:** Fixed a internal script formatting error that could have blocked the `.bat` file creation.
+          ### 🚀 [1.8.29] - Final Update Verification Test
+          - **Verification Release:** This version is used to test the stability of the `v1.8.28` update logic.
+          - **UI Status:** Confirms that the transparent toast is working as intended.
+          - **Execution Check:** Verifies that `update.bat` correctly moves from the root folder to replace the JAR.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
