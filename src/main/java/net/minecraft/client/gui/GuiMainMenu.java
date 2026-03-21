@@ -37,7 +37,6 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 import me.ethan.sceclient.updater.UpdateChecker;
-import me.ethan.sceclient.gui.GuiUpdateNotification;
 
 public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
 {
@@ -228,16 +227,7 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
             this.field_183503_M.initGui();
         }
         
-        // Check for updates (delegated to Client)
-        if (!me.ethan.sceclient.Client.updateCheckStarted) {
-            me.ethan.sceclient.Client.startUpdateChecker();
-        } else if (me.ethan.sceclient.Client.updateCheckerGlobal != null && me.ethan.sceclient.Client.updateCheckerGlobal.isUpdateAvailable()) {
-            // if the check already completed earlier (e.g. in-game), show popup now
-            GuiScreen parentScreen = this;
-            this.mc.addScheduledTask(() -> {
-                this.mc.displayGuiScreen(new GuiUpdateNotification(parentScreen, me.ethan.sceclient.Client.updateCheckerGlobal));
-            });
-        }
+        // Update check moved to GuiTacticalMainMenu
     }
 
     private void addSingleplayerMultiplayerButtons(int p_73969_1_, int p_73969_2_)
@@ -650,23 +640,7 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
 
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        // finally show client version and update status in bottom-left corner (drawn after super so tooltips cannot cover it)
-        String clientVer = "SCEClient " + me.ethan.sceclient.updater.UpdateChecker.getCurrentVersion();
-        String status = "";
-        if (me.ethan.sceclient.Client.updateCheckerGlobal != null) {
-            status = me.ethan.sceclient.Client.updateCheckerGlobal.isUpdateAvailable() ? "Update available!" : "Up to date";
-        }
-        // place text higher so it shows even if screenshot cropped bottom edge
-        int verY = this.height - 50;
-        int statusY = this.height - 60;
-        // draw dark translucent background to guarantee readability on any panorama
-        int bgWidth = Math.max(this.fontRendererObj.getStringWidth(clientVer), this.fontRendererObj.getStringWidth(status)) + 6;
-        drawRect(0, statusY - 3, bgWidth, verY + 10, 0x80000000);
-        if (!status.isEmpty()) {
-            this.drawString(this.fontRendererObj, status, 3, statusY, 0xFFFF55);
-        }
-        // version always shown in bright yellow as well
-        this.drawString(this.fontRendererObj, clientVer, 3, verY, 0xFFFF55);
+        // Version info moved to GuiTacticalMainMenu
 
         if (this.func_183501_a())
         {
