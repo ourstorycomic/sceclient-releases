@@ -148,8 +148,7 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        // Draw parent behind us (no dimmed overlay)
-        if (parent != null) parent.drawScreen(mouseX, mouseY, partialTicks);
+        // parent.drawScreen(mouseX, mouseY, partialTicks); // REMOVED to avoid infinite recursion when used as a layer
 
         if (spawnTime < 0) spawnTime = System.currentTimeMillis();
 

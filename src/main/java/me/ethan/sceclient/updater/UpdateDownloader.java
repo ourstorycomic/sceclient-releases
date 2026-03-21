@@ -119,16 +119,24 @@ public class UpdateDownloader {
                 scriptContent = String.format(
                     "@echo off\r\n" +
                     "set \"retry=0\"\r\n" +
+                    "echo Starting update... > updates\\update_log.txt\r\n" +
+                    "echo New JAR: \"%s\" >> updates\\update_log.txt\r\n" +
+                    "echo Target:  \"%s\" >> updates\\update_log.txt\r\n" +
                     ":loop\r\n" +
                     "timeout /t 1 /nobreak > nul\r\n" +
                     "copy /Y \"%s\" \"%s\" > nul\r\n" +
                     "if %%errorlevel%% equ 0 goto success\r\n" +
                     "set /a retry+=1\r\n" +
+                    "echo Retry %%retry%%... >> updates\\update_log.txt\r\n" +
                     "if %%retry%% geq 30 goto fail\r\n" +
                     "goto loop\r\n" +
                     ":success\r\n" +
+                    "echo Update SUCCESS! >> updates\\update_log.txt\r\n" +
                     "del \"%s\"\r\n" +
+                    "goto end\r\n" +
                     ":fail\r\n" +
+                    "echo Update FAILED after 30 attempts. >> updates\\update_log.txt\r\n" +
+                    ":end\r\n" +
                     "del \"%%~f0\"\r\n",
                     newJar.getAbsolutePath(),
                     currentJar,
