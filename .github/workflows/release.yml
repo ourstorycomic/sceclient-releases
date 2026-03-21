@@ -100,11 +100,11 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🛠️ [1.8.17] - Final Reliability Hotfix
-          - **Main Menu Fix:** Verified main menu buttons now correctly render behind update notifications by passing real-time mouse coordinates to the parent screen.
-          - **Multiplayer Item Highlight Fix:** Standardized world-space label text to correctly identify "Diamond", "Emerald", etc., even on servers that use custom item display names (no more "Custom0").
-          - **Optimized Max Distance:** Increased default label visibility distance for better tracking in various server environments.
-          - **All Core Fixes:** Includes the reflection-based Mixin fix for startup compatibility.
+          ### 🏆 [1.8.18] - The Definitive Reliability Hotfix
+          - **Main Menu Fix (Final):** Resolved the button visibility issue by correctly passing mouse coordinates to the parent screen and fixing a syntax error in the notification layer.
+          - **Multiplayer Item Labels:** Standardized world-space labels to avoid "Custom0" text on servers with custom item display names.
+          - **Stable Versioning:** Maintains the `SCEClient-1.8.8` launcher profile identity while correctly updating libraries to `v1.8.18`.
+          - **Compatibility:** Includes the reflection-based Mixin fix for all launchers.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.

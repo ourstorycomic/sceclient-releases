@@ -141,8 +141,8 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
         });
     }
 
-    // ── drawScreen ────────────────────────────────────────────────────────
-
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         // Draw parent behind us (no dimmed overlay)
         if (parent != null) parent.drawScreen(mouseX, mouseY, partialTicks);
 
