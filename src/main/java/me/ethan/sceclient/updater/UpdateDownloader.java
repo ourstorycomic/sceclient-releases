@@ -84,72 +84,42 @@ public class UpdateDownloader {
      */
     private void createUpdateScript(File newJar) {
         try {
-            // figure out current jar path; in dev runs the class path points to build/classes
-            String currentJar;
-            try {
-                java.net.URI codeLocation = UpdateDownloader.class.getProtectionDomain()
-                        .getCodeSource().getLocation().toURI();
-                Client.info("codeLocation URI = {}", codeLocation);
-                String spec = codeLocation.getSchemeSpecificPart();
-                // strip jar: prefix and trailing !/... if present
-                if (spec.startsWith("file:")) spec = spec.substring(5);
-                int exclam = spec.indexOf('!');
-                if (exclam != -1) {
-                    spec = spec.substring(0, exclam);
-                }
-                spec = java.net.URLDecoder.decode(spec, "UTF-8");
-                currentJar = new java.io.File(spec).getAbsolutePath();
-                Client.info("currentJar resolved to {}", currentJar);
-                // developer fallback: classes directory
-                if (currentJar.endsWith("classes") || currentJar.contains("" + File.separator + "build" + File.separator + "classes")) {
-                    currentJar = new File(Client.dir, "SCEClient.jar").getAbsolutePath();
-                    Client.info("dev mode, switching currentJar to {}", currentJar);
-                }
-            } catch (Exception uriEx) {
-                Client.error("exception obtaining codeLocation", uriEx);
-                currentJar = new File(Client.dir, "SCEClient.jar").getAbsolutePath();
-            }
+            String currentJar = resolveInstalledClientJar();
 
             File scriptFile;
             String scriptContent;
+            String src = quoteForScript(newJar.getAbsolutePath());
+            String dst = quoteForScript(currentJar);
 
             // Tạo script phù hợp với OS
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
                 scriptFile = new File(Client.dir, "updates/update.bat");
-                scriptContent = String.format(
+                scriptContent =
                     "@echo off\r\n" +
                     "set \"retry=0\"\r\n" +
                     ":loop\r\n" +
                     "timeout /t 1 /nobreak > nul\r\n" +
-                    "copy /Y \"%s\" \"%s\" > nul\r\n" +
-                    "if %%errorlevel%% equ 0 goto success\r\n" +
+                    "copy /Y \"" + src + "\" \"" + dst + "\" > nul\r\n" +
+                    "if %errorlevel% equ 0 goto success\r\n" +
                     "set /a retry+=1\r\n" +
-                    "if %%retry%% geq 30 goto fail\r\n" +
+                    "if %retry% geq 30 goto fail\r\n" +
                     "goto loop\r\n" +
                     ":success\r\n" +
-                    "del \"%s\"\r\n" +
+                    "del \"" + src + "\"\r\n" +
                     ":fail\r\n" +
-                    "del \"%%~f0\"\r\n",
-                    newJar.getAbsolutePath(),
-                    currentJar,
-                    newJar.getAbsolutePath()
-                );
+                    "del \"%~f0\"\r\n";
             } else {
                 scriptFile = new File(Client.dir, "updates/update.sh");
-                scriptContent = String.format(
+                scriptContent =
                     "#!/bin/bash\n" +
                     "for i in {1..30}; do\n" +
-                    "  if cp -f '%s' '%s'; then\n" +
+                    "  if cp -f '" + src + "' '" + dst + "'; then\n" +
                     "    break\n" +
                     "  fi\n" +
                     "  sleep 1\n" +
                     "done\n" +
-                    "rm -f '%s'\n" +
-                    "rm -f \"$0\"\n",
-                    newJar.getAbsolutePath(),
-                    currentJar,
-                    newJar.getAbsolutePath()
-                );
+                    "rm -f '" + src + "'\n" +
+                    "rm -f \"$0\"\n";
                 scriptFile.setExecutable(true);
             }
             
@@ -160,6 +130,28 @@ public class UpdateDownloader {
         } catch (Exception e) {
             Client.error("Failed to create update script", e);
         }
+    }
+
+    private String resolveInstalledClientJar() {
+        File fallback = new File(Client.dir.getParentFile(),
+                "libraries/me/ethan/sceclient/sceclient-client/1.8.8/sceclient-client-1.8.8.jar");
+        try {
+            java.net.URI codeLocation = UpdateDownloader.class.getProtectionDomain()
+                    .getCodeSource().getLocation().toURI();
+            File resolved = new File(codeLocation).getAbsoluteFile();
+            Client.info("codeLocation URI = {}", codeLocation);
+            if (resolved.isFile() && resolved.getName().toLowerCase().contains("sceclient-client")) {
+                return resolved.getAbsolutePath();
+            }
+            Client.warn("Updater code location is not client jar: {}", resolved.getAbsolutePath());
+        } catch (Exception uriEx) {
+            Client.error("Failed to resolve current client jar", uriEx);
+        }
+        return fallback.getAbsolutePath();
+    }
+
+    private String quoteForScript(String value) {
+        return value.replace("\"", "\\\"");
     }
     
     /**

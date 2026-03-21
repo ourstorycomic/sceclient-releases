@@ -45,6 +45,15 @@ public class GuiTacticalMainMenu extends GuiScreen {
     // ---- Caching for optimization ----
     private ResourceLocation cachedSkin = null;
     private String lastPlayerId = null;
+    private final boolean suppressStartupUpdatePopup;
+
+    public GuiTacticalMainMenu() {
+        this(false);
+    }
+
+    public GuiTacticalMainMenu(boolean suppressStartupUpdatePopup) {
+        this.suppressStartupUpdatePopup = suppressStartupUpdatePopup;
+    }
 
     @Override
     public void initGui() {
@@ -57,7 +66,10 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int fh = this.height;
 
         // Catch skipped update notification from startup race condition
-        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable() && !Client.updateCheckerGlobal.isNotified()) {
+        if (!suppressStartupUpdatePopup
+                && Client.updateCheckerGlobal != null
+                && Client.updateCheckerGlobal.isUpdateAvailable()
+                && !Client.updateCheckerGlobal.isNotified()) {
             Client.updateCheckerGlobal.setNotified(true);
             this.mc.displayGuiScreen(new GuiUpdateNotification(this, Client.updateCheckerGlobal));
             return;

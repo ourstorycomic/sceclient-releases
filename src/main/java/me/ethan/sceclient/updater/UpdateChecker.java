@@ -68,10 +68,41 @@ public class UpdateChecker {
             latestVersion = obj.get("tag_name").getAsString().replace("v", "");
             changelog = obj.has("body") ? obj.get("body").getAsString() : "No changelog available";
             
-            // Tìm file JAR trong assets
+            // Tìm đúng file client JAR trong assets (tránh chọn installer/source nhầm)
             if (obj.has("assets") && obj.get("assets").getAsJsonArray().size() > 0) {
-                JsonObject asset = obj.get("assets").getAsJsonArray().get(0).getAsJsonObject();
-                downloadUrl = asset.get("browser_download_url").getAsString();
+                com.google.gson.JsonArray assets = obj.get("assets").getAsJsonArray();
+                JsonObject fallbackJar = null;
+
+                for (int i = 0; i < assets.size(); i++) {
+                    JsonObject asset = assets.get(i).getAsJsonObject();
+                    if (!asset.has("name") || !asset.has("browser_download_url")) {
+                        continue;
+                    }
+
+                    String name = asset.get("name").getAsString();
+                    String lower = name.toLowerCase();
+                    if (!lower.endsWith(".jar")) {
+                        continue;
+                    }
+
+                    if (lower.contains("installer") || lower.contains("sources") || lower.contains("javadoc") || lower.contains("tweaker")) {
+                        continue;
+                    }
+
+                    if (fallbackJar == null) {
+                        fallbackJar = asset;
+                    }
+
+                    // Prefer client/fat jar naming if available.
+                    if (lower.contains("client")) {
+                        downloadUrl = asset.get("browser_download_url").getAsString();
+                        break;
+                    }
+                }
+
+                if (downloadUrl == null && fallbackJar != null) {
+                    downloadUrl = fallbackJar.get("browser_download_url").getAsString();
+                }
             }
             
             updateAvailable = isNewerVersion(CURRENT_VERSION, latestVersion);

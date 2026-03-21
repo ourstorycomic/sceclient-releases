@@ -153,7 +153,8 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
         // Force tactical menu as the visual backdrop for consistent UX.
         if (backdrop == null || backdrop == this || backdrop instanceof GuiMainMenu) {
             if (tacticalBackdrop == null) {
-                tacticalBackdrop = new GuiTacticalMainMenu();
+                // Backdrop-only menu must not re-trigger update popup logic.
+                tacticalBackdrop = new GuiTacticalMainMenu(true);
             }
             tacticalBackdrop.setWorldAndResolution(mc, width, height);
             backdrop = tacticalBackdrop;
