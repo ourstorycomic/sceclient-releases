@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
+import me.ethan.sceclient.gui.GuiScrolling;
 import java.awt.Color;
 import java.io.IOException;
 

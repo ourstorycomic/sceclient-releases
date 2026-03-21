@@ -1,5 +1,6 @@
 package me.ethan.sceclient.features.modules;
 
+import me.ethan.sceclient.config.ModuleConfig;
 import me.ethan.sceclient.features.modules.utils.IModuleRenderer;
 import me.ethan.sceclient.utils.Setting;
 import net.minecraft.client.renderer.GlStateManager;

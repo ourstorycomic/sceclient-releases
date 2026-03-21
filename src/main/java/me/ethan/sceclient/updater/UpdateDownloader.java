@@ -115,56 +115,23 @@ public class UpdateDownloader {
 
             // Tạo script phù hợp với OS
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
-                scriptFile = new File(Client.dir, "update.bat");
-                String mcRoot = Client.dir.getParentFile().getAbsolutePath();
-                String versionJar = mcRoot + "\\versions\\SCEClient-1.8.9\\SCEClient-1.8.9.jar";
-
+                scriptFile = new File(Client.dir, "updates/update.bat");
                 scriptContent = String.format(
                     "@echo off\r\n" +
                     "set \"retry=0\"\r\n" +
-                    "title SCE Client Atomic Updater v1.8.34\r\n" +
-                    "echo Starting update v1.8.34... > update_log.txt\r\n" +
-                    "echo. >> update_log.txt\r\n" +
-                    "echo [1/4] Force killing Minecraft processes... >> update_log.txt\r\n" +
-                    "taskkill /F /IM javaw.exe /T >nul 2>&1\r\n" +
-                    "taskkill /F /IM java.exe /T >nul 2>&1\r\n" +
-                    "timeout /t 2 /nobreak > nul\r\n" +
-                    "echo [2/4] Verifying process exit... >> update_log.txt\r\n" +
-                    ":wait_exit\r\n" +
-                    "tasklist /FI \"IMAGENAME eq javaw.exe\" 2>NUL | find /I /N \"javaw.exe\">NUL\r\n" +
-                    "if \"%%ERRORLEVEL%%\"==\"0\" (set /A retry+=1 & if %%retry%% gtr 10 (goto fail_kill) else (timeout /t 1 /nobreak > nul & goto wait_exit))\r\n" +
-                    "echo [3/4] Minecraft closed. Overwriting JARs... >> update_log.txt\r\n" +
-                    "echo New JAR: \"%s\" >> update_log.txt\r\n" +
-                    "echo Target 1 (Lib): \"%s\" >> update_log.txt\r\n" +
-                    "echo Target 2 (Ver): \"%s\" >> update_log.txt\r\n" +
                     ":loop\r\n" +
-                    "copy /Y \"%s\" \"%s\" > nul\r\n" +
+                    "timeout /t 1 /nobreak > nul\r\n" +
                     "copy /Y \"%s\" \"%s\" > nul\r\n" +
                     "if %%errorlevel%% equ 0 goto success\r\n" +
                     "set /a retry+=1\r\n" +
-                    "echo Retry %%retry%%... >> update_log.txt\r\n" +
                     "if %%retry%% geq 30 goto fail\r\n" +
-                    "timeout /t 1 /nobreak > nul\r\n" +
                     "goto loop\r\n" +
                     ":success\r\n" +
-                    "echo [4/4] Update SUCCESS! >> update_log.txt\r\n" +
                     "del \"%s\"\r\n" +
-                    "echo Done. Restarting Client... >> update_log.txt\r\n" +
-                    "goto end\r\n" +
-                    ":fail_kill\r\n" +
-                    "echo ERROR: Could not close Minecraft. Please close it manually. >> update_log.txt\r\n" +
-                    "goto end\r\n" +
                     ":fail\r\n" +
-                    "echo ERROR: Update FAILED after retry loop. Check if file is read-only. >> update_log.txt\r\n" +
-                    ":end\r\n" +
                     "del \"%%~f0\"\r\n",
                     newJar.getAbsolutePath(),
                     currentJar,
-                    versionJar,
-                    newJar.getAbsolutePath(),
-                    currentJar,
-                    newJar.getAbsolutePath(),
-                    versionJar,
                     newJar.getAbsolutePath()
                 );
             } else {
@@ -200,27 +167,10 @@ public class UpdateDownloader {
      */
     public void applyUpdate() {
         try {
-            File updatesDir = new File(Client.dir, "updates");
             File scriptFile;
-            
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
-                scriptFile = new File(Client.dir, "update.bat");
-                
-                try {
-                    // Log attempt in root exec_log.txt
-                    java.io.PrintWriter logWriter = new java.io.PrintWriter(new java.io.FileWriter(new File(Client.dir, "exec_log.txt"), true));
-                    logWriter.println("Launching v1.8.34 script at: " + new java.util.Date());
-                    logWriter.println("Path: " + scriptFile.getAbsolutePath());
-                    logWriter.println("File exists: " + scriptFile.exists());
-                    logWriter.close();
-
-                    // RUN SCRIPT: Directly from root Client.dir
-                    ProcessBuilder pb = new ProcessBuilder("cmd.exe", "/c", "update.bat");
-                    pb.directory(Client.dir);
-                    pb.start();
-                } catch (Exception e) {
-                    Client.error("Failed to launch update script from root: {}", e.getMessage());
-                }
+                scriptFile = new File(Client.dir, "updates/update.bat");
+                Runtime.getRuntime().exec("cmd /c start \"\" \"" + scriptFile.getAbsolutePath() + "\"");
             } else {
                 scriptFile = new File(Client.dir, "updates/update.sh");
                 Runtime.getRuntime().exec(new String[]{"sh", scriptFile.getAbsolutePath()});

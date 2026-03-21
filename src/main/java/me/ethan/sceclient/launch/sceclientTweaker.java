@@ -1,10 +1,12 @@
 package me.ethan.sceclient.launch;
 
 import net.minecraft.launchwrapper.ITweaker;
-import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.spongepowered.asm.launch.MixinBootstrap;
+import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.mixin.Mixins;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -34,29 +36,18 @@ public class sceclientTweaker implements ITweaker {
 
     @Override
     public void injectIntoClassLoader(LaunchClassLoader classLoader) {
+        // Must exclude Mixin packages from LaunchClassLoader BEFORE MixinBootstrap.init()
+        // so that Mixin classes are loaded by AppClassLoader (parent) only.
+        // Without this, LaunchClassLoader may load Mixin classes twice causing
+        // ClassCastException / LinkageError in production (installed) environments.
+        classLoader.addClassLoaderExclusion("org.spongepowered.asm.");
+        classLoader.addClassLoaderExclusion("org.spongepowered.tools.");
+
+        MixinBootstrap.init();
+        Mixins.addConfiguration("mixins.sceclient.json");
+        MixinEnvironment.getDefaultEnvironment().setSide(MixinEnvironment.Side.CLIENT);
+
         logger.info("Injecting SceClient Transformers...");
-
-        // Standard Mixin initialization via reflection.
-        // We do NOT use addClassLoaderExclusion here because Mixin needs to be reachable
-        // via LaunchClassLoader if it's not present on the system classpath (common in launchers).
-
-        try {
-            // Use reflection to initialize Mixin to prevent NoClassDefFoundError during Tweaker class loading.
-            // This is safer on launchers that split classpaths like TLauncher.
-            Class<?> bootstrapClass = Class.forName("org.spongepowered.asm.launch.MixinBootstrap", true, Launch.classLoader);
-            bootstrapClass.getDeclaredMethod("init").invoke(null);
-
-            Class<?> mixinsClass = Class.forName("org.spongepowered.asm.mixin.Mixins", true, Launch.classLoader);
-            mixinsClass.getDeclaredMethod("addConfiguration", String.class).invoke(null, "mixins.sceclient.json");
-
-            Class<?> envClass = Class.forName("org.spongepowered.asm.mixin.MixinEnvironment", true, Launch.classLoader);
-            Object env = envClass.getDeclaredMethod("getDefaultEnvironment").invoke(null);
-            Class<?> sideClass = Class.forName("org.spongepowered.asm.mixin.MixinEnvironment$Side", true, Launch.classLoader);
-            Object sideClient = sideClass.getDeclaredMethod("valueOf", String.class).invoke(null, "CLIENT");
-            envClass.getDeclaredMethod("setSide", sideClass).invoke(env, sideClient);
-        } catch (Exception e) {
-            logger.error("Failed to initialize Mixin via reflection!", e);
-        }
         // OptiFine transformer MUST be registered first so it runs before other
         // transformers and ensures our patched net.minecraft.* classes are loaded
         // in place of the vanilla versions from the Minecraft jar.

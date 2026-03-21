@@ -142,7 +142,7 @@ public class ItemHighlightModule extends IModuleRenderer {
             GlStateManager.disableBlend();
             GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
 
-            String tag = getItemName(stack.getItem()) + " x" + stack.stackSize;
+            String tag = stack.getDisplayName() + " x" + stack.stackSize;
             int textW = mc.fontRendererObj.getStringWidth(tag);
             int halfW = textW / 2;
 

@@ -56,6 +56,12 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int fw = this.width;
         int fh = this.height;
 
+        // Catch skipped update notification from startup race condition
+        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable() && !Client.updateCheckerGlobal.isNotified()) {
+            Client.updateCheckerGlobal.setNotified(true);
+            this.mc.displayGuiScreen(new GuiUpdateNotification(this, Client.updateCheckerGlobal));
+            return;
+        }
         
         // Top Navigation
         String[] leftNav = {"Controls", "Resourcepack", "Music"};
@@ -119,11 +125,8 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int changelogX = startX + (txtBtnW * 2 + 10) + 5;
         this.buttonList.add(new GuiTextButton(98, changelogX, txtY, 80, 20, "Changelog"));
 
+        // Exit Button (Bottom Right Corner)
         this.buttonList.add(new GuiTextButton(99, fw - 60, fh - 40, 40, 20, "EXIT"));
-
-        // Catch skipped update notification AFTER buttons are initialized
-        // No longer switching to GuiUpdateNotification here to avoid clearing buttons.
-        // The toast will be drawn directly in drawScreen below.
     }
 
     @Override
@@ -216,11 +219,6 @@ public class GuiTacticalMainMenu extends GuiScreen {
         GlStateManager.popMatrix();
 
         super.drawScreen(mouseX, mouseY, partialTicks);
-        
-        // --- INTEGRATED UPDATE TOAST (v1.8.30) ---
-        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable()) {
-            drawUpdateNotification(mouseX, mouseY);
-        }
 
         // custom profile display (Top Right)
         if (mc.getSession() != null) {
@@ -538,7 +536,6 @@ public class GuiTacticalMainMenu extends GuiScreen {
         } else if (ddOpen) {
             ddOpen = false;
         }
-        if (handleUpdateClick(mx, my)) return;
         super.mouseClicked(mx, my, mb);
     }
 
@@ -582,127 +579,6 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
         GlStateManager.enableTexture2D();
         GlStateManager.disableBlend();
-    }
-
-    // =========================================================================
-    // Integrated Update Notification (v1.8.30)
-    // =========================================================================
-    
-    private static me.ethan.sceclient.updater.UpdateDownloader updater;
-    private static boolean updateDownloading = false;
-    private static boolean updateDone = false;
-    private static long updateSpawnTime = -1;
-
-    private void drawUpdateNotification(int mx, int my) {
-        if (updater == null) updater = new me.ethan.sceclient.updater.UpdateDownloader();
-        if (updateSpawnTime < 0) updateSpawnTime = System.currentTimeMillis();
-
-        // ── HARD GL RESET (Fixes "White Screen" and Rendering Artifacts) ──
-        GlStateManager.pushMatrix();
-        GlStateManager.enableBlend();
-        GlStateManager.disableAlpha();
-        GlStateManager.disableLighting();
-        GlStateManager.disableDepth();
-        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
-
-        int tw = 280;
-        int th = updateDownloading ? 110 : 84;
-        int tx = width - tw - 14;
-        
-        // Slide animation
-        long elapsed = System.currentTimeMillis() - updateSpawnTime;
-        float t = Math.min(1f, elapsed / 350f);
-        float ease = 1f - (1f - t) * (1f - t) * (1f - t);
-        float off = (1f - ease) * (th + 20);
-        int ty = (int)(height - th - 14 + off);
-
-        // 1. Box
-        drawRect(tx, ty, tx + tw, ty + th, 0xE8141414);
-        drawRect(tx, ty + 6, tx + 3, ty + th - 6, 0xFF5865F2);
-
-        // 2. Text
-        mc.fontRendererObj.drawStringWithShadow("\u2605 Update Available", tx + 15, ty + 12, 0xFF5865F2);
-        String verLine = me.ethan.sceclient.updater.UpdateChecker.getCurrentVersion() + "  \u2192  " + Client.updateCheckerGlobal.getLatestVersion();
-        mc.fontRendererObj.drawStringWithShadow(verLine, tx + 15, ty + 25, 0xFF57F287);
-
-        if (updateDownloading) {
-            int progress = updater.getProgress();
-            String statusTxt = updateDone ? "Done! Click Restart." : updater.getStatus() + "  " + progress + "%";
-            mc.fontRendererObj.drawStringWithShadow(statusTxt, tx + 15, ty + 38, updateDone ? 0xFF57F287 : 0xFFAAAAAA);
-            
-            // Progress Bar
-            int barX = tx + 12, barY = ty + 54, barW = tw - 24, barH = 5;
-            drawRect(barX, barY, barX + barW, barY + barH, 0xFF2A2A2A);
-            int filled = (int)(barW * (progress / 100.0));
-            drawRect(barX, barY, barX + filled, barY + barH, updateDone ? 0xFF57F287 : 0xFF5865F2);
-        } else {
-            mc.fontRendererObj.drawStringWithShadow("A new version is ready to install.", tx + 15, ty + 38, 0xFFAAAAAA);
-        }
-
-        // 3. Buttons (Internal logic, not GuiButton objects to avoid stacking)
-        int bh = 16, bw = 80;
-        int by = (int)(height - 14 - bh - 12); // Buttons are fixed at the bottom UI area
-        
-        if (updateDone) {
-            drawButtonSim(tx + 12, by, tw - 24, bh, "\u25B6  Restart Now", mx, my, 300);
-        } else if (updateDownloading) {
-            drawButtonSim(tx + 12, by, tw - 24, bh, "Downloading...", mx, my, 301);
-        } else {
-            drawButtonSim(tx + 12, by, bw, bh, "Update", mx, my, 302);
-            drawButtonSim(tx + tw - 12 - bw, by, bw, bh, "Skip", mx, my, 303);
-        }
-
-        GlStateManager.enableAlpha();
-        GlStateManager.enableDepth();
-        GlStateManager.popMatrix();
-    }
-
-    private void drawButtonSim(int x, int y, int w, int h, String txt, int mx, int my, int id) {
-        boolean hover = mx >= x && mx < x + w && my >= y && my < y + h;
-        drawRect(x, y, x + w, y + h, hover ? 0xFF5865F2 : 0xFF2A2A2A);
-        int tw = mc.fontRendererObj.getStringWidth(txt);
-        mc.fontRendererObj.drawStringWithShadow(txt, x + (w - tw) / 2, y + (h - 8) / 2, 0xFFFFFFFF);
-    }
-
-    private boolean handleUpdateClick(int mx, int my) {
-        if (Client.updateCheckerGlobal == null || !Client.updateCheckerGlobal.isUpdateAvailable()) return false;
-        
-        int tw = 280, th = updateDownloading ? 110 : 84;
-        int tx = width - tw - 14, bh = 16, bw = 80;
-        int by = height - 14 - bh - 12;
-
-        if (updateDone) {
-            if (mx >= tx + 12 && mx < tx + tw - 12 && my >= by && my < by + bh) {
-                updater.applyUpdate();
-                return true;
-            }
-        } else if (!updateDownloading) {
-            // Update button
-            if (mx >= tx + 12 && mx < tx + 12 + bw && my >= by && my < by + bh) {
-                startIntegratedDownload();
-                return true;
-            }
-            // Skip button
-            if (mx >= tx + tw - 12 - bw && mx < tx + tw - 12 && my >= by && my < by + bh) {
-                Client.updateCheckerGlobal.setUpdateAvailable(false);
-                return true;
-            }
-        }
-        
-        // consume click if inside toast area
-        int ty = height - th - 14;
-        return mx >= tx && mx < tx + tw && my >= ty && my < ty + th;
-    }
-
-    private void startIntegratedDownload() {
-        if (updater == null) updater = new me.ethan.sceclient.updater.UpdateDownloader();
-        updateDownloading = true;
-        updater.downloadUpdate(Client.updateCheckerGlobal.getDownloadUrl(), new me.ethan.sceclient.updater.UpdateDownloader.UpdateCallback() {
-            @Override public void onProgress(int percent, String status) {}
-            @Override public void onComplete(java.io.File file) { updateDone = true; }
-            @Override public void onError(String error) { updateDownloading = false; }
-        });
     }
 
     private void ensureBackgroundMusic() {
