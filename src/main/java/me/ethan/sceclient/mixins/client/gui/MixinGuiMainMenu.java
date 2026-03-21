@@ -61,7 +61,8 @@ public class MixinGuiMainMenu extends net.minecraft.client.gui.GuiScreen impleme
     private void onDrawScreen(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
         // Ensure we always transfer control to the tactical menu.
         // Doing this here avoids relying on updateScreen mappings/call order.
-        if (sce$queuedSwitch) {
+        // only switch to tactical if we aren't currently showing the update notification
+        if (sce$queuedSwitch && !(this.mc.currentScreen instanceof me.ethan.sceclient.gui.GuiUpdateNotification)) {
             sce$queuedSwitch = false;
             try {
                 this.mc.displayGuiScreen(new GuiTacticalMainMenu());

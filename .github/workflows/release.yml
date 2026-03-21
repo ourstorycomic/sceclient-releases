@@ -92,12 +92,12 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
 
-          ### 🚀 Update Notification Stability (v1.8.7)
-          - **Resolved Skipping Bug:** Fixed a race condition where the update notice would be immediately hidden by the main menu at startup.
-          - **Reliable Detection:** Added a fallback check in the main menu to "catch" and re-show any missed update notifications.
-          - **UX Polish:** Improved internal state tracking for update presentation to ensure a smoother startup experience.
+          ### 🚀 Update Notification Refinement (v1.8.8)
+          - **Inhibited Auto-Switch:** Fixed the "flashing" notification by preventing `MixinGuiMainMenu` from automatically switching to the Tactical menu while an update notice is active.
+          - **Robust Catch-up:** Improved the fallback logic in `GuiTacticalMainMenu` to handle rare startup race conditions more effectively.
+          - **General Stability:** Ensured the update notification process is non-disruptive and blocks automated screen transitions until user interaction.
 
-          ### 🏗️ HUD Editor Multi-Module Control (v1.8.6/v1.8.7)
+          ### 🏗️ HUD Editor Multi-Module Control (v1.8.6+)
           - **Multi-Module Selection:** Added a drag-selection box to select and move multiple modules at once.
           - **Pixel-Perfect Alignment:** Rewrote highlight rendering to ensure cyan outlines are perfectly aligned with module backgrounds.
           - **Real-time Preview:** Real-time visual feedback of modules within the selection box during drag.
