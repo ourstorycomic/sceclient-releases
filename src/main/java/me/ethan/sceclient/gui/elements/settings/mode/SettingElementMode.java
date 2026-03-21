@@ -22,98 +22,62 @@ public class SettingElementMode extends SettingElement
         this.mode = mode;
         this.setXOffset(xOffset);
         this.front = true;
-        this.showDescription = false; // We render it manually in renderElement
     }
     
     @Override
     public void renderElement(final float partialTicks) {
         String text = (String) this.setting.getValue().get(this.mode + 1);
         
-        int btnW = 14;
-        int btnH = 10;
+        int btnW = 10;
+        int btnH = 8;
         int btnY = this.getY() + (this.height - btnH) / 2;
         
         // Final fixed layout: Title on left, < Text > on right
-        int controlWidth = 90; 
-        int nextX = this.getX() + this.width - btnW - 5;
-        int startX = nextX - controlWidth + btnW;
-        
-        // Title (left-aligned) - Use this.x to stay at the left of the column
-        Client.titleRenderer.drawString(this.setting.getDescription(), this.x + 5, this.getY() + (this.height - 10) / 2.0f, 0xFFFFFFFF);
+        // Use this.width from parent element
+        int rightX = this.getX() + this.width - 5;
+        int leftX = this.getX();
         
         // Prev Button
         boolean prevEnabled = this.mode > 0;
-        boolean prevHov = prevEnabled && this.mouseX >= startX - 3 && this.mouseX <= startX + btnW + 3 && this.mouseY >= btnY - 3 && this.mouseY <= btnY + btnH + 3;
-        if (prevHov) {
-            GLRectUtils.drawRoundedRect(startX, btnY, startX + btnW, btnY + btnH, 2.0f, new Color(255, 255, 255, 30).getRGB());
-        }
-        drawArrow(startX, btnY, btnW, btnH, false, prevEnabled, prevHov);
+        boolean prevHov = prevEnabled && this.mouseX >= leftX && this.mouseX <= leftX + btnW + 2 && this.mouseY >= btnY - 2 && this.mouseY <= btnY + btnH + 2;
+        GuiUtils.drawArrow(leftX, btnY, btnW, btnH, false, prevEnabled, prevHov);
         
         // Next Button
         boolean nextEnabled = this.mode < this.setting.getValue().size() - 2;
-        boolean nextHov = nextEnabled && this.mouseX >= nextX - 3 && this.mouseX <= nextX + btnW + 3 && this.mouseY >= btnY - 3 && this.mouseY <= btnY + btnH + 3;
-        if (nextHov) {
-            GLRectUtils.drawRoundedRect(nextX, btnY, nextX + btnW, btnY + btnH, 2.0f, new Color(255, 255, 255, 30).getRGB());
-        }
-        drawArrow(nextX, btnY, btnW, btnH, true, nextEnabled, nextHov);
+        boolean nextHov = nextEnabled && this.mouseX >= rightX - btnW - 2 && this.mouseX <= rightX && this.mouseY >= btnY - 2 && this.mouseY <= btnY + btnH + 2;
+        GuiUtils.drawArrow(rightX - btnW, btnY, btnW, btnH, true, nextEnabled, nextHov);
         
         // Text centered between buttons
-        float centerX = (startX + btnW + nextX) / 2.0f;
+        float centerX = (leftX + btnW + rightX - btnW) / 2.0f;
         Client.titleRenderer.drawCenteredString(text, centerX, this.getY() + (this.height - 10) / 2.0f, 0xFFFFFFFF);
     }
 
-    private void drawArrow(int x, int y, int w, int h, boolean next, boolean enabled, boolean hov) {
-        int themeColor = SettingsManager.INSTANCE.mainColor.getColor();
-        int color;
-        if (enabled) {
-            if (hov) color = 0xFFFFFFFF;
-            else color = themeColor;
-        } else {
-            color = 0x22FFFFFF;
-        }
-        
-        GuiUtils.setGlColor(color);
-        GlStateManager.disableTexture2D();
-        GL11.glLineWidth(2.0f);
-        GL11.glEnable(GL11.GL_LINE_SMOOTH);
-        GL11.glBegin(GL11.GL_LINES);
-        if (next) {
-            GL11.glVertex2f(x + 3, y + 2);
-            GL11.glVertex2f(x + w - 3, y + h / 2f);
-            GL11.glVertex2f(x + w - 3, y + h / 2f);
-            GL11.glVertex2f(x + 3, y + h - 2);
-        } else {
-            GL11.glVertex2f(x + w - 3, y + 2);
-            GL11.glVertex2f(x + 3, y + h / 2f);
-            GL11.glVertex2f(x + 3, y + h / 2f);
-            GL11.glVertex2f(x + w - 3, y + h - 2);
-        }
-        GL11.glEnd();
-        GlStateManager.enableTexture2D();
+    @Override
+    public void renderBackground(final float partialTicks) {
     }
+
 
     @Override
     public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
         if (!this.enabled) return false;
         
-        int btnW = 14;
-        int btnH = 10;
+        int btnW = 10;
+        int btnH = 8;
         int btnY = this.getY() + (this.height - btnH) / 2;
-        int controlWidth = 90;
-        int nextX = this.getX() + this.width - btnW - 5;
-        int startX = nextX - controlWidth + btnW;
+        int rightX = this.getX() + this.width - 5;
+        int leftX = this.getX();
 
         int pad = 5;
 
         // Prev
-        if (this.mode > 0 && mouseX >= startX - pad && mouseX <= startX + btnW + pad && mouseY >= btnY - pad && mouseY <= btnY + btnH + pad) {
+        if (this.mode > 0 && mouseX >= leftX - pad && mouseX <= leftX + btnW + pad && mouseY >= btnY - pad && mouseY <= btnY + btnH + pad) {
             this.mode--;
             if (this.consumer != null) this.consumer.accept(this.setting, this);
             return true;
         }
 
         // Next
-        if (this.mode < this.setting.getValue().size() - 2 && mouseX >= nextX - pad && mouseX <= nextX + btnW + pad && mouseY >= btnY - pad && mouseY <= btnY + btnH + pad) {
+        if (this.mode < this.setting.getValue().size() - 2 && mouseX >= rightX - btnW - pad && mouseX <= rightX + pad && mouseY >= btnY - pad && mouseY <= btnY + btnH + pad) {
             this.mode++;
             if (this.consumer != null) this.consumer.accept(this.setting, this);
             return true;

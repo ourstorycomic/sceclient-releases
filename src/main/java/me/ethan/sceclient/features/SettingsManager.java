@@ -23,6 +23,9 @@ public class SettingsManager extends Module
     public final Setting animationKill;
     public final Setting animationKillKeybind;
     public final Setting eloNotify;
+    public final Setting discordRPC;
+    public final Setting discordRPCShowName;
+    public final Setting discordRPCShowServer;
     
     public SettingsManager() {
         super("General Settings", -1, false);
@@ -47,6 +50,10 @@ public class SettingsManager extends Module
         new Setting(this, "Animation Kill");
         this.animationKill = new Setting(this, "Animation Kill").setDefault(true);
         this.animationKillKeybind = new Setting(this, "Anim Kill Keybind").setDefault(new me.ethan.sceclient.utils.KeyBinding(0));
+        new Setting(this, "Discord Presence");
+        this.discordRPC = new Setting(this, "Discord RPC").setDefault(true);
+        this.discordRPCShowName = new Setting(this, "Show IGN on Discord").setDefault(true);
+        this.discordRPCShowServer = new Setting(this, "Show Server on Discord").setDefault(true);
     }
     
     static {

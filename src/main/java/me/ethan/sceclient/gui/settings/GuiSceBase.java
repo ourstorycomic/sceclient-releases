@@ -188,18 +188,11 @@ public abstract class GuiSceBase extends GuiScreen {
             }
         }
 
-        // Bottom Logo Section
+        // Bottom Logo Section (Texture only, no background/glow)
         int iconSize = 48;
         int iconPadding = 12;
         int iconX = x1 + (this.sidebarWidth - iconSize) / 2;
         int iconY = y2 - iconSize - iconPadding;
-
-        // Horizontal line separator above the logo
-        GuiUtils.drawRect(x1 + 10, iconY - iconPadding, x1 + this.sidebarWidth - 10, iconY - iconPadding + 1, new Color(255, 255, 255, 20).getRGB());
-        
-        // Draw glow effect behind logo
-        GLRectUtils.drawRoundedRect(iconX - 6, iconY - 6, iconX + iconSize + 6, iconY + iconSize + 6, 20f, getMainColor(25));
-        GLRectUtils.drawRoundedRect(iconX - 2, iconY - 2, iconX + iconSize + 2, iconY + iconSize + 2, 20f, getMainColor(45));
 
         // Main logo texture
         this.mc.getTextureManager().bindTexture(this.logo);

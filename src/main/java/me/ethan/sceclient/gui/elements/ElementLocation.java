@@ -21,9 +21,20 @@ public class ElementLocation extends Element
     public boolean resizeHovered;
     public HoverZone currentZone = HoverZone.NONE;
     private HoverZone activeZone = HoverZone.NONE;
+    private float renderX, renderY;
+    private int renderW, renderH;
+
+    public float getRenderX() { return renderX; }
+    public float getRenderY() { return renderY; }
+    public int getRenderW() { return renderW; }
+    public int getRenderH() { return renderH; }
 
     public void setActiveZone(HoverZone activeZone) {
         this.activeZone = activeZone;
+    }
+
+    public Module getModule() {
+        return this.module;
     }
 
     public enum HoverZone {
@@ -41,10 +52,15 @@ public class ElementLocation extends Element
             final float scale = ModuleConfig.INSTANCE.getScale(this.module);
             final int rawW = ((IModuleRenderer)this.module).getWidth();
             final int rawH = ((IModuleRenderer)this.module).getHeight();
-            final int width = (int)(rawW * scale);
-            final int height = (int)(rawH * scale);
-            final float x = BoxUtils.getBoxOffX(this.module, (int)ModuleConfig.INSTANCE.getActualX(this.module), width);
-            final float y = BoxUtils.getBoxOffY(this.module, (int)ModuleConfig.INSTANCE.getActualY(this.module), height);
+            this.renderW = (int)(rawW * scale);
+            this.renderH = (int)(rawH * scale);
+            this.renderX = BoxUtils.getBoxOffX(this.module, (int)ModuleConfig.INSTANCE.getActualX(this.module), renderW);
+            this.renderY = BoxUtils.getBoxOffY(this.module, (int)ModuleConfig.INSTANCE.getActualY(this.module), renderH);
+            
+            float x = renderX;
+            float y = renderY;
+            int width = renderW;
+            int height = renderH;
             
             this.hovered = (mouseX >= x && mouseY >= y && mouseX <= x + width && mouseY <= y + height);
             
@@ -105,7 +121,7 @@ public class ElementLocation extends Element
                 GuiUtils.drawModalRectWithCustomSizedTexture(x + width - b + 1.0f, y + height - b + 1.0f, 0.0f, 0.0f, b, b, b, b);
                 if (mouseX > x + width - b && mouseX < x + width && mouseY > y + height - b && mouseY < y + height) {
                     GuiUtils.setGlColor(Client.getMainColor(255));
-                    if (Mouse.isButtonDown(0)) {
+                    if (Mouse.isButtonDown(0) && !GuiHUDEditor.isDragSelecting()) {
                         this.mc.displayGuiScreen((GuiScreen)new GuiModuleSettings(this.module, null));
                     }
                 }

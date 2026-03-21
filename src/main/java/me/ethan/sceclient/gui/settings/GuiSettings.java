@@ -115,23 +115,23 @@ public class GuiSettings extends GuiSceBase
                     break;
                 }
                 case CHECKBOX: {
-                    element = new SettingElementCheckbox(x + 1, y + 7, 10, 10, setting, (module, settingElement) -> setting.setValue(!setting.getBoolean()), this);
-                    element.setXOffset(170);
+                    element = new SettingElementCheckbox(x + 1, y + 6, 40, 13, setting, (module, settingElement) -> setting.setValue(!setting.getBoolean()), this);
+                    element.setXOffset(150);
                     break;
                 }
                 case INT_SLIDER: {
                     element = new SettingElementSlider(x + 1, y + 9, 75, 5, setting.getRange(0), setting.getRange(1), setting.getRange(2), setting.getInt(), setting, (module, settingElement) -> setting.setValue((int)MathUtil.denormalizeValue(((SettingElementSlider) settingElement).sliderValue, setting.getRange(0), setting.getRange(1), setting.getRange(2))), this);
-                    element.setXOffset(170);
+                    element.setXOffset(150);
                     break;
                 }
                 case FLOAT_SLIDER: {
                     element = new SettingElementSlider(x + 1, y + 9, 75, 5, setting.getRange(0), setting.getRange(1), setting.getRange(2), setting.getFloat(), setting, (module, settingElement) -> setting.setValue(MathUtil.denormalizeValue(((SettingElementSlider) settingElement).sliderValue, setting.getRange(0), setting.getRange(1), setting.getRange(2))), this);
-                    element.setXOffset(170);
+                    element.setXOffset(150);
                     break;
                 }
                 case KEYBIND: {
-                    element = new SettingElementKeybind(x + 1, y + 7, 10, 10, setting, (s, settingElement) -> setting.setValue(new me.ethan.sceclient.utils.KeyBinding(((SettingElementKeybind) settingElement).keycode)), this);
-                    element.setXOffset(170);
+                    element = new SettingElementKeybind(x + 1, y + 6, 10, 13, setting, (s, settingElement) -> setting.setValue(new me.ethan.sceclient.utils.KeyBinding(((SettingElementKeybind) settingElement).keycode)), this);
+                    element.setXOffset(150);
                     break;
                 }
                 case MODE: {
@@ -142,7 +142,7 @@ public class GuiSettings extends GuiSceBase
                         mode = Math.max(0, maxIndex);
                         setting.setValue(mode);
                     }
-                    element = new SettingElementMode(x + 1, y + 1, 170, Math.max(10, colWidth - 175), 20, mode, setting, (s, settingElement) -> setting.setValue(((SettingElementMode) settingElement).mode), this);
+                    element = new SettingElementMode(x + 1, y + 2, 150, 85, 20, mode, setting, (s, settingElement) -> setting.setValue(((SettingElementMode) settingElement).mode), this);
                     break;
                 }
                 case DEFAULT: {

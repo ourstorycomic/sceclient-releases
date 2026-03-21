@@ -19,14 +19,14 @@ public class SettingElementKeybind extends SettingElement
         this.bgFade = 50;
         this.front = true;
         this.keycode = ((KeyBinding)setting.getObject()).getKeyCode();
-        this.width = (int)Math.max(10.0f, Client.titleRenderer.getWidth(Keyboard.getKeyName(this.keycode)) + 4.0f);
+        this.width = (int)Math.max(40.0f, Client.titleRenderer.getWidth(Keyboard.getKeyName(this.keycode)) + 10.0f);
     }
     
     @Override
     public void renderElement(final float partialTicks) {
-        // Center text vertically inside the element box
-        float textY = this.getY() + (this.height - 8) / 2.0f;
-        Client.titleRenderer.drawCenteredString(this.selection ? "><" : Keyboard.getKeyName(this.keycode), this.getX() + this.width / 2.0f, textY, 0xFFFFFFFF);
+        String text = this.selection ? "???" : Keyboard.getKeyName(this.keycode);
+        float centerX = this.getX() + this.width / 2.0f;
+        Client.titleRenderer.drawCenteredString(text, centerX, this.getY() + (this.height - 8) / 2.0f, this.selection ? 0xFF00B0FF : 0xFFFFFFFF);
     }
     
     @Override
@@ -61,7 +61,7 @@ public class SettingElementKeybind extends SettingElement
                 return;
             }
             this.keycode = keyCode;
-            this.width = (int)Math.max(10.0f, Client.titleRenderer.getWidth(Keyboard.getKeyName(keyCode)) + 4.0f);
+            this.width = (int)Math.max(40.0f, Client.titleRenderer.getWidth(Keyboard.getKeyName(keyCode)) + 10.0f);
             if (this.consumer != null) {
                 this.consumer.accept(this.setting, this);
             }

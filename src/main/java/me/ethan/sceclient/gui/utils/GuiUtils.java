@@ -1,9 +1,10 @@
 package me.ethan.sceclient.gui.utils;
 
-import net.minecraft.client.renderer.vertex.*;
-import java.awt.*;
 import net.minecraft.client.renderer.*;
 import me.ethan.sceclient.*;
+import net.minecraft.client.renderer.vertex.*;
+import org.lwjgl.opengl.GL11;
+import java.awt.Color;
 
 public class GuiUtils extends GLUtils
 {
@@ -164,6 +165,36 @@ public class GuiUtils extends GLUtils
     
     public static int convertPercentToValue(final float percent) {
         return (int)(percent * 255.0f);
+    }
+    
+    public static void drawArrow(int x, int y, int w, int h, boolean next, boolean enabled, boolean hov) {
+        int themeColor = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor();
+        int color;
+        if (enabled) {
+            if (hov) color = 0xFFFFFFFF;
+            else color = themeColor;
+        } else {
+            color = 0x22FFFFFF;
+        }
+        
+        GuiUtils.setGlColor(color);
+        GlStateManager.disableTexture2D();
+        GL11.glLineWidth(2.0f);
+        GL11.glEnable(GL11.GL_LINE_SMOOTH);
+        GL11.glBegin(GL11.GL_LINES);
+        if (next) {
+            GL11.glVertex2f(x + 3, y + 2);
+            GL11.glVertex2f(x + w - 3, y + h / 2f);
+            GL11.glVertex2f(x + w - 3, y + h / 2f);
+            GL11.glVertex2f(x + 3, y + h - 2);
+        } else {
+            GL11.glVertex2f(x + w - 3, y + 2);
+            GL11.glVertex2f(x + 3, y + h / 2f);
+            GL11.glVertex2f(x + 3, y + h / 2f);
+            GL11.glVertex2f(x + w - 3, y + h - 2);
+        }
+        GL11.glEnd();
+        GlStateManager.enableTexture2D();
     }
     
     static {

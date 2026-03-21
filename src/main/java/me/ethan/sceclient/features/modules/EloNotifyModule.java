@@ -23,7 +23,7 @@ public class EloNotifyModule extends IModuleRenderer {
     }
 
     public static void addNotification(int change) {
-        if (INSTANCE == null || !SettingsManager.INSTANCE.eloNotify.getBoolean()) return;
+        if (INSTANCE == null) return;
         INSTANCE.notifications.add(new EloNotification(change));
     }
 
@@ -39,7 +39,7 @@ public class EloNotifyModule extends IModuleRenderer {
 
     @Override
     public void render(float ox, float oy) {
-        if (notifications.isEmpty()) return;
+        if (notifications.isEmpty() || !SettingsManager.INSTANCE.eloNotify.getBoolean()) return;
 
         long now = System.currentTimeMillis();
         Iterator<EloNotification> it = notifications.iterator();
@@ -57,12 +57,13 @@ public class EloNotifyModule extends IModuleRenderer {
             float progress = elapsed / 2000f;
             float floatDist = progress * 20f; // Floats up 20 pixels
             float opacity = 1.0f;
-            
             if (progress > 0.5f) {
                 opacity = 1.0f - (progress - 0.5f) * 2.0f; // Fade out in the last 1 second
             }
 
-            int alpha = (int)(opacity * 255) << 24;
+            // Ensure alpha is at least 1 to avoid FontRenderer aggressive auto-correction,
+            // but still effectively invisible.
+            int alpha = Math.max(1, (int)(opacity * 255)) << 24;
             int color = (n.change > 0 ? 0x00FF00 : 0xFF0000) | alpha;
             String text = (n.change > 0 ? "+" : "") + n.change;
 

@@ -4,6 +4,7 @@ import com.jagrosh.discordipc.IPCClient;
 import com.jagrosh.discordipc.IPCListener;
 import com.jagrosh.discordipc.entities.RichPresence;
 import com.jagrosh.discordipc.exceptions.NoDiscordClientException;
+import me.ethan.sceclient.features.SettingsManager;
 import net.minecraft.client.Minecraft;
 
 import java.time.Instant;
@@ -41,7 +42,12 @@ public class DiscordIPC {
         Thread thread = new Thread(() -> {
             while (isRunning) {
                 try {
-                    updatePresence();
+                    if (isRunning && !SettingsManager.INSTANCE.discordRPC.getBoolean()) {
+                         // Simple way to "clear" presence on Discord is to send nothing or shutdown
+                         // For now, we just skip updating if disabled.
+                    } else {
+                        updatePresence();
+                    }
                     Thread.sleep(2000); // Cập nhật mỗi 2 giây
                 } catch (InterruptedException ignored) {}
             }
@@ -51,6 +57,8 @@ public class DiscordIPC {
     }
 
     private static void updatePresence() {
+        if (!SettingsManager.INSTANCE.discordRPC.getBoolean()) return;
+
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null) return;
 
@@ -67,18 +75,24 @@ public class DiscordIPC {
                 details = "Playing Singleplayer";
                 state = "World: " + (mc.getIntegratedServer() != null ? mc.getIntegratedServer().getWorldName() : "Unknown");
             } else if (mc.getCurrentServerData() != null) {
+                boolean showServer = SettingsManager.INSTANCE.discordRPCShowServer.getBoolean();
                 String ip = mc.getCurrentServerData().serverIP;
                 details = "Playing Multiplayer";
-                state = "IP: " + ip;
+                state = showServer ? "IP: " + ip : "Protecting Privacy";
                 
                 // Lấy Logo của Server Minecraft thông qua API bên thứ 3
-                largeImageKey = "https://api.mcsrvstat.us/icon/" + ip;
-                largeImageText = "Server: " + ip;
+                largeImageKey = "logo"; // Reset to client logo if not showing server
+                largeImageText = "S.C.E Client 1.8.9";
+
+                if (showServer) {
+                    largeImageKey = "https://api.mcsrvstat.us/icon/" + ip;
+                    largeImageText = "Server: " + ip;
+                }
             }
         }
 
         // 2. Lấy thông tin In-Game Name và Đầu của Player (Avatar)
-        if (mc.getSession() != null) {
+        if (mc.getSession() != null && SettingsManager.INSTANCE.discordRPCShowName.getBoolean()) {
             String username = mc.getSession().getUsername();
             smallImageText = "IGN: " + username;
             
@@ -103,7 +117,14 @@ public class DiscordIPC {
     public static void shutdown() {
         isRunning = false;
         if (client != null) {
-            client.close();
+            try {
+                client.close();
+            } catch (IllegalStateException e) {
+                // IPCClient was never successfully connected (Discord not running) — safe to ignore
+                System.out.println("[SCE Client] Discord IPC: skipping close (was not connected).");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 }

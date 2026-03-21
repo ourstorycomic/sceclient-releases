@@ -18,7 +18,6 @@ public class Setting
     
     public Setting(final Module module, final String description) {
         this(module, description, description.replace(" ", "").toUpperCase());
-        this.module.settings.add(this);
     }
     
     public Setting onValueChanged(final Consumer<Setting> consumer) {
@@ -161,6 +160,7 @@ public class Setting
         this.module = module;
         this.description = description;
         this.key = key;
+        this.module.settings.add(this);
     }
     
     public String getDescription() {

@@ -20,17 +20,15 @@ public class SettingElementCheckbox extends SettingElement
     
     @Override
     public void renderElement(final float partialTicks) {
-        if (this.setting.getBoolean()) {
-            this.renderCheckmark(0.5f, new Color(0, 0, 0, 50).getRGB());
-            this.renderCheckmark(0.0f, new Color(255, 255, 255, 255).getRGB());
-        }
+        String text = this.setting.getBoolean() ? "On" : "Off";
+        float centerX = this.getX() + this.width / 2.0f;
+        Client.titleRenderer.drawCenteredString(text, centerX, this.getY() + (this.height - 8) / 2.0f, 0xFFFFFFFF);
     }
     
     @Override
     public void renderBackground(final float partialTicks) {
-        // Draw the checkbox box (10x10) at getX()/getY()
-        GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + 10, this.getY() + 10, 2.0f, Client.getMainColor(this.bgFade));
-        GLRectUtils.drawRoundedOutline(this.getX(), this.getY(), this.getX() + 10, this.getY() + 10, 2.0f, 2.0f, Client.getMainColor(255));
+        GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, Client.getMainColor(this.bgFade));
+        GLRectUtils.drawRoundedOutline(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, 2.0f, Client.getMainColor(255));
     }
     
     @Override
@@ -44,15 +42,5 @@ public class SettingElementCheckbox extends SettingElement
     }
     
     private void renderCheckmark(final float offset, final int color) {
-        GuiUtils.setGlColor(color);
-        GlStateManager.disableTexture2D();
-        GL11.glLineWidth(3.0f);
-        GL11.glBegin(1);
-        GL11.glVertex2f(this.getX() + 2 + offset, this.getY() + this.height / 2 + offset);
-        GL11.glVertex2f(this.getX() + this.width / 3 + 1 + offset, this.getY() + this.height / 3 * 2 + 1 + offset);
-        GL11.glVertex2f(this.getX() + this.width / 3 + 1 + offset, this.getY() + this.height / 3 * 2 + 1 + offset);
-        GL11.glVertex2f(this.getX() + this.width - 2 + offset, this.getY() + 3 + offset);
-        GL11.glEnd();
-        GlStateManager.enableTexture2D();
     }
 }

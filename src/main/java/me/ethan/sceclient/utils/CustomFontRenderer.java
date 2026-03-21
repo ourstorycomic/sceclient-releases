@@ -211,7 +211,9 @@ public class CustomFontRenderer
         }
 
         int drawColor = color;
-        if ((drawColor & 0xFC000000) == 0) {
+        // Only auto-correct alpha if it's completely missing (exactly 0) 
+        // AND the color is not pure transparent black (0x000000)
+        if ((drawColor & 0xFF000000) == 0 && (drawColor & 0x00FFFFFF) != 0) {
             drawColor |= 0xFF000000;
         }
         

@@ -1,0 +1,54 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\SCEClient\\native\\vivox\\cpp-project\\sce_vivox_bridge\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{EEE40CC9-8C01-415B-A063-0F90108A4C74}|sce_vivox_bridge\\sce_vivox_bridge.vcxproj|d:\\SCEClient\\native\\vivox\\cpp-project\\sce_vivox_bridge\\sce_vivox_bridge\\sce_vivox_bridge.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{EEE40CC9-8C01-415B-A063-0F90108A4C74}|sce_vivox_bridge\\sce_vivox_bridge.vcxproj|solutionrelative:sce_vivox_bridge\\sce_vivox_bridge.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EEE40CC9-8C01-415B-A063-0F90108A4C74}|sce_vivox_bridge\\sce_vivox_bridge.vcxproj|d:\\SCEClient\\native\\vivox\\cpp-project\\sce_vivox_bridge\\sce_vivox_bridge\\dllmain.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{EEE40CC9-8C01-415B-A063-0F90108A4C74}|sce_vivox_bridge\\sce_vivox_bridge.vcxproj|solutionrelative:sce_vivox_bridge\\dllmain.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 371,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "sce_vivox_bridge.cpp",
+              "DocumentMoniker": "d:\\SCEClient\\native\\vivox\\cpp-project\\sce_vivox_bridge\\sce_vivox_bridge\\sce_vivox_bridge.cpp",
+              "RelativeDocumentMoniker": "sce_vivox_bridge\\sce_vivox_bridge.cpp",
+              "ToolTip": "d:\\SCEClient\\native\\vivox\\cpp-project\\sce_vivox_bridge\\sce_vivox_bridge\\sce_vivox_bridge.cpp*",
+              "RelativeToolTip": "sce_vivox_bridge\\sce_vivox_bridge.cpp*",
+              "ViewState": "AgIAAB0BAAAAAAAAAAAAwDkBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-03-19T14:51:11.208Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "dllmain.cpp",
+              "DocumentMoniker": "d:\\SCEClient\\native\\vivox\\cpp-project\\sce_vivox_bridge\\sce_vivox_bridge\\dllmain.cpp",
+              "RelativeDocumentMoniker": "sce_vivox_bridge\\dllmain.cpp",
+              "ToolTip": "d:\\SCEClient\\native\\vivox\\cpp-project\\sce_vivox_bridge\\sce_vivox_bridge\\dllmain.cpp",
+              "RelativeToolTip": "sce_vivox_bridge\\dllmain.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-03-19T13:14:53.398Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

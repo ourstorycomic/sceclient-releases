@@ -92,15 +92,15 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
 
-          ### 🎨 UI Overhaul & Polish
-          - **Better Visibility:** Increased label spacing to **150px** to fix truncation issues.
-          - **Professional Theming:** Reverted Checkboxes and Keybinds to dynamic themed boxes for a cleaner look.
-          - **Modern Look:** Made **Mode selector** background completely transparent.
-          - **Sidebar Cleanup:** Removed distracting background glow and lines from the sidebar logo for a premium feel.
-          - **Stability:** Fixed various GUI rendering bugs across Modules, Settings, and Cosmetics screens.
+          ### 🏗️ HUD Editor Multi-Module Control (v1.8.6)
+          - **Multi-Module Selection:** Added a drag-selection box to select and move multiple modules at once.
+          - **Pixel-Perfect Alignment:** Rewrote highlight rendering to ensure cyan outlines are perfectly aligned with module backgrounds.
+          - **Real-time Preview:** Real-time visual feedback of modules within the selection box during drag.
+          - **Improved Resizing:** Support for uniform resizing of multiple selected modules.
+          - **UX Polish:** Suppressed module settings interaction during selection drags to prevent accidental clicks.
 
           ### 📦 Cách cài đặt:
-          1. Tải file `.jar` ben duoi
+          1. Tải file `.jar` bên dưới
           2. Vào thư mục `.minecraft/versions/SCEClient-1.8.9/`
           3. Thay thế file cũ, đổi tên thành `SCEClient-1.8.9.jar` nếu cần
           4. Khởi động lại Minecraft Launcher
