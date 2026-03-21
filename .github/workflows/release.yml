@@ -100,10 +100,11 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🛠️ [1.8.12] - Definitive Hotfix
+          ### 🛠️ [1.8.13] - Definitive Installer Hotfix
+          - **Synchronized Installer:** Fixed hardcoded `v1.8.8` references in the installer to ensure `v1.8.13` is correctly mapped and overwrites old versions.
           - **Sync Version Checker:** Updated internal version string to resolve the persistent update notification issue.
           - **Robust Mixin Loading:** Used reflection in `sceclientTweaker` to safely initialize Mixin, fixing the `NoClassDefFoundError` on all environments.
-          - **UI Visibility Fix:** Main menu buttons (Singleplayer, Multiplayer, etc.) are now correctly visible even when update notifications are active.
+          - **UI Visibility Fix:** Main menu buttons (Singleplayer, Multiplayer, etc.) are correctly visible even when update notifications are active.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
