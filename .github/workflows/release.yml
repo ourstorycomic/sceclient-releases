@@ -41,9 +41,9 @@ jobs:
     - name: Make gradlew executable
       run: chmod +x gradlew
 
-    # Build the fat JAR (ForgeGradle reobfJar runs automatically after jar)
-    - name: Build JAR
-      run: ./gradlew jar --no-daemon --stacktrace
+    # Build the fat JAR and Installer
+    - name: Build JAR and Installer
+      run: ./gradlew buildInstaller --no-daemon --stacktrace
       timeout-minutes: 30
 
     # Determine version (from tag or manual input)
@@ -73,8 +73,16 @@ jobs:
 
         # Copy to a clean filename (no spaces) for reliable upload
         DIST_JAR="dist/SCEClient-${VERSION}.jar"
+        INSTALLER_JAR="dist/SCEClient-Installer-${VERSION}.jar"
         mkdir -p dist
         cp "$RAW_JAR" "$DIST_JAR"
+        
+        # Copy installer if it exists
+        if [ -f "dist/SCEClient-Installer.jar" ]; then
+          cp "dist/SCEClient-Installer.jar" "$INSTALLER_JAR"
+          echo "INSTALLER_JAR=$INSTALLER_JAR" >> $GITHUB_OUTPUT
+        fi
+
         echo "DIST_JAR=$DIST_JAR" >> $GITHUB_OUTPUT
         echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
 
@@ -101,16 +109,9 @@ jobs:
           - **Multi-Module Selection:** Added a drag-selection box to select and move multiple modules at once.
           - **Pixel-Perfect Alignment:** Rewrote highlight rendering to ensure cyan outlines are perfectly aligned with module backgrounds.
           - **Real-time Preview:** Real-time visual feedback of modules within the selection box during drag.
-
-          ### 📦 Cách cài đặt:
-          1. Tải file `.jar` bên dưới
-          2. Vào thư mục `.minecraft/versions/SCEClient-1.8.9/`
-          3. Thay thế file cũ, đổi tên thành `SCEClient-1.8.9.jar` nếu cần
-          4. Khởi động lại Minecraft Launcher
-
-          > **Tương thích:** Minecraft 1.8.9  
-          > **Auto-update:** Client sẽ tự động thông báo khi có bản mới
-        files: ${{ steps.artifact.outputs.DIST_JAR }}
+        files: |
+          ${{ steps.artifact.outputs.DIST_JAR }}
+          ${{ steps.artifact.outputs.INSTALLER_JAR }}
         draft: false
         prerelease: false
         fail_on_unmatched_files: true
