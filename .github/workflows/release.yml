@@ -100,9 +100,8 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🛠️ [1.8.13] - Definitive Installer Hotfix
-          - **Synchronized Installer:** Fixed hardcoded `v1.8.8` references in the installer to ensure `v1.8.13` is correctly mapped and overwrites old versions.
-          - **Sync Version Checker:** Updated internal version string to resolve the persistent update notification issue.
+          ### 🛠️ [1.8.14] - Professional Hotfix
+          - **Proper Versioning:** Kept the launcher profile as `SCEClient-1.8.8` for consistency, but correctly updated all internal client libraries and version checkers to `v1.8.14`.
           - **Robust Mixin Loading:** Used reflection in `sceclientTweaker` to safely initialize Mixin, fixing the `NoClassDefFoundError` on all environments.
           - **UI Visibility Fix:** Main menu buttons (Singleplayer, Multiplayer, etc.) are correctly visible even when update notifications are active.
 
