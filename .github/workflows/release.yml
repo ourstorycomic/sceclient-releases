@@ -100,9 +100,11 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🚀 [1.8.16] - Update Test
-          - **Update System Verification:** A minor version bump to test the client's automated update notification and seamless installation process.
-          - **All Hotfixes Included:** Retains all critical fixes from `v1.8.15`, including proper Mixin loading and UI visibility.
+          ### 🛠️ [1.8.17] - Final Reliability Hotfix
+          - **Main Menu Fix:** Verified main menu buttons now correctly render behind update notifications by passing real-time mouse coordinates to the parent screen.
+          - **Multiplayer Item Highlight Fix:** Standardized world-space label text to correctly identify "Diamond", "Emerald", etc., even on servers that use custom item display names (no more "Custom0").
+          - **Optimized Max Distance:** Increased default label visibility distance for better tracking in various server environments.
+          - **All Core Fixes:** Includes the reflection-based Mixin fix for startup compatibility.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
