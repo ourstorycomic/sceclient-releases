@@ -115,29 +115,31 @@ public class UpdateDownloader {
 
             // Tạo script phù hợp với OS
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
-                scriptFile = new File(Client.dir, "updates/update.bat");
+                scriptFile = new File(Client.dir, "update.bat");
                 scriptContent = String.format(
                     "@echo off\r\n" +
                     "set \"retry=0\"\r\n" +
-                    "echo Starting update... > updates\\update_log.txt\r\n" +
-                    "echo New JAR: \"%s\" >> updates\\update_log.txt\r\n" +
-                    "echo Target:  \"%s\" >> updates\\update_log.txt\r\n" +
+                    "echo Starting update v1.8.28... > update_log.txt\r\n" +
+                    "echo New JAR: \"%s\" >> update_log.txt\r\n" +
+                    "echo Target:  \"%s\" >> update_log.txt\r\n" +
                     ":loop\r\n" +
                     "timeout /t 1 /nobreak > nul\r\n" +
                     "copy /Y \"%s\" \"%s\" > nul\r\n" +
                     "if %%errorlevel%% equ 0 goto success\r\n" +
                     "set /a retry+=1\r\n" +
-                    "echo Retry %%retry%%... >> updates\\update_log.txt\r\n" +
+                    "echo Retry %%retry%%... >> update_log.txt\r\n" +
                     "if %%retry%% geq 30 goto fail\r\n" +
                     "goto loop\r\n" +
                     ":success\r\n" +
-                    "echo Update SUCCESS! >> updates\\update_log.txt\r\n" +
+                    "echo Update SUCCESS! >> update_log.txt\r\n" +
                     "del \"%s\"\r\n" +
                     "goto end\r\n" +
                     ":fail\r\n" +
-                    "echo Update FAILED after 30 attempts. >> updates\\update_log.txt\r\n" +
+                    "echo Update FAILED after 30 attempts. >> update_log.txt\r\n" +
                     ":end\r\n" +
                     "del \"%%~f0\"\r\n",
+                    newJar.getAbsolutePath(),
+                    currentJar,
                     newJar.getAbsolutePath(),
                     currentJar,
                     newJar.getAbsolutePath()
@@ -179,25 +181,25 @@ public class UpdateDownloader {
             File scriptFile;
             
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
-                scriptFile = new File(updatesDir, "update.bat");
+                scriptFile = new File(Client.dir, "update.bat");
                 
                 try {
-                    // Log the attempt
-                    java.io.PrintWriter logWriter = new java.io.PrintWriter(new java.io.FileWriter(new File(updatesDir, "exec_log.txt"), true));
-                    logWriter.println("Launching v1.8.27 script at: " + new java.util.Date());
-                    logWriter.println("CWD: " + updatesDir.getAbsolutePath());
+                    // Log attempt in root exec_log.txt
+                    java.io.PrintWriter logWriter = new java.io.PrintWriter(new java.io.FileWriter(new File(Client.dir, "exec_log.txt"), true));
+                    logWriter.println("Launching v1.8.28 script at: " + new java.util.Date());
+                    logWriter.println("Path: " + scriptFile.getAbsolutePath());
                     logWriter.println("File exists: " + scriptFile.exists());
                     logWriter.close();
 
-                    // RUN SCRIPT: Use cmd /c directly from the working directory
+                    // RUN SCRIPT: Directly from root Client.dir
                     ProcessBuilder pb = new ProcessBuilder("cmd.exe", "/c", "update.bat");
-                    pb.directory(updatesDir);
+                    pb.directory(Client.dir);
                     pb.start();
                 } catch (Exception e) {
-                    Client.error("Failed to launch update script: {}", e.getMessage());
+                    Client.error("Failed to launch update script from root: {}", e.getMessage());
                 }
             } else {
-                scriptFile = new File(updatesDir, "update.sh");
+                scriptFile = new File(Client.dir, "updates/update.sh");
                 Runtime.getRuntime().exec(new String[]{"sh", scriptFile.getAbsolutePath()});
             }
             
