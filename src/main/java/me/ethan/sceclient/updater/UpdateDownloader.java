@@ -186,7 +186,7 @@ public class UpdateDownloader {
                 try {
                     // Log attempt in root exec_log.txt
                     java.io.PrintWriter logWriter = new java.io.PrintWriter(new java.io.FileWriter(new File(Client.dir, "exec_log.txt"), true));
-                    logWriter.println("Launching v1.8.30 script at: " + new java.util.Date());
+                    logWriter.println("Launching v1.8.32 script at: " + new java.util.Date());
                     logWriter.println("Path: " + scriptFile.getAbsolutePath());
                     logWriter.println("File exists: " + scriptFile.exists());
                     logWriter.close();

@@ -33,7 +33,7 @@ public class InstallerMain extends JFrame {
     static final Color GREEN       = new Color(0x3F, 0xB9, 0x50);
     static final Color RED_COL     = new Color(0xF8, 0x51, 0x49);
 
-    static final String VERSION_ID = "SCEClient-1.8.8";
+    static final String VERSION_ID = "SCEClient-1.8.9";
 
     // ── State ─────────────────────────────────────────────────────────────────
     private JTextField pathField;
@@ -143,7 +143,7 @@ public class InstallerMain extends JFrame {
         name.setForeground(TEXT);
         body.add(name);
 
-        JLabel sub = centered(new JLabel("v1.8.31  ·  Minecraft 1.8.9"));
+        JLabel sub = centered(new JLabel("v1.8.32  ·  Minecraft 1.8.9"));
         sub.setFont(new Font("SansSerif", Font.PLAIN, 13));
         sub.setForeground(TEXT_DIM);
         body.add(sub);

@@ -597,6 +597,15 @@ public class GuiTacticalMainMenu extends GuiScreen {
         if (updater == null) updater = new me.ethan.sceclient.updater.UpdateDownloader();
         if (updateSpawnTime < 0) updateSpawnTime = System.currentTimeMillis();
 
+        // ── HARD GL RESET (Fixes "White Screen" and Rendering Artifacts) ──
+        GlStateManager.pushMatrix();
+        GlStateManager.enableBlend();
+        GlStateManager.disableAlpha();
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepth();
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+        net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
+
         int tw = 280;
         int th = updateDownloading ? 110 : 84;
         int tx = width - tw - 14;
@@ -643,6 +652,10 @@ public class GuiTacticalMainMenu extends GuiScreen {
             drawButtonSim(tx + 12, by, bw, bh, "Update", mx, my, 302);
             drawButtonSim(tx + tw - 12 - bw, by, bw, bh, "Skip", mx, my, 303);
         }
+
+        GlStateManager.enableAlpha();
+        GlStateManager.enableDepth();
+        GlStateManager.popMatrix();
     }
 
     private void drawButtonSim(int x, int y, int w, int h, String txt, int mx, int my, int id) {
