@@ -100,10 +100,10 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🏆 [1.8.22] - Ultimate Stability & Visibility Fix
-          - **Perfected UI Interaction:** Resolved a visibility issue that prevented clicks from reaching the update buttons while the main menu was active.
-          - **Reliable Updates:** Locked library paths to `latest` ensure the automated updater never loses the client's JAR.
-          - **All Core Fixes:** Includes Mixin reflection-loading, multiplayer item labels, and the non-blocking toast UI.
+          ### 🚀 [1.8.23] - Update Verification (Post-Stabilizer)
+          - **UI Verification:** Confirms the new integrated update toast correctly displays over the main menu without obscuring buttons.
+          - **Pathing Verification:** Confirms the `latest` library identification correctly handles automated JAR replacement without reverting to vanilla.
+          - **All Stability Fixes:** Retains the reflection-based Mixin loading and multiplayer item label improvements.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
