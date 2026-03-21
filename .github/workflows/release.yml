@@ -100,9 +100,9 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🛠️ [1.8.10] - Hotfix
-          - **Fixed Startup Crash:** Temporarily bypassed Mixin classloader exclusions to resolve `NoClassDefFoundError` on TLauncher and other environments.
-          - **UI Bug Fix:** Main menu buttons (Singleplayer, Multiplayer, etc.) are now correctly visible when an update notification is active.
+          ### 🛠️ [1.8.11] - Hotfix (Proper Crash Fix)
+          - **Robust Mixin Loading:** Used reflection in `sceclientTweaker` to safely initialize Mixin. This prevents `NoClassDefFoundError` during early launch on TLauncher and other environments.
+          - **UI Visibility Fix:** Restored main menu buttons that were hidden behind update notifications.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
