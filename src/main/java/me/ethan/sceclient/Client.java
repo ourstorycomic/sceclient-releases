@@ -259,6 +259,7 @@ public class Client
                     mc.addScheduledTask(() -> {
                         GuiScreen parent = mc.currentScreen;
                         if (parent == null) parent = new GuiMainMenu();
+                        checker.setNotified(true);
                         mc.displayGuiScreen(new GuiUpdateNotification(parent, checker));
                     });
                 } catch (Exception e) {

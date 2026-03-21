@@ -14,7 +14,7 @@ import java.nio.file.*;
 public class UpdateChecker {
     // Repository public chỉ chứa releases (mã nguồn vẫn private)
     private static final String GITHUB_API = "https://api.github.com/repos/ourstorycomic/sceclient-releases/releases/latest";
-    private static final String CURRENT_VERSION = "1.8.6";
+    private static final String CURRENT_VERSION = "1.8.7";
     
     // Không cần token cho public repo
     
@@ -22,6 +22,7 @@ public class UpdateChecker {
     private String downloadUrl;
     private String changelog;
     private boolean updateAvailable = false;
+    private boolean notified        = false;
     
     /**
      * Kiểm tra update từ GitHub API
@@ -152,6 +153,14 @@ public class UpdateChecker {
         return changelog;
     }
     
+    public boolean isNotified() {
+        return notified;
+    }
+    
+    public void setNotified(boolean notified) {
+        this.notified = notified;
+    }
+
     /**
      * Trả về phiên bản hiện tại mà client đang dùng. Dùng để hiển thị trong GUI.
      */

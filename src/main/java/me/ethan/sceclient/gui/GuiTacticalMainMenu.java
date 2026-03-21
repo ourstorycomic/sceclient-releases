@@ -55,6 +55,13 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
         int fw = this.width;
         int fh = this.height;
+
+        // Catch skipped update notification from startup race condition
+        if (Client.updateCheckerGlobal != null && Client.updateCheckerGlobal.isUpdateAvailable() && !Client.updateCheckerGlobal.isNotified()) {
+            Client.updateCheckerGlobal.setNotified(true);
+            this.mc.displayGuiScreen(new GuiUpdateNotification(this, Client.updateCheckerGlobal));
+            return;
+        }
         
         // Top Navigation
         String[] leftNav = {"Controls", "Resourcepack", "Music"};
