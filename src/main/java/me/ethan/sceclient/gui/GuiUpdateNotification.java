@@ -142,6 +142,11 @@ public class GuiUpdateNotification extends net.minecraft.client.gui.GuiScreen {
     }
 
     @Override
+    public void mouseClicked(int mouseX, int mouseY, int mouseButton) throws java.io.IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         // Draw parent behind us (no dimmed overlay)
         if (parent != null) parent.drawScreen(mouseX, mouseY, partialTicks);
