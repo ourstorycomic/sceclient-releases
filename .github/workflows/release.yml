@@ -100,10 +100,10 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }}
           
-          ### 🚀 [1.8.25] - Update Verification (Recursion Fix)
-          - **UI Stability:** Confirms that the recursion fix in `v1.8.24` correctly displays the main menu buttons behind the update toast.
-          - **Reliability Logging:** Includes the advanced update logging to diagnose any remaining file-replacement issues.
-          - **Definitive Patch:** Continues the `latest` library identity for seamless auto-updates.
+          ### 🛠️ [1.8.26] - Definitive Update System Fix
+          - **UI Polish:** Stripped the update toast to a non-blocking overlay, ensuring main menu buttons are never obscured or "whitespace" rendered.
+          - **Update Script Robustness:** Fixed the "Windows cannot find" batch script error by refining process execution and path quoting.
+          - **Diagnostics:** Added even more logging (`exec_log.txt`) to ensure any post-update failures are easy to debug.
 
           ### 🚀 Robust Scrollbar System (v1.8.9)
           - **Universal "Jump to Click":** Centralized interaction logic in `GuiSceBase` ensures the scrollbar works flawlessly.
