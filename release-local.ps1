@@ -48,15 +48,19 @@ $Headers = @{
 # ── 2. Build ─────────────────────────────────────────────────────────────────
 Write-Host "`n[1/4] Cap nhat version -> $Version" -ForegroundColor Cyan
 
-# Update build.gradle
-(Get-Content build.gradle) -replace '^version = ".*"', "version = `"$Version`"" |
-    Set-Content build.gradle -Encoding UTF8
+# Update build.gradle (without BOM to avoid Gradle issues)
+$utf8NoBOM = New-Object System.Text.UTF8Encoding($false)
+$content = Get-Content build.gradle
+$newContent = $content -replace '^version = ".*"', "version = `"$Version`""
+[System.IO.File]::WriteAllLines((Resolve-Path build.gradle), $newContent, $utf8NoBOM)
 
 # Update UpdateChecker.java
 $ucPath = "src\main\java\me\ethan\sceclient\updater\UpdateChecker.java"
+# Update UpdateChecker.java (without BOM)
 if (Test-Path $ucPath) {
-    (Get-Content $ucPath) -replace 'CURRENT_VERSION = "[^"]*"', "CURRENT_VERSION = `"$Version`"" |
-        Set-Content $ucPath -Encoding UTF8
+    $content = Get-Content $ucPath
+    $newContent = $content -replace 'CURRENT_VERSION = "[^"]*"', "CURRENT_VERSION = `"$Version`""
+    [System.IO.File]::WriteAllLines((Resolve-Path $ucPath), $newContent, $utf8NoBOM)
 }
 
 Write-Host "[2/4] Building JAR..." -ForegroundColor Cyan
