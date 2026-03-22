@@ -244,12 +244,12 @@ public class UpdateDownloader {
             File scriptFile;
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
                 scriptFile = new File(Client.dir, "updates/update.bat");
-                // ProcessBuilder avoids broken parsing when paths contain spaces.
+                // Never use: start <word> <path> — Windows tries to RUN <word> as an exe ("cannot find SCEClientUpdate").
+                // Spawn cmd running the batch; batch loops until the game exits and the JAR is unlocked.
                 new ProcessBuilder(
                         "cmd.exe",
                         "/c",
-                        "start",
-                        "SCEClientUpdate",
+                        "call",
                         scriptFile.getAbsolutePath()
                 )
                         .directory(scriptFile.getParentFile())
