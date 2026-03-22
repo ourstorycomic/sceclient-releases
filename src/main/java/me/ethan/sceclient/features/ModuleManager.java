@@ -69,6 +69,11 @@ public class ModuleManager
                 new me.ethan.sceclient.features.modules.ThrowPreviewModule();
                 System.out.println("ThrowPreviewModule registered manually.");
             }
+
+            if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.TranslateChat)) {
+                new me.ethan.sceclient.features.modules.TranslateChat();
+                System.out.println("TranslateChat registered manually.");
+            }
         } catch (Throwable t) {
             System.err.println("[SCE] CRITICAL ERROR DURING MODULE INIT:");
             t.printStackTrace();

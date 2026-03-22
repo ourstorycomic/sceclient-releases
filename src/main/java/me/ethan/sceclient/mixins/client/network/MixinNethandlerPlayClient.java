@@ -45,4 +45,18 @@ public abstract class MixinNethandlerPlayClient {
         }
         return scoreboard.getTeam(name);
     }
+
+    @Redirect(method = "handleTeams", at = @At(value = "INVOKE", target = "Lnet/minecraft/scoreboard/Scoreboard;removePlayerFromTeam(Ljava/lang/String;Lnet/minecraft/scoreboard/ScorePlayerTeam;)V"))
+    private void removePlayerFromTeamSafe(Scoreboard scoreboard, String playerName, ScorePlayerTeam team) {
+        if (scoreboard == null || team == null || playerName == null) return;
+        
+        // Defensive check against vanilla throwing IllegalStateException
+        try {
+            if (scoreboard.getPlayersTeam(playerName) == team) {
+                scoreboard.removePlayerFromTeam(playerName, team);
+            }
+        } catch (IllegalStateException e) {
+            System.err.println("[SCE-ERROR] Failed to remove player '" + playerName + "' from team '" + team.getRegisteredName() + "': " + e.getMessage());
+        }
+    }
 }

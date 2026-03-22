@@ -20,6 +20,7 @@
     "client.gui.MixinGuiButton",
     "client.gui.MixinGuiButtonLanguage",
     "client.gui.MixinGuiNewChat",
+    "client.gui.MixinGuiChat",
     "client.gui.MixinGuiContainer",
     "client.gui.MixinGuiIngame",
     "client.gui.MixinGuiIngameMenu",

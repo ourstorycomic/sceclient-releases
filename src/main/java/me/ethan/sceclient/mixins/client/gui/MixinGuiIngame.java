@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 import me.ethan.sceclient.*;
 import me.ethan.sceclient.config.*;
 import me.ethan.sceclient.features.modules.*;
+import me.ethan.sceclient.utils.BoxUtils;
 
 import java.util.*;
 
@@ -159,15 +160,19 @@ public class MixinGuiIngame extends Gui {
         // One matrix for both position translate and scale.
         GlStateManager.pushMatrix();
         if (custom) {
-            float txX = (float) ModuleConfig.INSTANCE.getActualX(mod) - vanillaRightX;
-            float txY = (float) ModuleConfig.INSTANCE.getActualY(mod) - vanillaBaseY;
-            GlStateManager.translate(txX, txY, 0);
-        }
-        if (scale != 1.0f) {
-            int sw = scaledRes.getScaledWidth(), sh = scaledRes.getScaledHeight();
-            GlStateManager.translate(sw, sh, 0);
-            GlStateManager.scale(scale, scale, 1);
-            GlStateManager.translate(-sw, -sh, 0);
+            float ax = ModuleConfig.INSTANCE.getActualX(mod);
+            float ay = ModuleConfig.INSTANCE.getActualY(mod);
+            
+            float vanillaTop = vanillaBaseY - totalH - fontH + pad;
+            float vanillaLeft = leftX - 2;
+            
+            float vanillaAnchorX = BoxUtils.getAnchorX(mod, vanillaLeft, mod.getWidth());
+            float vanillaAnchorY = BoxUtils.getAnchorY(mod, vanillaTop, mod.getHeight());
+            
+            // Correct scaling around anchor point: translate to desired, scale, then translate back to vanilla origin
+            GlStateManager.translate(ax, ay, 0);
+            if (scale != 1.0f) GlStateManager.scale(scale, scale, 1);
+            GlStateManager.translate(-vanillaAnchorX, -vanillaAnchorY, 0);
         }
 
         int i = 0;

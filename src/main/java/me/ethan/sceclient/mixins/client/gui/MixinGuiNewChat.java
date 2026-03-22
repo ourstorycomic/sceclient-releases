@@ -12,9 +12,20 @@ import net.minecraft.client.Minecraft;
 import me.ethan.sceclient.gui.utils.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import me.ethan.sceclient.utils.accessor.IGuiNewChat;
+import me.ethan.sceclient.utils.BoxUtils;
+import java.util.List;
 
 @Mixin(GuiNewChat.class)
-public class MixinGuiNewChat {
+public class MixinGuiNewChat implements IGuiNewChat {
+
+    @Shadow
+    private List<ChatLine> drawnChatLines;
+
+    @Override
+    public List<ChatLine> getDrawnChatLines() {
+        return this.drawnChatLines;
+    }
 
     private static final Logger LOGGER = LogManager.getLogger("SCEClient");
     
@@ -51,14 +62,24 @@ public class MixinGuiNewChat {
     @Inject(method = "drawChat", at = @At("HEAD"))
     private void preDrawChat(int updateCounter, CallbackInfo ci) {
         chatMatrixPushed = false;
-        if (ChatModule.INSTANCE == null) return;
-        // Vanilla renders chat at (2, scaledHeight-48). Translate from that default
-        // to wherever the user dragged the Chat module in the HUD editor.
+        if (ChatModule.INSTANCE == null || !me.ethan.sceclient.config.ModuleConfig.INSTANCE.isEnabled(ChatModule.INSTANCE)) return;
         ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
-        float ox = ModuleConfig.INSTANCE.getActualX(ChatModule.INSTANCE) - 2f;
-        float oy = ModuleConfig.INSTANCE.getActualY(ChatModule.INSTANCE) - (sr.getScaledHeight() - 48f);
+        float sc = ModuleConfig.INSTANCE.getScale(ChatModule.INSTANCE);
+        float ax = ModuleConfig.INSTANCE.getActualX(ChatModule.INSTANCE);
+        float ay = ModuleConfig.INSTANCE.getActualY(ChatModule.INSTANCE);
+        
+        // Pivot around the bottom-left of the SCREEN (simplest absolute reference)
+        float vanillaX = 2f;
+        float vanillaY = sr.getScaledHeight();
+
         net.minecraft.client.renderer.GlStateManager.pushMatrix();
-        net.minecraft.client.renderer.GlStateManager.translate(ox, oy, 0f);
+        // 1. Move to desired screen position (the anchor point)
+        net.minecraft.client.renderer.GlStateManager.translate(ax, ay, 0);
+        // 2. Apply scale around that anchor point
+        if (sc != 1.0f) net.minecraft.client.renderer.GlStateManager.scale(sc, sc, 1.0f);
+        // 3. Move back by the vanilla anchor point position
+        net.minecraft.client.renderer.GlStateManager.translate(-vanillaX, -vanillaY, 0);
+
         chatMatrixPushed = true;
     }
 
@@ -117,29 +138,35 @@ public class MixinGuiNewChat {
             ? Integer.MAX_VALUE : original;
     }
 
-    /** Sửa lỗi toạ độ chuột X khi chat bị kéo khỏi vị trí mặc định */
     @ModifyVariable(method = "getChatComponent", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private int modifyMouseX(int mouseX) {
-        if (ChatModule.INSTANCE == null) return mouseX;
+        if (ChatModule.INSTANCE == null || !me.ethan.sceclient.config.ModuleConfig.INSTANCE.isEnabled(ChatModule.INSTANCE)) return mouseX;
         ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
-        float ox = ModuleConfig.INSTANCE.getActualX(ChatModule.INSTANCE) - 2f;
-        return mouseX - (int)(ox * sr.getScaleFactor());
+        float sc = ModuleConfig.INSTANCE.getScale(ChatModule.INSTANCE);
+        float ax = ModuleConfig.INSTANCE.getActualX(ChatModule.INSTANCE);
+        
+        int scaleFactor = sr.getScaleFactor();
+        float scaledMouseX = mouseX / (float) scaleFactor;
+        
+        // relative to our ax, then add vanilla 2.0 offset
+        float adjustedX = (scaledMouseX - ax) / sc + 2.0f;
+        
+        return (int)(adjustedX * scaleFactor);
     }
 
-    /** Sửa lỗi toạ độ chuột Y khi chat bị kéo, đồng thời hỗ trợ đảo ngược hit-box cho tính năng Top Down */
     @ModifyVariable(method = "getChatComponent", at = @At("HEAD"), ordinal = 1, argsOnly = true)
     private int modifyMouseY(int mouseY) {
-        if (ChatModule.INSTANCE == null) return mouseY;
+        if (ChatModule.INSTANCE == null || !me.ethan.sceclient.config.ModuleConfig.INSTANCE.isEnabled(ChatModule.INSTANCE)) return mouseY;
         ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
-        float oy = ModuleConfig.INSTANCE.getActualY(ChatModule.INSTANCE) - (sr.getScaledHeight() - 48f);
+        float sc = ModuleConfig.INSTANCE.getScale(ChatModule.INSTANCE);
+        float ay = ModuleConfig.INSTANCE.getActualY(ChatModule.INSTANCE);
         
-        int scale = sr.getScaleFactor();
-        float yAdjusted = (mouseY / (float) scale) + oy;
+        int scaleFactor = sr.getScaleFactor();
+        float scaledMouseY = mouseY / (float) scaleFactor;
         
-        if (ChatModule.INSTANCE.topDown.getBoolean()) {
-            yAdjusted = 60f - yAdjusted;
-        }
+        // relative to our ay, then add vanilla absolute bottom offset
+        float adjustedY = (scaledMouseY - ay) / sc + (sr.getScaledHeight());
         
-        return (int)(yAdjusted * scale);
+        return (int)(adjustedY * scaleFactor);
     }
 }

@@ -153,25 +153,35 @@ public class GuiLeaderboard extends GuiScreen {
             me.ethan.sceclient.Client.textRenderer.drawString(msg, mx, contentTop, 0xFFAAAAAA);
         } else {
             // Decide which dataset to show
-            List<String> names;
-            List<Long> kills;
+            List<String> names = new ArrayList<>();
+            List<Long> kills = new ArrayList<>();
+            List<Integer> originalRanks = new ArrayList<>();
+
+            String searchText = (this.searchField != null) ? this.searchField.getText() : "";
+            java.util.regex.Pattern pattern = searchText.isEmpty() ? null : me.ethan.sceclient.Client.getSearchPattern(searchText);
 
             if (loaded && !remoteNames.isEmpty()) {
-                names = new ArrayList<>(remoteNames.size());
-                kills = new ArrayList<>(remoteEntries.size());
                 for (int i = 0; i < remoteNames.size(); i++) {
-                    names.add(remoteNames.get(i));
-                    kills.add(remoteEntries.get(i)[0]);
+                    String name = remoteNames.get(i);
+                    if (pattern == null || pattern.matcher(name).find()) {
+                        names.add(name);
+                        kills.add(remoteEntries.get(i)[0]);
+                        originalRanks.add(i + 1);
+                    }
                 }
             } else if (localEntries != null && !localEntries.isEmpty()) {
-                names = new ArrayList<>(localEntries.size());
-                kills = new ArrayList<>(localEntries.size());
-                for (Map.Entry<String, Integer> e : localEntries) {
-                    names.add(e.getKey());
-                    kills.add(e.getValue().longValue());
+                for (int i = 0; i < localEntries.size(); i++) {
+                    Map.Entry<String, Integer> e = localEntries.get(i);
+                    if (pattern == null || pattern.matcher(e.getKey()).find()) {
+                        names.add(e.getKey());
+                        kills.add(e.getValue().longValue());
+                        originalRanks.add(i + 1);
+                    }
                 }
-            } else {
-                String msg = "No kills recorded yet.";
+            }
+
+            if (names.isEmpty()) {
+                String msg = searchText.isEmpty() ? "No kills recorded yet." : "No matches found.";
                 int mx = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(msg) / 2;
                 me.ethan.sceclient.Client.textRenderer.drawString(msg, mx, contentTop, 0xFFAAAAAA);
                 super.drawScreen(mouseX, mouseY, partialTicks);
@@ -190,19 +200,10 @@ public class GuiLeaderboard extends GuiScreen {
             for (int i = start; i < end; i++) {
                 if (y + rowH > contentBottom) break;
                 
-                int realRank = -1;
-                if (loaded && !remoteNames.isEmpty()) {
-                    realRank = remoteNames.indexOf(names.get(i)) + 1;
-                } else if (localEntries != null) {
-                    for (int j = 0; j < localEntries.size(); j++) {
-                        if (localEntries.get(j).getKey().equals(names.get(i))) {
-                            realRank = j + 1; break;
-                        }
-                    }
-                }
+                int realRank = originalRanks.get(i);
                 
                 String rankName = me.ethan.sceclient.utils.elo.RankTier.getTierByElo(kills.get(i).intValue()).getName();
-                String line = ((realRank != -1) ? realRank : (i + 1)) + ". [" + rankName + "] " + names.get(i) + " - " + kills.get(i) + " ELO";
+                String line = realRank + ". [" + rankName + "] " + names.get(i) + " - " + kills.get(i) + " ELO";
                 int lx = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(line) / 2;
                 int color = realRank == 1 ? 0xFFFFD700 : realRank == 2 ? 0xFFC0C0C0 : realRank == 3 ? 0xFFCD7F32 : 0xFFFFFFFF;
                 me.ethan.sceclient.Client.textRenderer.drawString(line, lx, y, color);
@@ -273,7 +274,11 @@ public class GuiLeaderboard extends GuiScreen {
                 this.mc.displayGuiScreen(new GuiTacticalMainMenu());
                 return;
             }
+            String oldText = this.searchField.getText();
             this.searchField.textboxKeyTyped(typedChar, keyCode);
+            if (!this.searchField.getText().equals(oldText)) {
+                this.scrollOffset = 0;
+            }
             return;
         }
         if (keyCode == 1) {

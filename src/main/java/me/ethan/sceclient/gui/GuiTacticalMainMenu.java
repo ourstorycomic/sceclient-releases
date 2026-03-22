@@ -36,6 +36,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
     // Background music sound instance (main menu only)
     private static volatile ISound bgMusic;
+    private static final java.util.Random musicRandom = new java.util.Random();
 
     // ---- Account dropdown state ----
     private boolean ddOpen      = false;
@@ -600,11 +601,21 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
     private void ensureBackgroundMusic() {
         try {
-            if (me.ethan.sceclient.music.MusicManager.get() != null && me.ethan.sceclient.music.MusicManager.get().getNowPlaying() == null) {
+            if (me.ethan.sceclient.features.SettingsManager.INSTANCE.bgMusicEnabled.getBoolean() 
+                && me.ethan.sceclient.music.MusicManager.get() != null 
+                && me.ethan.sceclient.music.MusicManager.get().getNowPlaying() == null) {
+                
                 // Keep a dummy ISound for state tracking if used elsewhere, but let MusicManager handle reality
                 if (bgMusic == null) bgMusic = PositionedSoundRecord.create(new ResourceLocation("sceclient", "bgmusic"), 1.0F);
 
-                String resourcePath = "/assets/sceclient/sounds/bgmusic.ogg";
+                // Set initial volume
+                me.ethan.sceclient.music.MusicManager.get().setVolume(me.ethan.sceclient.features.SettingsManager.INSTANCE.bgMusicVolume.getInt());
+
+                // Randomly pick track 1 or 2
+                int track = musicRandom.nextInt(2) + 1;
+                String trackName = (track == 1) ? "bgmusic" : "bgmusic2";
+                
+                String resourcePath = "/assets/minecraft/sceclient/sounds/" + trackName + ".ogg";
                 File extracted = Client.getFileFromResource(resourcePath);
                 
                 if (extracted != null && extracted.exists()) {
@@ -613,10 +624,8 @@ public class GuiTacticalMainMenu extends GuiScreen {
                     // Dev mode or fallback
                     String userDir = System.getProperty("user.dir");
                     String[] devPaths = {
-                        "../src/main/resources/assets/sceclient/sounds/bgmusic.ogg",
-                        "src/main/resources/assets/sceclient/sounds/bgmusic.ogg",
-                        "src/main/resources/assets/minecraft/sceclient/sounds/bgmusic.ogg",
-                        "../src/main/resources/assets/minecraft/sceclient/sounds/bgmusic.ogg"
+                        "../src/main/resources/assets/minecraft/sceclient/sounds/" + trackName + ".ogg",
+                        "src/main/resources/assets/minecraft/sceclient/sounds/" + trackName + ".ogg"
                     };
                     for (String p : devPaths) {
                         java.io.File f = new java.io.File(userDir, p);

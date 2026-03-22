@@ -7,6 +7,7 @@ import me.ethan.sceclient.gui.settings.GuiHUDEditor;
 import me.ethan.sceclient.gui.utils.GLRectUtils;
 import me.ethan.sceclient.utils.Setting;
 import java.awt.Color;
+import me.ethan.sceclient.features.Module;
 
 /**
  * ChatModule — configures chat appearance and position.
@@ -30,7 +31,7 @@ public class ChatModule extends IModuleRenderer
     public final Setting topDown;
 
     public ChatModule() {
-        super("Chat");
+        super("Chat", Module.Category.HUD); // display name "Chat" -> icon "chat.png"
         new Setting(this, "Style Options");
         this.color           = new Setting(this, "Color").setDefault(new Color(0, 0, 0, 50).getRGB(), 0);
         this.shadow          = new Setting(this, "Shadow").setDefault(true);
@@ -43,8 +44,30 @@ public class ChatModule extends IModuleRenderer
         ChatModule.INSTANCE = this;
     }
 
-    @Override public int getWidth()  { return CHAT_W; }
-    @Override public int getHeight() { return CHAT_H; }
+    @Override 
+    public int getWidth()  { 
+        if (mc.ingameGUI == null || mc.ingameGUI.getChatGUI() == null) return CHAT_W;
+        return mc.ingameGUI.getChatGUI().getChatWidth(); 
+    }
+    
+    @Override 
+    public int getHeight() { 
+        if (mc.ingameGUI == null || mc.ingameGUI.getChatGUI() == null) return CHAT_H;
+        
+        // Use accessor interface to count actually drawn lines for a tight hitbox in the editor.
+        try {
+            if (mc.ingameGUI.getChatGUI() instanceof me.ethan.sceclient.utils.accessor.IGuiNewChat) {
+                me.ethan.sceclient.utils.accessor.IGuiNewChat accessor = (me.ethan.sceclient.utils.accessor.IGuiNewChat) mc.ingameGUI.getChatGUI();
+                int lines = accessor.getDrawnChatLines().size();
+                if (lines > 0) {
+                    // Each line is roughly 9 pixels high.
+                    return lines * 9 + 4;
+                }
+            }
+        } catch (Exception ignored) {}
+
+        return CHAT_H; 
+    }
 
     /**
      * Called only by the HUD editor's ElementLocation – draws a placeholder
@@ -55,7 +78,18 @@ public class ChatModule extends IModuleRenderer
     @Override
     public void render(float x, float y) {
         if (!(mc.currentScreen instanceof GuiHUDEditor)) return;
-        GLRectUtils.drawRect(x, y, x + CHAT_W, y + CHAT_H, new Color(0, 0, 0, 80).getRGB());
-        mc.fontRendererObj.drawStringWithShadow("Chat", x + 4, y + CHAT_H / 2f - 4, 0xFFFFFFFF);
+        int w = getWidth();
+        int h = getHeight();
+        
+        // Draw the selection box
+        GLRectUtils.drawRect(x, y, x + w, y + h, new Color(0, 0, 0, 80).getRGB());
+        
+        // Indicate that this is the chat area
+        // Height includes the bottom padding.
+        String label = "Chat Content (" + ((h-4)/9) + " lines)";
+        mc.fontRendererObj.drawStringWithShadow(label, x + w / 2f - mc.fontRendererObj.getStringWidth(label) / 2f, y + h / 2f - 4, 0xFFFFFFFF);
+        
+        // Red dot at the very bottom (Anchor Point = ActualY)
+        GLRectUtils.drawRect(x, y + h - 1, x + 2, y + h + 1, 0xFFFF0000);
     }
 }

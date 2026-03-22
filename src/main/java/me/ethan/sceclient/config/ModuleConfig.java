@@ -120,7 +120,19 @@ public class ModuleConfig extends Config
     
     public void setEnabled(final Module module, final boolean enabled) {
         if (enabled) {
-            this.enabled.add(module);
+            if (!this.isEnabled(module)) {
+                // Smart Initial Positioning: if no position is saved, stagger it
+                if (!this.positions.containsKey(module) && module.isRender()) {
+                    int enabledCount = 0;
+                    for (Module m : ModuleManager.INSTANCE.modules) {
+                        if (m.isRender() && this.isEnabled(m)) enabledCount++;
+                    }
+                    // Start at top-left with a stagger offset
+                    float stagger = 20f * (enabledCount % 10);
+                    this.setPosition(module, AnchorPoint.TOP_LEFT, 10f + stagger, 10f + stagger);
+                }
+                this.enabled.add(module);
+            }
         }
         else {
             this.enabled.remove(module);
@@ -140,11 +152,13 @@ public class ModuleConfig extends Config
     }
     
     public float getActualX(final Module module) {
-        return this.getPosition(module).getAnchorPoint().getX(new ScaledResolution(Minecraft.getMinecraft()).getScaledWidth()) + this.getPosition(module).getX();
+        ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
+        return this.getPosition(module).getAnchorPoint().getX(sr.getScaledWidth()) + this.getPosition(module).getX();
     }
     
     public float getActualY(final Module module) {
-        return this.getPosition(module).getAnchorPoint().getY(new ScaledResolution(Minecraft.getMinecraft()).getScaledHeight()) + this.getPosition(module).getY();
+        ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
+        return this.getPosition(module).getAnchorPoint().getY(sr.getScaledHeight()) + this.getPosition(module).getY();
     }
     
     public void setClosestAnchorPoint(final Module module) {

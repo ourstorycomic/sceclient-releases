@@ -161,8 +161,8 @@ public class Client
                 float scale = ModuleConfig.INSTANCE.getScale(module);
                 int width = (int)(r.getWidth() * scale);
                 int height = (int)(r.getHeight() * scale);
-                int x = BoxUtils.getBoxOffX(module, (int)ModuleConfig.INSTANCE.getActualX(module), width);
-                int y = BoxUtils.getBoxOffY(module, (int)ModuleConfig.INSTANCE.getActualY(module), height);
+                float x = BoxUtils.getBoxOffX(module, ModuleConfig.INSTANCE.getActualX(module), width);
+                float y = BoxUtils.getBoxOffY(module, ModuleConfig.INSTANCE.getActualY(module), height);
                 
                 GlStateManager.pushMatrix();
                 GlStateManager.translate(x, y, 0);

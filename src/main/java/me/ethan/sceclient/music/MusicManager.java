@@ -112,7 +112,7 @@ public final class MusicManager {
 
         player    = playerManager.createPlayer();
         // Fixed: Đã xóa startAudioPumpThread() thừa ở đây
-        player.setVolume(80);
+        player.setVolume(me.ethan.sceclient.features.SettingsManager.INSTANCE.bgMusicVolume.getInt());
         scheduler = new TrackScheduler(player);
         player.addListener(scheduler);
         // Wire scheduler events back to statusMessage so errors show in the GUI

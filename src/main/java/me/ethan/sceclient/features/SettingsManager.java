@@ -27,6 +27,8 @@ public class SettingsManager extends Module
     public final Setting discordRPC;
     public final Setting discordRPCShowName;
     public final Setting discordRPCShowServer;
+    public final Setting bgMusicEnabled;
+    public final Setting bgMusicVolume;
     
     public SettingsManager() {
         super("General Settings", -1, false);
@@ -56,6 +58,17 @@ public class SettingsManager extends Module
         this.discordRPC = new Setting(this, "Discord RPC").setDefault(true);
         this.discordRPCShowName = new Setting(this, "Show IGN on Discord").setDefault(true);
         this.discordRPCShowServer = new Setting(this, "Show Server on Discord").setDefault(true);
+        new Setting(this, "Music Options");
+        this.bgMusicEnabled = new Setting(this, "Background Music").setDefault(true).onValueChanged(s -> {
+            if (!s.getBoolean() && me.ethan.sceclient.music.MusicManager.INSTANCE != null) {
+                me.ethan.sceclient.music.MusicManager.INSTANCE.stop();
+            }
+        });
+        this.bgMusicVolume = new Setting(this, "Music Volume").setDefault(80).setRange(0, 150, 1).onValueChanged(s -> {
+            if (me.ethan.sceclient.music.MusicManager.INSTANCE != null) {
+                me.ethan.sceclient.music.MusicManager.INSTANCE.setVolume(s.getInt());
+            }
+        });
     }
     
     static {
