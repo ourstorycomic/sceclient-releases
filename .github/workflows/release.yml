@@ -41,27 +41,31 @@ jobs:
     - name: Make gradlew executable
       run: chmod +x gradlew
 
-    # Build the fat JAR and Installer
-    - name: Build JAR and Installer
-      run: ./gradlew buildInstaller --no-daemon --stacktrace
-      timeout-minutes: 30
-
-    # Determine version (from tag or manual input)
-    - name: Get version
+    # Version must be known BEFORE Gradle so jar MANIFEST Implementation-Version matches the tag.
+    - name: Resolve release version
       id: version
       run: |
         if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-          echo "VERSION=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          TAG="${{ github.event.inputs.version }}"
         else
-          # Extract version from tag (strip refs/tags/)
-          echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          TAG="${GITHUB_REF#refs/tags/}"
         fi
+        echo "TAG_NAME=$TAG" >> $GITHUB_OUTPUT
+        GRADLE_VER="$TAG"
+        GRADLE_VER="${GRADLE_VER#v}"
+        GRADLE_VER="${GRADLE_VER#V}"
+        echo "GRADLE_VER=$GRADLE_VER" >> $GITHUB_OUTPUT
+
+    # Build the fat JAR and Installer
+    - name: Build JAR and Installer
+      run: ./gradlew buildInstaller --no-daemon --stacktrace -PreleaseVersion=${{ steps.version.outputs.GRADLE_VER }}
+      timeout-minutes: 30
 
     # Rename JAR to a safe path without spaces so upload never fails
     - name: Prepare release artifact
       id: artifact
       run: |
-        VERSION="${{ steps.version.outputs.VERSION }}"
+        VERSION="${{ steps.version.outputs.TAG_NAME }}"
         RAW_JAR=$(find build/libs -name "*.jar" ! -name "*-sources.jar" | head -1)
         if [ -z "$RAW_JAR" ]; then
           echo "::error::No JAR found in build/libs! Build may have failed."
@@ -98,7 +102,7 @@ jobs:
         tag_name: ${{ steps.artifact.outputs.VERSION }}
         name: SCE Client ${{ steps.artifact.outputs.VERSION }}
         body: |
-          ## SCE Client ${{ steps.artifact.outputs.VERSION }}
+          ## SCE Client ${{ steps.artifact.outputs.VERSION }} (build ${{ steps.version.outputs.GRADLE_VER }})
 
           ### 🚀 Update Notification Refinement (v1.9.0)
           - **Inhibited Auto-Switch:** Fixed the "flashing" notification by preventing `MixinGuiMainMenu` from automatically switching to the Tactical menu while an update notice is active.

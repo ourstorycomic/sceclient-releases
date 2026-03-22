@@ -3,6 +3,7 @@ package me.ethan.sceclient.updater;
 import me.ethan.sceclient.Client;
 import java.io.*;
 import java.net.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
 /**
@@ -96,10 +97,15 @@ public class UpdateDownloader {
                 scriptFile = new File(Client.dir, "updates/update.bat");
                 scriptContent =
                     "@echo off\r\n" +
+                    "set \"LOG=%~dp0update-log.txt\"\r\n" +
+                    "echo SCEClient updater > \"%LOG%\"\r\n" +
+                    "echo src=\"" + src + "\" >> \"%LOG%\"\r\n" +
+                    "echo dst=\"" + dst + "\" >> \"%LOG%\"\r\n" +
                     "set \"retry=0\"\r\n" +
                     ":loop\r\n" +
                     "timeout /t 1 /nobreak > nul\r\n" +
-                    "copy /Y \"" + src + "\" \"" + dst + "\" > nul\r\n" +
+                    "copy /Y \"" + src + "\" \"" + dst + "\" >> \"%LOG%\" 2>&1\r\n" +
+                    "echo err=%errorlevel% >> \"%LOG%\"\r\n" +
                     "if %errorlevel% equ 0 goto success\r\n" +
                     "set /a retry+=1\r\n" +
                     "if %retry% geq 30 goto fail\r\n" +
@@ -123,7 +129,7 @@ public class UpdateDownloader {
                 scriptFile.setExecutable(true);
             }
             
-            Files.write(scriptFile.toPath(), scriptContent.getBytes());
+            Files.write(scriptFile.toPath(), scriptContent.getBytes(StandardCharsets.UTF_8));
             
             Client.info("Update script created: {}", scriptFile.getAbsolutePath());
             
@@ -133,21 +139,97 @@ public class UpdateDownloader {
     }
 
     private String resolveInstalledClientJar() {
-        File fallback = new File(Client.dir.getParentFile(),
+        File mcRoot = Client.dir.getParentFile();
+        File fallback = new File(mcRoot,
                 "libraries/me/ethan/sceclient/sceclient-client/1.8.8/sceclient-client-1.8.8.jar");
+
         try {
-            java.net.URI codeLocation = UpdateDownloader.class.getProtectionDomain()
-                    .getCodeSource().getLocation().toURI();
-            File resolved = new File(codeLocation).getAbsoluteFile();
-            Client.info("codeLocation URI = {}", codeLocation);
-            if (resolved.isFile() && resolved.getName().toLowerCase().contains("sceclient-client")) {
-                return resolved.getAbsolutePath();
+            java.security.CodeSource cs = UpdateDownloader.class.getProtectionDomain().getCodeSource();
+            if (cs != null && cs.getLocation() != null) {
+                URL url = cs.getLocation();
+                Client.info("Updater codeSource URL = {}", url);
+                File resolved = urlToJarFile(url);
+                if (resolved != null && resolved.isFile()) {
+                    String abs = resolved.getAbsolutePath();
+                    String norm = abs.toLowerCase().replace('\\', '/');
+                    if (norm.contains("sceclient-client") || norm.contains("/me/ethan/sceclient/")) {
+                        Client.info("Updater: resolved running jar -> {}", abs);
+                        return abs;
+                    }
+                    Client.warn("Updater: code source jar unexpected path: {}", abs);
+                }
             }
-            Client.warn("Updater code location is not client jar: {}", resolved.getAbsolutePath());
-        } catch (Exception uriEx) {
-            Client.error("Failed to resolve current client jar", uriEx);
+        } catch (Exception e) {
+            Client.error("Failed to resolve client jar from code source", e);
         }
+
+        File libRoot = new File(mcRoot, "libraries/me/ethan/sceclient/sceclient-client");
+        File scanned = findNewestClientJar(libRoot);
+        if (scanned != null) {
+            Client.info("Updater: using library folder jar -> {}", scanned.getAbsolutePath());
+            return scanned.getAbsolutePath();
+        }
+
+        Client.warn("Updater: fallback jar path -> {}", fallback.getAbsolutePath());
         return fallback.getAbsolutePath();
+    }
+
+    private static File urlToJarFile(URL url) throws IOException {
+        if (url == null) {
+            return null;
+        }
+        if ("jar".equalsIgnoreCase(url.getProtocol())) {
+            URLConnection conn = url.openConnection();
+            if (conn instanceof JarURLConnection) {
+                return new File(((JarURLConnection) conn).getJarFile().getName());
+            }
+        }
+        try {
+            return new File(url.toURI());
+        } catch (Exception e) {
+            String p = url.getPath();
+            if (p == null) {
+                return null;
+            }
+            try {
+                return new File(URLDecoder.decode(p, "UTF-8"));
+            } catch (UnsupportedEncodingException ex) {
+                return new File(p);
+            }
+        }
+    }
+
+    /** Any sceclient-client-*.jar under libraries/.../sceclient-client/&lt;version&gt;/ */
+    private static File findNewestClientJar(File libRoot) {
+        if (libRoot == null || !libRoot.isDirectory()) {
+            return null;
+        }
+        File[] verDirs = libRoot.listFiles();
+        if (verDirs == null) {
+            return null;
+        }
+        File best = null;
+        long bestTime = -1L;
+        for (File verDir : verDirs) {
+            if (!verDir.isDirectory()) {
+                continue;
+            }
+            File[] jars = verDir.listFiles((dir, name) -> {
+                String n = name.toLowerCase();
+                return n.endsWith(".jar") && n.startsWith("sceclient-client");
+            });
+            if (jars == null) {
+                continue;
+            }
+            for (File j : jars) {
+                long t = j.lastModified();
+                if (best == null || t >= bestTime) {
+                    best = j;
+                    bestTime = t;
+                }
+            }
+        }
+        return best;
     }
 
     private String quoteForScript(String value) {
@@ -162,15 +244,26 @@ public class UpdateDownloader {
             File scriptFile;
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
                 scriptFile = new File(Client.dir, "updates/update.bat");
-                Runtime.getRuntime().exec("cmd /c start \"\" \"" + scriptFile.getAbsolutePath() + "\"");
+                // ProcessBuilder avoids broken parsing when paths contain spaces.
+                new ProcessBuilder(
+                        "cmd.exe",
+                        "/c",
+                        "start",
+                        "SCEClientUpdate",
+                        scriptFile.getAbsolutePath()
+                )
+                        .directory(scriptFile.getParentFile())
+                        .start();
             } else {
                 scriptFile = new File(Client.dir, "updates/update.sh");
-                Runtime.getRuntime().exec(new String[]{"sh", scriptFile.getAbsolutePath()});
+                new ProcessBuilder("sh", scriptFile.getAbsolutePath())
+                        .directory(scriptFile.getParentFile())
+                        .start();
             }
-            
+
             // Thoát Minecraft để script có thể thay thế file
             System.exit(0);
-            
+
         } catch (Exception e) {
             Client.error("Failed to apply update: {}", e.getMessage());
         }

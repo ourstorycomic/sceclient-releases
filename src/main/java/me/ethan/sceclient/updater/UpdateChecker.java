@@ -14,7 +14,9 @@ import java.nio.file.*;
 public class UpdateChecker {
     // Repository public chỉ chứa releases (mã nguồn vẫn private)
     private static final String GITHUB_API = "https://api.github.com/repos/ourstorycomic/sceclient-releases/releases/latest";
-    private static final String CURRENT_VERSION = "1.9.0";
+    /** Used only when MANIFEST Implementation-Version is missing (e.g. some dev runs). */
+    private static final String FALLBACK_VERSION = "1.9.0";
+    private static volatile String cachedCurrentVersion;
     
     // Không cần token cho public repo
     
@@ -105,12 +107,13 @@ public class UpdateChecker {
                 }
             }
             
-            updateAvailable = isNewerVersion(CURRENT_VERSION, latestVersion);
+            String cur = getCurrentVersion();
+            updateAvailable = isNewerVersion(cur, latestVersion);
             
             if (updateAvailable) {
-                Client.info("Update available: {} -> {}", CURRENT_VERSION, latestVersion);
+                Client.info("Update available: {} -> {}", cur, latestVersion);
             } else {
-                Client.info("Client is up to date ({})", CURRENT_VERSION);
+                Client.info("Client is up to date ({})", cur);
             }
         } catch (Exception e) {
             Client.error("Failed to parse update response: {}", e.getMessage());
@@ -202,8 +205,25 @@ public class UpdateChecker {
 
     /**
      * Trả về phiên bản hiện tại mà client đang dùng. Dùng để hiển thị trong GUI.
+     * Lấy từ MANIFEST (Implementation-Version) của JAR đang chạy — trùng với {@code build.gradle version}.
      */
     public static String getCurrentVersion() {
-        return CURRENT_VERSION;
+        String c = cachedCurrentVersion;
+        if (c != null) {
+            return c;
+        }
+        synchronized (UpdateChecker.class) {
+            c = cachedCurrentVersion;
+            if (c != null) {
+                return c;
+            }
+            Package pkg = UpdateChecker.class.getPackage();
+            String v = pkg != null ? pkg.getImplementationVersion() : null;
+            if (v == null || v.isEmpty()) {
+                v = FALLBACK_VERSION;
+            }
+            cachedCurrentVersion = v;
+            return v;
+        }
     }
 }

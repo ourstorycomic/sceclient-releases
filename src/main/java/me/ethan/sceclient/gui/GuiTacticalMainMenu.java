@@ -13,6 +13,7 @@ import net.minecraft.util.Session;
 import me.ethan.sceclient.utils.KillTracker;
 import me.ethan.sceclient.utils.AccountStorage;
 import me.ethan.sceclient.utils.MicrosoftAuthService;
+import me.ethan.sceclient.updater.UpdateChecker;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import java.util.List;
@@ -65,16 +66,6 @@ public class GuiTacticalMainMenu extends GuiScreen {
         int fw = this.width;
         int fh = this.height;
 
-        // Catch skipped update notification from startup race condition
-        if (!suppressStartupUpdatePopup
-                && Client.updateCheckerGlobal != null
-                && Client.updateCheckerGlobal.isUpdateAvailable()
-                && !Client.updateCheckerGlobal.isNotified()) {
-            Client.updateCheckerGlobal.setNotified(true);
-            this.mc.displayGuiScreen(new GuiUpdateNotification(this, Client.updateCheckerGlobal));
-            return;
-        }
-        
         // Top Navigation
         String[] leftNav = {"Controls", "Resourcepack", "Music"};
         int navX = 20;
@@ -139,6 +130,20 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
         // Exit Button (Bottom Right Corner)
         this.buttonList.add(new GuiTextButton(99, fw - 60, fh - 40, 40, 20, "EXIT"));
+
+        // Update toast only AFTER full menu exists — otherwise parent backdrop has no buttons.
+        if (!suppressStartupUpdatePopup
+                && Client.updateCheckerGlobal != null
+                && Client.updateCheckerGlobal.isUpdateAvailable()
+                && !Client.updateCheckerGlobal.isNotified()) {
+            Client.updateCheckerGlobal.setNotified(true);
+            final UpdateChecker checker = Client.updateCheckerGlobal;
+            this.mc.addScheduledTask(() -> {
+                if (this.mc.currentScreen == GuiTacticalMainMenu.this) {
+                    this.mc.displayGuiScreen(new GuiUpdateNotification(GuiTacticalMainMenu.this, checker));
+                }
+            });
+        }
     }
 
     @Override

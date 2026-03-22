@@ -21,7 +21,17 @@ apply plugin: 'net.minecraftforge.gradle.tweaker-client'
 apply plugin: 'org.spongepowered.mixin'
 apply plugin: 'java'
 
+// Local default; CI passes -PreleaseVersion=1.9.x from the git tag so MANIFEST matches the release.
 version = "1.9.0"
+if (project.hasProperty('releaseVersion')) {
+    def rv = project.property('releaseVersion').toString().trim()
+    if (rv.startsWith('v') || rv.startsWith('V')) {
+        rv = rv.substring(1)
+    }
+    if (!rv.isEmpty()) {
+        version = rv
+    }
+}
 group= "me.ethan"
 archivesBaseName = "S.C.E Client"
 
@@ -157,7 +167,9 @@ jar {
             "MixinConfigs": 'mixins.sceclient.json',
             "TweakClass": 'me.ethan.sceclient.launch.sceclientTweaker',
             "TweakOrder": 0,
-            "Manifest-Version": 1.0
+            "Manifest-Version": 1.0,
+            "Implementation-Title": "sceclient-client",
+            "Implementation-Version": project.version
     )
 }
 
