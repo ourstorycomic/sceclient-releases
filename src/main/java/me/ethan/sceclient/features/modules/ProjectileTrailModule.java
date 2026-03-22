@@ -151,8 +151,14 @@ public class ProjectileTrailModule extends Module {
                 GL11.glPopAttrib();
             }
         } finally {
+            // Restore color and blend state properly
             GlStateManager.resetColor();
             GlStateManager.color(1f, 1f, 1f, 1f);
+            GL11.glColor4f(1f, 1f, 1f, 1f);
+            
+            // Ensure blend is disabled for sky rendering
+            GlStateManager.disableBlend();
+            
             GlStateManager.popMatrix();
         }
     }

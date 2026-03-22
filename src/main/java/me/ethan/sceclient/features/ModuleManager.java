@@ -64,6 +64,11 @@ public class ModuleManager
                 new me.ethan.sceclient.features.modules.EloNotifyModule();
                 System.out.println("EloNotifyModule registered manually.");
             }
+
+            if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.ThrowPreviewModule)) {
+                new me.ethan.sceclient.features.modules.ThrowPreviewModule();
+                System.out.println("ThrowPreviewModule registered manually.");
+            }
         } catch (Throwable t) {
             System.err.println("[SCE] CRITICAL ERROR DURING MODULE INIT:");
             t.printStackTrace();

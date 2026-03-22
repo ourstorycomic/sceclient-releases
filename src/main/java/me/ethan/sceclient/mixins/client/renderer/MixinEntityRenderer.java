@@ -91,12 +91,23 @@ public abstract class MixinEntityRenderer {
             return;
         }
 
-        // World renderers
+        // World renderers (ThrowPreview runs AFTER setupCameraTransform — see onRenderWorldPassAfterCamera)
         if (ProjectileTrailModule.INSTANCE != null) ProjectileTrailModule.INSTANCE.onRenderWorld(this.mc.theWorld, partialTicks);
-        if (ThrowPreviewModule.INSTANCE != null) ThrowPreviewModule.INSTANCE.onRenderWorld(partialTicks);
         if (EntityMarkerModule.INSTANCE != null) EntityMarkerModule.INSTANCE.onRenderWorld(partialTicks);
         
         KillAnimationHandler.INSTANCE.onRenderTick(partialTicks);
+    }
+
+    @Inject(
+        method = "renderWorldPass",
+        at = @At("RETURN"),
+        remap = false
+    )
+    private void onRenderWorldPassReturn(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
+        // Render at the END of renderWorldPass, after everything else
+        if (ThrowPreviewModule.INSTANCE != null) {
+            ThrowPreviewModule.INSTANCE.onRenderWorld(partialTicks);
+        }
     }
 
     @Inject(
@@ -105,6 +116,7 @@ public abstract class MixinEntityRenderer {
         remap = false
     )
     private void onRenderWorldPassAfterCamera(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
+        // ItemHighlight still needs to run after camera setup
         if (ItemHighlightModule.INSTANCE != null && ModuleConfig.INSTANCE.isEnabled(ItemHighlightModule.INSTANCE)) {
             ItemHighlightModule.INSTANCE.onRenderWorld(partialTicks);
         }
