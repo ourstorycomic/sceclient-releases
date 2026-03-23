@@ -14,6 +14,7 @@ public class SettingElementSlider extends SettingElement
     private final float step;
     private boolean dragging;
     public float sliderValue;
+    private final Animation visualSlider = new Animation(0.0f, 0.2f);
     
     public SettingElementSlider(final int x, final int y, final int width, final int height, final float min, final float max, final float step, final float current, final Setting setting, final BiConsumer<Setting, SettingElement> consumer, final GuiScreen parent) {
         super(x, y, width, height, setting, consumer, parent);
@@ -21,14 +22,20 @@ public class SettingElementSlider extends SettingElement
         this.max = max;
         this.step = step;
         this.sliderValue = MathUtil.normalizeValue(current, min, max, step);
+        this.visualSlider.forceValue(this.sliderValue);
         this.front = true;
     }
     
     @Override
     public void renderElement(final float partialTicks) {
+        float deltaTime = 1.0f / Math.max(net.minecraft.client.Minecraft.getDebugFPS(), 1);
+        visualSlider.setTarget(this.sliderValue);
+        visualSlider.update(deltaTime);
+        float vVal = visualSlider.getValue();
+
         GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, Client.getMainColor(50));
-        GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + this.sliderValue * (this.width - 8) + 4.0f, this.getY() + this.height, 2.0f, this.hovered ? Client.getMainColor(150) : Client.getMainColor(100));
-        GLRectUtils.drawRoundedRect(this.getX() + this.sliderValue * (this.width - 8), this.getY(), this.getX() + this.sliderValue * (this.width - 8) + 8.0f, this.getY() + this.height, 2.2f, Client.getMainColor(255));
+        GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + vVal * (this.width - 8) + 4.0f, this.getY() + this.height, 2.0f, this.hovered ? Client.getMainColor(150) : Client.getMainColor(100));
+        GLRectUtils.drawRoundedRect(this.getX() + vVal * (this.width - 8), this.getY(), this.getX() + vVal * (this.width - 8) + 8.0f, this.getY() + this.height, 2.2f, Client.getMainColor(255));
         float value = MathUtil.denormalizeValue(this.sliderValue, this.min, this.max, this.step);
         value = this.getRoundedValue(value);
         Client.titleRenderer.drawString(String.valueOf(value), this.getX() + this.width, this.getY() - 1, 16777215);

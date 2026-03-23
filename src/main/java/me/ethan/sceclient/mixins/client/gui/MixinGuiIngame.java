@@ -35,6 +35,8 @@ public class MixinGuiIngame extends Gui {
     @Inject(method = "renderGameOverlay", at = @At("RETURN"))
     private void renderGameOverlay(float partialTicks, CallbackInfo ci) {
         Client.INSTANCE.onRenderOverlay();
+        ScaledResolution sr = new ScaledResolution(this.mc);
+        me.ethan.sceclient.features.SettingsManager.INSTANCE.renderEloNotifications(sr.getScaledWidth(), sr.getScaledHeight());
     }
 
     @Inject(method = "renderGameOverlay", at = @At("HEAD"))

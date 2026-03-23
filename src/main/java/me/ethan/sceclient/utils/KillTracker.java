@@ -65,7 +65,7 @@ public final class KillTracker {
         
         if (result.killerEloChange != 0) {
             eloMap.put(user, myElo + result.killerEloChange);
-            me.ethan.sceclient.features.modules.EloNotifyModule.addNotification(result.killerEloChange);
+            me.ethan.sceclient.features.SettingsManager.INSTANCE.addEloNotification(result.killerEloChange);
         }
         if (result.victimEloChange != 0 && victimPlayer != null) {
             eloMap.put(victimPlayer.getName(), victimElo + result.victimEloChange);

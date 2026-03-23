@@ -35,9 +35,7 @@ public class MixinGuiNewChat implements IGuiNewChat {
     @Inject(method = "printChatMessage", at = @At("HEAD"))
     private void printChatMessage(final IChatComponent chatComponent, final CallbackInfo ci) {
         // existing modules
-        AutoGLHFModule.INSTANCE.onChat(chatComponent);
-        AutoGGModule.INSTANCE.onChat(chatComponent);
-        AutoFriendModule.INSTANCE.onChat(chatComponent);
+        // Auto modules were removed.
         // new server type detector
         if (chatComponent != null) {
             String plain = chatComponent.getUnformattedText();
@@ -142,14 +140,14 @@ public class MixinGuiNewChat implements IGuiNewChat {
     private int modifyMouseX(int mouseX) {
         if (ChatModule.INSTANCE == null || !me.ethan.sceclient.config.ModuleConfig.INSTANCE.isEnabled(ChatModule.INSTANCE)) return mouseX;
         ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
-        float sc = ModuleConfig.INSTANCE.getScale(ChatModule.INSTANCE);
-        float ax = ModuleConfig.INSTANCE.getActualX(ChatModule.INSTANCE);
+        float sc = me.ethan.sceclient.config.ModuleConfig.INSTANCE.getScale(ChatModule.INSTANCE);
+        float ax = me.ethan.sceclient.config.ModuleConfig.INSTANCE.getActualX(ChatModule.INSTANCE);
         
         int scaleFactor = sr.getScaleFactor();
         float scaledMouseX = mouseX / (float) scaleFactor;
         
-        // relative to our ax, then add vanilla 2.0 offset
-        float adjustedX = (scaledMouseX - ax) / sc + 2.0f;
+        // Calculate distance from anchor, scale it, then add vanilla internal offset (3)
+        float adjustedX = (scaledMouseX - ax) / sc + 3.0f;
         
         return (int)(adjustedX * scaleFactor);
     }
@@ -158,14 +156,25 @@ public class MixinGuiNewChat implements IGuiNewChat {
     private int modifyMouseY(int mouseY) {
         if (ChatModule.INSTANCE == null || !me.ethan.sceclient.config.ModuleConfig.INSTANCE.isEnabled(ChatModule.INSTANCE)) return mouseY;
         ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
-        float sc = ModuleConfig.INSTANCE.getScale(ChatModule.INSTANCE);
-        float ay = ModuleConfig.INSTANCE.getActualY(ChatModule.INSTANCE);
+        float sc = me.ethan.sceclient.config.ModuleConfig.INSTANCE.getScale(ChatModule.INSTANCE);
+        float ay = me.ethan.sceclient.config.ModuleConfig.INSTANCE.getActualY(ChatModule.INSTANCE);
         
         int scaleFactor = sr.getScaleFactor();
-        float scaledMouseY = mouseY / (float) scaleFactor;
+        float scaledMouseY_Bottom = mouseY / (float) scaleFactor;
         
-        // relative to our ay, then add vanilla absolute bottom offset
-        float adjustedY = (scaledMouseY - ay) / sc + (sr.getScaledHeight());
+        // Our 'ay' is from TOP. Convert to BOTTOM coordinate for anchor.
+        float ay_Bottom = sr.getScaledHeight() - ay;
+        
+        // Calculate distance from screen anchor in scaled units
+        float diff = (scaledMouseY_Bottom - ay_Bottom) / sc;
+        
+        // If top-down is enabled, the Y axis of chat is flipped.
+        if (ChatModule.INSTANCE.topDown.getBoolean()) {
+            diff = -diff;
+        }
+
+        // Add vanilla internal offset (27) to the difference
+        float adjustedY = diff + 27.0f;
         
         return (int)(adjustedY * scaleFactor);
     }

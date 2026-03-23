@@ -105,6 +105,12 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }} (build ${{ steps.version.outputs.GRADLE_VER }})
 
+          ### 🎨 UI & UX Improvements (v1.9.12)
+          - **Square Logo Everywhere:** Fixed the SCEClient logo aspect ratio across all interfaces (Main Menu, Multiplayer, Options, etc.). No more stretched logos.
+          - **Dynamic Changelog:** Improved the changelog screen with automatic text wrapping and scissor-testing for a cleaner look.
+          - **Module Cleanup:** Removed legacy "Auto" modules (AutoGG, AutoFriend, etc.) to ensure better client legitimacy and anti-cheat compliance.
+          - **Elo Notifications:** Integrated Elo notifications directly into the HUD for seamless gain/loss feedback.
+
           ### 🚀 Update Notification Refinement (v1.9.0)
           - **Inhibited Auto-Switch:** Fixed the "flashing" notification by preventing `MixinGuiMainMenu` from automatically switching to the Tactical menu while an update notice is active.
           - **Robust Catch-up:** Improved the fallback logic in `GuiTacticalMainMenu` to handle rare startup race conditions more effectively.

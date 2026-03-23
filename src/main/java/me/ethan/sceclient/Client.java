@@ -18,6 +18,7 @@ import me.ethan.sceclient.gui.GuiMusicPlayer;
 import me.ethan.sceclient.config.*;
 import me.ethan.sceclient.features.modules.utils.*;
 import me.ethan.sceclient.utils.*;
+import me.ethan.sceclient.utils.MotionBlurShader;
 import me.ethan.sceclient.features.*;
 import me.ethan.sceclient.gui.utils.*;
 import java.util.regex.*;

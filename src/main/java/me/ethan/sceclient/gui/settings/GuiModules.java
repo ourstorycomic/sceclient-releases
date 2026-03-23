@@ -5,12 +5,14 @@ import me.ethan.sceclient.features.Module;
 import me.ethan.sceclient.features.*;
 import me.ethan.sceclient.*;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import me.ethan.sceclient.gui.*;
 import net.minecraft.client.gui.*;
 import me.ethan.sceclient.config.*;
 import java.io.*;
 import me.ethan.sceclient.gui.utils.GLRectUtils;
 import me.ethan.sceclient.gui.utils.GuiUtils;
+import me.ethan.sceclient.utils.Animation;
 import net.minecraft.client.*;
 import net.minecraft.util.*;
 import java.awt.Color;
@@ -28,6 +30,10 @@ public class GuiModules extends GuiSceBase {
     private Module.Category filterCategory;
     private LinkedHashSet<Module> visibleModules;
     public static int scrollState;
+    
+    // Animations for Cards and Toggles
+    private final Map<Module, Animation> cardAnimations = new ConcurrentHashMap<>();
+    private final Map<Module, Animation> toggleAnimations = new ConcurrentHashMap<>();
 
     public GuiModules(net.minecraft.client.gui.GuiScreen parentScreen, int tabIndex) {
         super(parentScreen);
@@ -47,10 +53,8 @@ public class GuiModules extends GuiSceBase {
 
     @Override
     protected void initContent() {
-        // Cột (Luôn luôn cố định 3 cột)
         this.columns = 3;
 
-        // Dynamic scaling based on width
         this.cardPadX = (this.contentWidth < 400) ? 6 : 12;
         this.cardPadY = (this.contentWidth < 400) ? 6 : 12;
         this.cardWidth = (this.contentWidth - (this.columns - 1) * this.cardPadX) / this.columns;
@@ -61,7 +65,6 @@ public class GuiModules extends GuiSceBase {
     }
 
     private void updateSearch() {
-        // Lọc Modules theo Category & Search
         final String searchTxt = this.search != null ? this.search.getText() : "";
         this.visibleModules = ModuleManager.INSTANCE.modules.stream()
                 .filter(m -> {
@@ -74,11 +77,10 @@ public class GuiModules extends GuiSceBase {
                 })
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        // Setup Scrollbar (cục trượt nằm mút bên phải contentArea)
         int scrollbarX = this.startX + this.windowWidth - 6;
         int scrollBottom = this.startY + this.windowHeight - this.padding;
         this.registerScroll(new Scroll(this.visibleModules, this.width, this.height,
-                this.contentStartY + 25, scrollBottom, // Offset scroll start to account for title area
+                this.contentStartY + 25, scrollBottom,
                 this.cardHeight + this.cardPadY,
                 scrollbarX, this.columns));
         this.setScrollState(GuiModules.scrollState);
@@ -94,7 +96,6 @@ public class GuiModules extends GuiSceBase {
 
     @Override
     protected void drawStatic(int mouseX, int mouseY, float partialTicks) {
-        // Title area consistent with Settings
         Client.titleRenderer2.drawString("MODULES",
                 this.contentStartX + 20, this.contentStartY + 5, new Color(200, 200, 200, 255).getRGB());
         GuiUtils.drawRect(this.contentStartX + 10, this.contentStartY + 19, this.contentStartX + this.contentWidth - 10,
@@ -103,113 +104,118 @@ public class GuiModules extends GuiSceBase {
 
     @Override
     protected void drawContent(int mouseX, int mouseY, float partialTicks) {
+        float deltaTime = 1.0f / Math.max(Minecraft.getDebugFPS(), 1);
         GuiModules.scrollState = this.getScrollState();
 
         int i = 0;
         for (Module module : this.visibleModules) {
             int cx = this.contentStartX + (i % this.columns) * (this.cardWidth + this.cardPadX);
-            // Dịch cy xuống 25px để clear title và line, tương tự Settings screen
             int cy = this.contentStartY + 25 + (i / this.columns) * (this.cardHeight + this.cardPadY)
                     - this.getScrollState();
 
-            // Xén bớt cho nhẹ, tránh vẽ ngoài screen
             if (cy + this.cardHeight > this.startY && cy < this.startY + this.windowHeight) {
-                drawModuleCard(module, cx, cy, mouseX, mouseY);
+                drawModuleCard(module, cx, cy, mouseX, mouseY, deltaTime);
             }
             i++;
         }
     }
 
-    private void drawModuleCard(Module module, int x, int y, int mouseX, int mouseY) {
+    private void drawModuleCard(Module module, int x, int y, int mouseX, int mouseY, float deltaTime) {
         int x2 = x + this.cardWidth;
         int y2 = y + this.cardHeight;
         boolean hov = (mouseX >= x && mouseX < x2 && mouseY >= y && mouseY < y2);
         boolean enabled = ModuleConfig.INSTANCE.isEnabled(module);
 
-        // Tích hợp màu Main Color nếu module được bật
-        int baseR = 255, baseG = 255, baseB = 255;
-        if (enabled) {
-            Color mcCol = new Color(GuiSceBase.getMainColor(255));
-            baseR = mcCol.getRed();
-            baseG = mcCol.getGreen();
-            baseB = mcCol.getBlue();
-        }
+        Animation cardAnim = cardAnimations.computeIfAbsent(module, m -> new Animation(0.0f, 0.2f));
+        cardAnim.setTarget(hov ? 1.0f : 0.0f);
+        cardAnim.update(deltaTime);
+        float hVal = cardAnim.getValue();
 
-        // Vẽ shadow mờ (Glow) tăng chiều sâu
-        if (enabled || hov) {
-            int glowAlpha = enabled ? (hov ? 45 : 25) : 15;
+        Animation switchAnim = toggleAnimations.computeIfAbsent(module, m -> new Animation(enabled ? 1.0f : 0.0f, 0.2f));
+        switchAnim.setTarget(enabled ? 1.0f : 0.0f);
+        switchAnim.update(deltaTime);
+        float sVal = switchAnim.getValue();
+
+        int baseR = 255, baseG = 255, baseB = 255;
+        Color mcCol = new Color(GuiSceBase.getMainColor(255));
+        baseR = (int)(255 - (255 - mcCol.getRed()) * sVal);
+        baseG = (int)(255 - (255 - mcCol.getGreen()) * sVal);
+        baseB = (int)(255 - (255 - mcCol.getBlue()) * sVal);
+
+        int glowAlpha = (int)((enabled ? (25 + 20 * hVal) : (15 * hVal)));
+        if (glowAlpha > 0) {
             int glowColor = new Color(baseR, baseG, baseB, glowAlpha).getRGB();
             GLRectUtils.drawRoundedRect(x - 2, y - 2, x2 + 2, y2 + 2, 9f, glowColor);
         }
 
-        // Glassmorphism Card Bg
-        int bgAlpha = hov ? 35 : 18;
+        int bgAlpha = (int)(18 + 17 * hVal);
         int bgColor = new Color(baseR, baseG, baseB, bgAlpha).getRGB();
         GLRectUtils.drawRoundedRect(x, y, x2, y2, 8f, bgColor);
 
-        // Border sáng hơn khi hover
-        int borderColor = enabled ? GuiSceBase.getMainColor(hov ? 255 : 180)
-                : new Color(255, 255, 255, hov ? 60 : 30).getRGB();
+        int borderAlpha = (int)((enabled ? (180 + 75 * hVal) : (30 + 30 * hVal)));
+        int borderColor = enabled ? GuiSceBase.getMainColor(borderAlpha)
+                : new Color(255, 255, 255, borderAlpha).getRGB();
         GLRectUtils.drawRoundedOutline(x, y, x2, y2, 8f, 1f, borderColor);
 
-        // Tên Module (Truncate with "..." if too long)
         int maxTextW = this.cardWidth - 38;
         String rawName = module.displayName.toUpperCase();
-        int textColor = enabled ? Color.WHITE.getRGB() : new Color(220, 220, 220).getRGB();
+        int textColor = new Color((int)(220 + 35 * sVal), (int)(220 + 35 * sVal), (int)(220 + 35 * sVal)).getRGB();
 
         if (this.cardWidth < 100) {
             String name = Client.textRenderer.trimStringToWidth(rawName, maxTextW);
-            if (rawName.length() > name.length())
-                name += "...";
+            if (rawName.length() > name.length()) name += "...";
             Client.textRenderer.drawString(name, x + 8, y + 8, textColor);
         } else {
             String name = Client.titleRenderer.trimStringToWidth(rawName, maxTextW);
-            if (rawName.length() > name.length())
-                name += "...";
+            if (rawName.length() > name.length()) name += "...";
             Client.titleRenderer.drawString(name, x + 10, y + 10, textColor);
         }
 
-        // Bánh răng Settings (Top Right)
         if (!module.settings.isEmpty()) {
             int gearX = x2 - 14;
             int gearY = y + 8;
             boolean gearHov = (mouseX >= gearX && mouseX < gearX + 10 && mouseY >= gearY && mouseY < gearY + 10);
-            this.mc.fontRendererObj.drawString("\u2699", gearX, gearY, gearHov ? Color.WHITE.getRGB()
-                    : (enabled ? new Color(255, 255, 255, 200).getRGB() : new Color(200, 200, 200, 120).getRGB()));
+            int gearAlpha = (int)((enabled ? (200 + 55 * (gearHov ? 1 : 0)) : (120 + 80 * (gearHov ? 1 : 0))));
+            this.mc.fontRendererObj.drawString("\u2699", gearX, gearY, (gearAlpha << 24) | 0xFFFFFF);
         }
 
-        // Module Icon (Căn GIỮA card)
         if (module.hasIcon()) {
             this.mc.getTextureManager().bindTexture(module.getIcon());
             int iconX = x + (this.cardWidth - this.iconSize) / 2;
             int iconY = y + (this.cardHeight - this.iconSize) / 2 + 3;
 
             GlStateManager.enableBlend();
-            GlStateManager.color(1f, 1f, 1f, enabled ? 1.0f : (hov ? 0.6f : 0.4f));
+            float iconAlpha = 0.4f + 0.6f * sVal;
+            if (hov && !enabled) iconAlpha = 0.6f;
+            
+            GlStateManager.color(1f, 1f, 1f, iconAlpha);
             Gui.drawModalRectWithCustomSizedTexture(iconX, iconY, 0, 0, this.iconSize, this.iconSize, this.iconSize,
                     this.iconSize);
             GlStateManager.color(1f, 1f, 1f, 1f);
         }
 
-        // Nút Gạt Switch Toggle (Bottom Right)
         int th = (this.cardHeight < 80) ? 10 : 14;
         int tw = th * 2 + 4;
         int tx = x2 - tw - 8;
         int ty2 = y2 - th - 8;
-        drawToggle(tx, ty2, tw, th, enabled, hov);
+        drawToggle(tx, ty2, tw, th, sVal, hov);
     }
 
-    private void drawToggle(int x, int y, int w, int h, boolean enabled, boolean hov) {
-        int trackAlpha = enabled ? (hov ? 255 : 200) : (hov ? 60 : 40);
-        int track = enabled ? GuiSceBase.getMainColor(trackAlpha) : new Color(255, 255, 255, trackAlpha).getRGB();
+    private void drawToggle(int x, int y, int w, int h, float sVal, boolean hov) {
+        int trackAlpha = (int)((hov ? 255 : 200) * sVal + (hov ? 60 : 40) * (1.0f - sVal));
+        int trackActiveColor = GuiSceBase.getMainColor(trackAlpha);
+        int trackInactiveColor = new Color(255, 255, 255, trackAlpha).getRGB();
+        
+        int track = GuiUtils.getIntermediateColor(trackActiveColor, trackInactiveColor, sVal);
         GLRectUtils.drawRoundedRect(x, y, x + w, y + h, h / 2f, track);
-
-        // Thêm viền mỏng cho track để nhìn sắc nét hơn
         GLRectUtils.drawRoundedOutline(x, y, x + w, y + h, h / 2f, 0.5f, new Color(255, 255, 255, 30).getRGB());
 
-        int ks = h - 4; // Cục Knob bên trong
-        int kx = enabled ? (x + w - ks - 2) : (x + 2);
-        GLRectUtils.drawRoundedRect(kx, y + 2, kx + ks, y + 2 + ks, ks / 2f, Color.WHITE.getRGB());
+        int ks = h - 4; // Knob size
+        float kxStart = x + 2;
+        float kxEnd = x + w - ks - 2;
+        float kx = kxStart + (kxEnd - kxStart) * sVal;
+        
+        GLRectUtils.drawRoundedRect((int)kx, y + 2, (int)kx + ks, y + 2 + ks, ks / 2f, Color.WHITE.getRGB());
     }
 
     @Override
@@ -222,7 +228,6 @@ public class GuiModules extends GuiSceBase {
 
             if (mouseX >= cardX && mouseX < cardX + this.cardWidth && mouseY >= cardY
                     && mouseY < cardY + this.cardHeight) {
-                // Gear Icon click
                 if (!module.settings.isEmpty()) {
                     int gearX = cardX + this.cardWidth - 14;
                     int gearY = cardY + 8;
@@ -231,7 +236,6 @@ public class GuiModules extends GuiSceBase {
                         return;
                     }
                 }
-                // Toggle / Card Click
                 ModuleConfig.INSTANCE.setEnabled(module, !ModuleConfig.INSTANCE.isEnabled(module));
                 return;
             }
@@ -249,7 +253,6 @@ public class GuiModules extends GuiSceBase {
         GuiModules.scrollState = 0;
     }
 
-    // Dùng chung cấu trúc scroll của settings
     public static class Scroll extends GuiScrolling {
         private final Collection<?> list;
         private final int scrollbarX;
@@ -274,7 +277,7 @@ public class GuiModules extends GuiSceBase {
             if (list.isEmpty())
                 return 0;
             int rows = (int) Math.ceil((double) list.size() / columns);
-            return rows * this.slotHeight + this.expandedWidth + 40; // Extra padding at bottom
+            return rows * this.slotHeight + this.expandedWidth + 40; 
         }
 
         @Override
@@ -296,10 +299,8 @@ public class GuiModules extends GuiSceBase {
                         Math.max((int) (this.getAmountScrolled() * (trackH - thumbH) / maxScroll) + this.top, this.top),
                         this.bottom - thumbH);
 
-                // Track
                 GLRectUtils.drawRoundedRect(this.getScrollBarX(), this.top, this.getScrollBarX() + 4, this.bottom, 2f,
                         new Color(255, 255, 255, 30).getRGB());
-                // Thumb
                 GLRectUtils.drawRoundedRect(this.getScrollBarX(), thumbY, this.getScrollBarX() + 4, thumbY + thumbH, 2f,
                         new Color(255, 255, 255, 180).getRGB());
             }

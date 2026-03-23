@@ -19,6 +19,11 @@ public abstract class MixinEntityRenderer {
     @Shadow
     private Minecraft mc;
 
+    @Inject(method = "updateCameraAndRender", at = @At("HEAD"), remap = false)
+    private void updateMotionBlur(float partialTicks, long finishTimeNano, CallbackInfo ci) {
+        me.ethan.sceclient.utils.MotionBlurShader.INSTANCE.onRenderTick();
+    }
+
     @ModifyVariable(method = "isDrawBlockOutline", at = @At(value = "STORE", ordinal = 2))
     private boolean isDrawBlockOutline(boolean flag) {
         return flag || (ModuleConfig.INSTANCE.isEnabled(BlockOverlayModule.INSTANCE) && BlockOverlayModule.INSTANCE.persistent.getBoolean());

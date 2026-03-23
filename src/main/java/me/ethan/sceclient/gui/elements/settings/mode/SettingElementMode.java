@@ -16,6 +16,8 @@ import java.awt.Color;
 public class SettingElementMode extends SettingElement
 {
     public int mode;
+    private final Animation prevAnim = new Animation(0.0f, 0.2f);
+    private final Animation nextAnim = new Animation(0.0f, 0.2f);
     
     public SettingElementMode(final int x, final int y, final int xOffset, final int width, final int height, final int mode, final Setting setting, final BiConsumer<Setting, SettingElement> consumer, final GuiScreen parent) {
         super(x, y, width, height, setting, consumer, parent);
@@ -26,28 +28,31 @@ public class SettingElementMode extends SettingElement
     
     @Override
     public void renderElement(final float partialTicks) {
+        float deltaTime = 1.0f / Math.max(net.minecraft.client.Minecraft.getDebugFPS(), 1);
         String text = (String) this.setting.getValue().get(this.mode + 1);
         
         int btnW = 10;
         int btnH = 8;
         int btnY = this.getY() + (this.height - btnH) / 2;
         
-        // Final fixed layout: Title on left, < Text > on right
-        // Use this.width from parent element
         int rightX = this.getX() + this.width - 5;
         int leftX = this.getX();
         
         // Prev Button
         boolean prevEnabled = this.mode > 0;
         boolean prevHov = prevEnabled && this.mouseX >= leftX && this.mouseX <= leftX + btnW + 2 && this.mouseY >= btnY - 2 && this.mouseY <= btnY + btnH + 2;
-        GuiUtils.drawArrow(leftX, btnY, btnW, btnH, false, prevEnabled, prevHov);
+        prevAnim.setTarget(prevHov ? 1.0f : 0.0f);
+        prevAnim.update(deltaTime);
+        GuiUtils.drawArrow(leftX, btnY, btnW, btnH, false, prevEnabled, prevAnim.getValue());
         
         // Next Button
         boolean nextEnabled = this.mode < this.setting.getValue().size() - 2;
         boolean nextHov = nextEnabled && this.mouseX >= rightX - btnW - 2 && this.mouseX <= rightX && this.mouseY >= btnY - 2 && this.mouseY <= btnY + btnH + 2;
-        GuiUtils.drawArrow(rightX - btnW, btnY, btnW, btnH, true, nextEnabled, nextHov);
+        nextAnim.setTarget(nextHov ? 1.0f : 0.0f);
+        nextAnim.update(deltaTime);
+        GuiUtils.drawArrow(rightX - btnW, btnY, btnW, btnH, true, nextEnabled, nextAnim.getValue());
         
-        // Text centered between buttons
+        // Text centered
         float centerX = (leftX + btnW + rightX - btnW) / 2.0f;
         Client.titleRenderer.drawCenteredString(text, centerX, this.getY() + (this.height - 10) / 2.0f, 0xFFFFFFFF);
     }

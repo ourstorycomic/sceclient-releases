@@ -192,9 +192,9 @@ public class GuiHUDEditor extends GuiScreen {
         int startX = this.width / 2 - totalW / 2;
         int yPos = this.height / 2 + 70; // Dưới logo 1 chút
 
-        this.buttonList.add(new GuiButton(0, startX, yPos, btnW, btnH, "COSMETIC"));
-        this.buttonList.add(new GuiButton(1, startX + btnW + spacing, yPos, btnW, btnH, "MODULES"));
-        this.buttonList.add(new GuiButton(2, startX + (btnW + spacing) * 2, yPos, btnW, btnH, "X"));
+        this.buttonList.add(new GuiTextButton(0, startX, yPos, btnW, btnH, "COSMETIC"));
+        this.buttonList.add(new GuiTextButton(1, startX + btnW + spacing, yPos, btnW, btnH, "MODULES"));
+        this.buttonList.add(new GuiTextButton(2, startX + (btnW + spacing) * 2, yPos, btnW, btnH, "X"));
     }
 
     @Override

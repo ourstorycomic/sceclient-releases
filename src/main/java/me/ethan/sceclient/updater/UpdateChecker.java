@@ -15,9 +15,9 @@ public class UpdateChecker {
     // Repository public chá»‰ chá»©a releases (mÃ£ nguá»“n váº«n private)
     private static final String GITHUB_API = "https://api.github.com/repos/ourstorycomic/sceclient-releases/releases/latest";
     /** phiÃªn báº£n hiá»‡n táº¡i (Ä‘Æ°á»£c script tá»± Ä‘á»™ng cáº­p nháº­t khi release) */
-    private static final String CURRENT_VERSION = "1.9.11";
+    private static final String CURRENT_VERSION = "1.9.12";
     /** Used only when MANIFEST Implementation-Version is missing (e.g. some dev runs). */
-    private static final String FALLBACK_VERSION = "1.9.11";
+    private static final String FALLBACK_VERSION = "1.9.12";
     private static volatile String cachedCurrentVersion;
     
     // KhÃ´ng cáº§n token cho public repo

@@ -30,7 +30,7 @@ public class HealthIndicatorModule extends Module {
     public HealthIndicatorModule() {
         super("Health Indicator", Category.COMBAT);
         new Setting(this, "Display");
-        this.mode           = new Setting(this, "Mode").setDefault(0).setRange("Number", "Percentage", "Hearts", "Blocks");
+        this.mode           = new Setting(this, "Mode").setDefault(0).setRange("Number", "Percentage", "Hearts", "Blocks", "Heartbeat");
         this.size           = new Setting(this, "Size").setDefault(1.0f).setRange(0.5f, 2.0f, 0.1f);
         this.showBackground = new Setting(this, "Background").setDefault(true);
         this.textColor      = new Setting(this, "Text Color").setDefault(new Color(255, 255, 255).getRGB(), 0);
@@ -104,6 +104,14 @@ public class HealthIndicatorModule extends Module {
                 Gui.drawRect(bx, 0, bx + blockW, blockH, i < filled ? fillColor : 0x80404040);
             }
 
+        } else if (modeIdx == 4) {
+            // â”€â”€ Heartbeat (EKG) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            int width = 70, height = 20;
+            int lx = -width / 2;
+            float healthPct = Math.max(0, Math.min(1, hp / maxHp));
+            
+            if (showBg) Gui.drawRect(lx - 2, -10, lx + width + 2, height - 10, bgColor);
+            drawHeartbeat3D(mc, lx, 0, width, height, healthPct, player);
         } else {
             // â”€â”€ Number / Percentage â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             String text = modeIdx == 1
@@ -169,6 +177,109 @@ public class HealthIndicatorModule extends Module {
      * Priority: "health" criteria â†’ below-name slot (slot 2) â†’ sidebar (slot 1)
      * â†’ any plausible objective â†’ entity.getHealth() fallback.
      */
+    private void drawHeartbeat3D(Minecraft mc, int x, int y, int width, int height, float healthPct, EntityPlayer player) {
+        long time = System.currentTimeMillis();
+        
+        // RE Style: Slower heartbeat at low health (1500ms at near death, 600ms at full health)
+        long pulsePeriod = (long) (1500 - 900 * healthPct);
+        double phase = (time % pulsePeriod) / (double) pulsePeriod;
+        
+        // Color transition: 1.0 (Green) -> 0.5 (Yellow) -> 0.2 (Red)
+        int color;
+        if (healthPct >= 0.5f) {
+            float f = (healthPct - 0.5f) * 2.0f;
+            color = mixColors(0xFFF0F000, 0xFF00FF44, f); // RE Neon Green
+        } else if (healthPct >= 0.2f) {
+            float f = (healthPct - 0.2f) / 0.3f;
+            color = mixColors(0xFFFF0000, 0xFFF0F000, f);
+        } else {
+            color = 0xFFFF0000;
+        }
+
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glEnable(GL11.GL_LINE_SMOOTH);
+        GL11.glEnable(GL11.GL_BLEND);
+        
+        // Draw RE Background Grid (Dark horizontal lines) - ONLY if background is enabled
+        if (mc.theWorld != null && HealthIndicatorModule.INSTANCE.showBackground.getBoolean()) {
+            GL11.glLineWidth(1.0f);
+            GL11.glBegin(GL11.GL_LINES);
+            GL11.glColor4f(0.0f, 0.3f, 0.0f, 0.3f); // Very subtle dark green
+            for (int i = -10; i <= 10; i += 4) {
+                 GL11.glVertex2f(x, y + i);
+                 GL11.glVertex2f(x + width, y + i);
+            }
+            GL11.glEnd();
+        }
+
+        // Detect hit for strong fluctuation
+        // player.hurtTime > 0 indicates recent damage
+        float hitIntensity = player.hurtTime > 0 ? (player.hurtTime / 10f) : 0f;
+
+        // Draw Line with Glow (draw twice, thick then thin)
+        float r = (color >> 16 & 255) / 255f;
+        float g = (color >> 8 & 255) / 255f;
+        float b = (color & 255) / 255f;
+        
+        for (int pass = 0; pass < 2; pass++) {
+            if (pass == 0) {
+                GL11.glLineWidth(3.0f);
+                GL11.glColor4f(r, g, b, 0.3f); // Glow
+            } else {
+                GL11.glLineWidth(1.2f);
+                GL11.glColor4f(r, g, b, 1.0f); // Core
+            }
+            
+            GL11.glBegin(GL11.GL_LINE_STRIP);
+            for (int i = 0; i <= width; i++) {
+                double scroll = (time / 15.0) % width;
+                double localT = (i + scroll) % width;
+                double t = localT / (double) width; 
+                
+                float waveY = 0;
+                
+                // Add "noise" based on hit intensity
+                if (hitIntensity > 0) {
+                    waveY += (float) (Math.sin(time * 0.1 + i) * hitIntensity * 5.0);
+                }
+
+                // EKG waveform components (refined for more "medical" look)
+                waveY += expBump(t, 0.15, 0.002, 1.5); // P
+                
+                double pulseMult = 1.0 + 0.5 * Math.exp(-Math.pow(phase - 0.27, 2) / 0.01);
+                if (hitIntensity > 0.5) pulseMult *= (1.0 + hitIntensity);
+
+                waveY -= expBump(t, 0.25, 0.0005, 8.0 * pulseMult); // Q
+                waveY += expBump(t, 0.27, 0.0008, 18.0 * pulseMult); // R
+                waveY -= expBump(t, 0.29, 0.0005, 6.0 * pulseMult); // S
+                
+                waveY += expBump(t, 0.45, 0.01, 3.0); // T
+                
+                // Clamp waveY to prevent overflowing background rectangle (-9 to 9)
+                waveY = Math.max(-9.0f, Math.min(9.0f, waveY));
+                
+                GL11.glVertex2f(x + i, y + waveY);
+            }
+            GL11.glEnd();
+        }
+        
+        GL11.glDisable(GL11.GL_LINE_SMOOTH);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+    }
+
+    private float expBump(double t, double center, double sigma2, double amplitude) {
+        return (float) (amplitude * Math.exp(-Math.pow(t - center, 2) / sigma2));
+    }
+
+    private int mixColors(int c1, int c2, float ratio) {
+        int r1 = (c1 >> 16) & 0xff, g1 = (c1 >> 8) & 0xff, b1 = c1 & 0xff;
+        int r2 = (c2 >> 16) & 0xff, g2 = (c2 >> 8) & 0xff, b2 = c2 & 0xff;
+        int r = (int) (r1 + (r2 - r1) * ratio);
+        int g = (int) (g1 + (g2 - g1) * ratio);
+        int b = (int) (b1 + (b2 - b1) * ratio);
+        return (0xff << 24) | (r << 16) | (g << 8) | b;
+    }
+
     public float resolveHealth(EntityPlayer player) {
         if (!scoreboardBypass.getBoolean()) return player.getHealth();
 

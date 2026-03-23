@@ -60,10 +60,6 @@ public class ModuleManager
                 System.out.println("BowZoomModule registered manually.");
             }
 
-            if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.EloNotifyModule)) {
-                new me.ethan.sceclient.features.modules.EloNotifyModule();
-                System.out.println("EloNotifyModule registered manually.");
-            }
 
             if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.ThrowPreviewModule)) {
                 new me.ethan.sceclient.features.modules.ThrowPreviewModule();
@@ -73,6 +69,11 @@ public class ModuleManager
             if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.TranslateChat)) {
                 new me.ethan.sceclient.features.modules.TranslateChat();
                 System.out.println("TranslateChat registered manually.");
+            }
+
+            if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.MotionBlurModule)) {
+                new me.ethan.sceclient.features.modules.MotionBlurModule();
+                System.out.println("MotionBlurModule registered manually.");
             }
         } catch (Throwable t) {
             System.err.println("[SCE] CRITICAL ERROR DURING MODULE INIT:");

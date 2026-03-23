@@ -88,12 +88,11 @@ public class MixinGuiMainMenu extends net.minecraft.client.gui.GuiScreen impleme
             this.drawRect(nx, ny, nx+1, ny+1, c);
         }
 
-        int logoW = 128;
-        int logoH = 64;
+        int logoSize = 80;
         int logoX = 20;
         int logoY = 20;
         this.mc.getTextureManager().bindTexture(new ResourceLocation("sceclient/icons/logo.png"));
-        Gui.drawModalRectWithCustomSizedTexture(logoX, logoY, 0, 0, logoW, logoH, logoW, logoH);
+        Gui.drawModalRectWithCustomSizedTexture(logoX, logoY, 0, 0, logoSize, logoSize, logoSize, logoSize);
 
         ci.cancel();
     }

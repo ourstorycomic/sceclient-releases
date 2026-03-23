@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(NetHandlerPlayClient.class)
-public abstract class MixinNethandlerPlayClient {
+public abstract class MixinNetHandlerPlayClient {
 
     @Shadow
     private Minecraft gameController;

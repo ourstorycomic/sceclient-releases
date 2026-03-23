@@ -70,7 +70,17 @@ public class ToggleSprintModule extends DefaultModuleRenderer
             this.toggled = false;
         }
         if (this.toggled) {
-            this.mc.thePlayer.setSprinting(true);
+            // Legit Check: mimics vanilla EntityPlayerSP sprint conditions (moveForward >= 0.8, not blind, not using item, etc.)
+            // prevents "OmniSprint" (sprinting while moving backwards/sideways) which is a major ban flag.
+            boolean canSprint = this.mc.thePlayer.movementInput.moveForward >= 0.8f 
+                             && !this.mc.thePlayer.isPotionActive(net.minecraft.potion.Potion.blindness)
+                             && !this.mc.thePlayer.isCollidedHorizontally
+                             && !this.mc.thePlayer.isSneaking()
+                             && (this.mc.thePlayer.getFoodStats().getFoodLevel() > 6 || this.mc.thePlayer.capabilities.allowFlying);
+            
+            if (canSprint) {
+                this.mc.thePlayer.setSprinting(true);
+            }
         }
     }
     

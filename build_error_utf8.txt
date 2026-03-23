@@ -1,0 +1,750 @@
+﻿
+> Configure project :
+WARNING: You are using an unsupported version of ForgeGradle.
+Please consider upgrading to ForgeGradle 5 and helping in the efforts to get old versions working on the modern toolchain.
+See https://gist.github.com/TheCurle/fe7ad3ede188cbdd15c235cc75d52d4a for more info on contributing.
+
+> Task :deobfCompileDummyTask
+> Task :deobfProvidedDummyTask
+> Task :getVersionJson
+> Task :downloadClient SKIPPED
+> Task :extractDependencyATs SKIPPED
+> Task :extractMcpData SKIPPED
+> Task :extractMcpMappings SKIPPED
+> Task :genSrgs SKIPPED
+> Task :deobfMcMCP SKIPPED
+> Task :sourceApiJava UP-TO-DATE
+> Task :compileApiJava NO-SOURCE
+> Task :processApiResources NO-SOURCE
+> Task :apiClasses UP-TO-DATE
+> Task :sourceMainJava UP-TO-DATE
+
+> Task :compileJava
+Potential refmap conflict. Duplicate refmap name mixins.sceclient.refmap.json specified for sourceSet main, already defined for sourceSet main
+.\gradlew.bat : Note: 
+SpongePowered MIXIN 
+Annotation Processor 
+Version=0.7.11
+At line:1 char:1
++ .\gradlew.bat 
+compileJava 
+--stacktrace > 
+build_error_final.txt 
+2>&1
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo     
+         : 
+NotSpecified: (Not    
+e: SpongePow... Versio 
+   n=0.7.11:String) 
+[], R    emoteException
+    + 
+FullyQualifiedErrorI   
+ d : NativeCommandError
+ 
+Note: 
+ObfuscationServiceMCP 
+supports type: "searge"
+Note: 
+ObfuscationServiceMCP 
+supports type: "notch"
+Note: Loading searge 
+mappings from C:\Users\
+PHUONG\.gradle\caches\m
+inecraft\de\oceanlabs\m
+cp\mcp_stable\22\srgs\m
+cp-srg.srg
+Note: Loading notch 
+mappings from C:\Users\
+PHUONG\.gradle\caches\m
+inecraft\de\oceanlabs\m
+cp\mcp_stable\22\srgs\m
+cp-notch.srg
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+endererLivingEntity.jav
+a:21: warning: Cannot 
+find method mapping 
+for 
+@At(INVOKE.<target>) 'L
+java/nio/FloatBuffer;pu
+t(F)Ljava/nio/FloatBuff
+er;'
+    @ModifyArg(method 
+= { "setBrightness" }, 
+at = @At(value = 
+"INVOKE", target = "Lja
+va/nio/FloatBuffer;put(
+F)Ljava/nio/FloatBuffer
+;", ordinal = 0))
+    ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+endererLivingEntity.jav
+a:28: warning: Cannot 
+find method mapping 
+for 
+@At(INVOKE.<target>) 'L
+java/nio/FloatBuffer;pu
+t(F)Ljava/nio/FloatBuff
+er;'
+    @ModifyArg(method 
+= { "setBrightness" }, 
+at = @At(value = 
+"INVOKE", target = "Lja
+va/nio/FloatBuffer;put(
+F)Ljava/nio/FloatBuffer
+;", ordinal = 1))
+    ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+endererLivingEntity.jav
+a:33: warning: Cannot 
+find method mapping 
+for 
+@At(INVOKE.<target>) 'L
+java/nio/FloatBuffer;pu
+t(F)Ljava/nio/FloatBuff
+er;'
+    @ModifyArg(method 
+= { "setBrightness" }, 
+at = @At(value = 
+"INVOKE", target = "Lja
+va/nio/FloatBuffer;put(
+F)Ljava/nio/FloatBuffer
+;", ordinal = 2))
+    ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+endererLivingEntity.jav
+a:38: warning: Cannot 
+find method mapping 
+for 
+@At(INVOKE.<target>) 'L
+java/nio/FloatBuffer;pu
+t(F)Ljava/nio/FloatBuff
+er;'
+    @ModifyArg(method 
+= { "setBrightness" }, 
+at = @At(value = 
+"INVOKE", target = "Lja
+va/nio/FloatBuffer;put(
+F)Ljava/nio/FloatBuffer
+;", ordinal = 3))
+    ^
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\gui\MixinGuiButtonLang
+uage.java:26: warning: 
+@Overwrite is missing 
+an @reason tag
+    public void 
+drawButton(Minecraft 
+mc, int mouseX, int 
+mouseY) {
+                ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\gui\MixinGuiIngame.jav
+a:117: warning: 
+PROTECTED @Overwrite 
+method will upgrade 
+visibility of PRIVATE 
+method in net.minecraft
+.client.gui.GuiIngame
+    @Overwrite
+    ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\gui\MixinGuiIngame.jav
+a:118: warning: 
+@Overwrite is missing 
+an @reason tag
+    protected void rend
+erScoreboard(ScoreObjec
+tive objective, 
+ScaledResolution 
+scaledRes) {
+                   ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:15
+8: warning: @Overwrite 
+is missing an @reason 
+tag
+    private void 
+setWindowIcon() {
+                 ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:21
+5: warning: @Overwrite 
+is missing javadoc 
+comment
+    public int 
+getLimitFramerate() {
+               ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+ender.java:36: 
+warning: @Overwrite is 
+missing an @reason tag
+    protected void rend
+erLivingLabel(final T 
+entityIn, final String 
+str, final double x, 
+final double y, final 
+double z, final int 
+maxDistance) {
+                   ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\resources\MixinAbstrac
+tResourcePack.java:18: 
+warning: @Overwrite is 
+missing an @reason tag
+    public 
+BufferedImage 
+getPackImage() throws 
+IOException {
+                       
+  ^
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing searge 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-srg.srg
+Note: Writing notch 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-notch.srg
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing searge 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-srg.srg
+Note: Writing notch 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-notch.srg
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing searge 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-srg.srg
+Note: Writing notch 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-notch.srg
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing searge 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-srg.srg
+Note: Writing notch 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-notch.srg
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:69
+: error: cannot find 
+symbol
+        if (TriggerSoun
+dModule.INSTANCE != 
+null) {
+            ^
+  symbol:   variable 
+TriggerSoundModule
+  location: class 
+MixinMinecraft
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:70
+: error: package 
+TriggerSoundModule 
+does not exist
+            TriggerSoun
+dModule.INSTANCE.onTick
+();
+                       
+       ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:75
+: error: cannot find 
+symbol
+        if (HitDirectio
+nModule.INSTANCE != 
+null) {
+            ^
+  symbol:   variable 
+HitDirectionModule
+  location: class 
+MixinMinecraft
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:76
+: error: package 
+HitDirectionModule 
+does not exist
+            HitDirectio
+nModule.INSTANCE.onTick
+();
+                       
+       ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:79
+: error: cannot find 
+symbol
+        if 
+(VoiceModule.INSTANCE 
+!= null && ModuleConfig
+.INSTANCE.isEnabled(Voi
+ceModule.INSTANCE)) {
+            ^
+  symbol:   variable 
+VoiceModule
+  location: class 
+MixinMinecraft
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:79
+: error: cannot find 
+symbol
+        if 
+(VoiceModule.INSTANCE 
+!= null && ModuleConfig
+.INSTANCE.isEnabled(Voi
+ceModule.INSTANCE)) {
+                       
+                       
+                       
+       ^
+  symbol:   variable 
+VoiceModule
+  location: class 
+MixinMinecraft
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:80
+: error: package 
+VoiceModule does not 
+exist
+            VoiceModule
+.INSTANCE.onTick();
+                       
+^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:84
+: error: package 
+KillAnimationHandler 
+does not exist
+        KillAnimationHa
+ndler.INSTANCE.onClient
+Tick();
+                       
+     ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:86
+: error: cannot find 
+symbol
+        if (ItemPhysics
+Module.INSTANCE != 
+null) {
+            ^
+  symbol:   variable 
+ItemPhysicsModule
+  location: class 
+MixinMinecraft
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:87
+: error: package 
+ItemPhysicsModule does 
+not exist
+            ItemPhysics
+Module.INSTANCE.onUpdat
+e();
+                       
+      ^
+Note: Some input files 
+use or override a 
+deprecated API.
+Note: Recompile with 
+-Xlint:deprecation for 
+details.
+Note: Some input files 
+use unchecked or 
+unsafe operations.
+Note: Recompile with 
+-Xlint:unchecked for 
+details.
+10 errors
+11 warnings
+
+> Task :compileJava FAILED
+
+FAILURE: Build failed 
+with an exception.
+
+* What went wrong:
+Execution failed for 
+task ':compileJava'.
+> Compilation failed; 
+see the compiler error 
+output for details.
+
+* Try:
+Run with --info or 
+--debug option to get 
+more log output. Run 
+with --scan to get 
+full insights.
+
+* Exception is:
+org.gradle.api.tasks.Ta
+skExecutionException: 
+Execution failed for 
+task ':compileJava'.
+	at org.gradle.api.inte
+rnal.tasks.execution.Ex
+ecuteActionsTaskExecute
+r.executeActions(Execut
+eActionsTaskExecuter.ja
+va:110)
+	at org.gradle.api.inte
+rnal.tasks.execution.Ex
+ecuteActionsTaskExecute
+r.execute(ExecuteAction
+sTaskExecuter.java:77)
+	at org.gradle.api.inte
+rnal.tasks.execution.Ou
+tputDirectoryCreatingTa
+skExecuter.execute(Outp
+utDirectoryCreatingTask
+Executer.java:51)
+	at org.gradle.api.inte
+rnal.tasks.execution.Sk
+ipUpToDateTaskExecuter.
+execute(SkipUpToDateTas
+kExecuter.java:59)
+	at org.gradle.api.inte
+rnal.tasks.execution.Re
+solveTaskOutputCachingS
+tateExecuter.execute(Re
+solveTaskOutputCachingS
+tateExecuter.java:54)
+	at org.gradle.api.inte
+rnal.tasks.execution.Va
+lidatingTaskExecuter.ex
+ecute(ValidatingTaskExe
+cuter.java:59)
+	at org.gradle.api.inte
+rnal.tasks.execution.Sk
+ipEmptySourceFilesTaskE
+xecuter.execute(SkipEmp
+tySourceFilesTaskExecut
+er.java:101)
+	at org.gradle.api.inte
+rnal.tasks.execution.Fi
+nalizeInputFileProperti
+esTaskExecuter.execute(
+FinalizeInputFileProper
+tiesTaskExecuter.java:4
+4)
+	at org.gradle.api.inte
+rnal.tasks.execution.Cl
+eanupStaleOutputsExecut
+er.execute(CleanupStale
+OutputsExecuter.java:91
+)
+	at org.gradle.api.inte
+rnal.tasks.execution.Re
+solveTaskArtifactStateT
+askExecuter.execute(Res
+olveTaskArtifactStateTa
+skExecuter.java:62)
+	at org.gradle.api.inte
+rnal.tasks.execution.Sk
+ipTaskWithNoActionsExec
+uter.execute(SkipTaskWi
+thNoActionsExecuter.jav
+a:59)
+	at org.gradle.api.inte
+rnal.tasks.execution.Sk
+ipOnlyIfTaskExecuter.ex
+ecute(SkipOnlyIfTaskExe
+cuter.java:54)
+	at org.gradle.api.inte
+rnal.tasks.execution.Ex
+ecuteAtMostOnceTaskExec
+uter.execute(ExecuteAtM
+ostOnceTaskExecuter.jav
+a:43)
+	at org.gradle.api.inte
+rnal.tasks.execution.Ca
+tchExceptionTaskExecute
+r.execute(CatchExceptio
+nTaskExecuter.java:34)
+	at org.gradle.api.inte
+rnal.tasks.execution.Ev
+entFiringTaskExecuter$1
+.run(EventFiringTaskExe
+cuter.java:51)
+	at org.gradle.internal
+.operations.DefaultBuil
+dOperationExecutor$Runn
+ableBuildOperationWorke
+r.execute(DefaultBuildO
+perationExecutor.java:3
+17)
+	at org.gradle.internal
+.operations.DefaultBuil
+dOperationExecutor$Runn
+ableBuildOperationWorke
+r.execute(DefaultBuildO
+perationExecutor.java:3
+09)
+	at org.gradle.internal
+.operations.DefaultBuil
+dOperationExecutor.exec
+ute(DefaultBuildOperati
+onExecutor.java:185)
+	at org.gradle.internal
+.operations.DefaultBuil
+dOperationExecutor.run(
+DefaultBuildOperationEx
+ecutor.java:97)
+	at org.gradle.internal
+.operations.DelegatingB
+uildOperationExecutor.r
+un(DelegatingBuildOpera
+tionExecutor.java:31)
+	at org.gradle.api.inte
+rnal.tasks.execution.Ev
+entFiringTaskExecuter.e
+xecute(EventFiringTaskE
+xecuter.java:46)
+	at org.gradle.executio
+n.taskgraph.DefaultTask
+ExecutionGraph$ExecuteT
+askAction.execute(Defau
+ltTaskExecutionGraph.ja
+va:262)
+	at org.gradle.executio
+n.taskgraph.DefaultTask
+ExecutionGraph$ExecuteT
+askAction.execute(Defau
+ltTaskExecutionGraph.ja
+va:246)
+	at org.gradle.executio
+n.taskgraph.DefaultTask
+PlanExecutor$TaskExecut
+orWorker$1.execute(Defa
+ultTaskPlanExecutor.jav
+a:136)
+	at org.gradle.executio
+n.taskgraph.DefaultTask
+PlanExecutor$TaskExecut
+orWorker$1.execute(Defa
+ultTaskPlanExecutor.jav
+a:130)
+	at org.gradle.executio
+n.taskgraph.DefaultTask
+PlanExecutor$TaskExecut
+orWorker.execute(Defaul
+tTaskPlanExecutor.java:
+201)
+	at org.gradle.executio
+n.taskgraph.DefaultTask
+PlanExecutor$TaskExecut
+orWorker.executeWithTas
+k(DefaultTaskPlanExecut
+or.java:192)
+	at org.gradle.executio
+n.taskgraph.DefaultTask
+PlanExecutor$TaskExecut
+orWorker.run(DefaultTas
+kPlanExecutor.java:130)
+	at org.gradle.internal
+.concurrent.ExecutorPol
+icy$CatchAndRecordFailu
+res.onExecute(ExecutorP
+olicy.java:63)
+	at org.gradle.internal
+.concurrent.ManagedExec
+utorImpl$1.run(ManagedE
+xecutorImpl.java:46)
+	at org.gradle.internal
+.concurrent.ThreadFacto
+ryImpl$ManagedThreadRun
+nable.run(ThreadFactory
+Impl.java:55)
+Caused by: org.gradle.a
+pi.internal.tasks.compi
+le.CompilationFailedExc
+eption: Compilation 
+failed; see the 
+compiler error output 
+for details.
+	at org.gradle.api.inte
+rnal.tasks.compile.JdkJ
+avaCompiler.execute(Jdk
+JavaCompiler.java:52)
+	at org.gradle.api.inte
+rnal.tasks.compile.JdkJ
+avaCompiler.execute(Jdk
+JavaCompiler.java:36)
+	at org.gradle.api.inte
+rnal.tasks.compile.daem
+on.AbstractDaemonCompil
+er$CompilerCallable.cal
+l(AbstractDaemonCompile
+r.java:88)
+	at org.gradle.api.inte
+rnal.tasks.compile.daem
+on.AbstractDaemonCompil
+er$CompilerCallable.cal
+l(AbstractDaemonCompile
+r.java:76)
+	at org.gradle.workers.
+internal.DefaultWorkerS
+erver.execute(DefaultWo
+rkerServer.java:42)
+	at org.gradle.workers.
+internal.WorkerDaemonSe
+rver.execute(WorkerDaem
+onServer.java:46)
+	at org.gradle.workers.
+internal.WorkerDaemonSe
+rver.execute(WorkerDaem
+onServer.java:30)
+	at java.base/jdk.inter
+nal.reflect.NativeMetho
+dAccessorImpl.invoke0(N
+ative Method)
+	at java.base/jdk.inter
+nal.reflect.NativeMetho
+dAccessorImpl.invoke(Na
+tiveMethodAccessorImpl.
+java:62)
+	at java.base/jdk.inter
+nal.reflect.DelegatingM
+ethodAccessorImpl.invok
+e(DelegatingMethodAcces
+sorImpl.java:43)
+	at org.gradle.process.
+internal.worker.request
+.WorkerAction.run(Worke
+rAction.java:101)
+	at java.base/jdk.inter
+nal.reflect.NativeMetho
+dAccessorImpl.invoke0(N
+ative Method)
+	at java.base/jdk.inter
+nal.reflect.NativeMetho
+dAccessorImpl.invoke(Na
+tiveMethodAccessorImpl.
+java:62)
+	at java.base/jdk.inter
+nal.reflect.DelegatingM
+ethodAccessorImpl.invok
+e(DelegatingMethodAcces
+sorImpl.java:43)
+	at org.gradle.internal
+.dispatch.ReflectionDis
+patch.dispatch(Reflecti
+onDispatch.java:35)
+	at org.gradle.internal
+.dispatch.ReflectionDis
+patch.dispatch(Reflecti
+onDispatch.java:24)
+	at org.gradle.internal
+.remote.internal.hub.Me
+ssageHubBackedObjectCon
+nection$DispatchWrapper
+.dispatch(MessageHubBac
+kedObjectConnection.jav
+a:155)
+	at org.gradle.internal
+.remote.internal.hub.Me
+ssageHubBackedObjectCon
+nection$DispatchWrapper
+.dispatch(MessageHubBac
+kedObjectConnection.jav
+a:137)
+	at org.gradle.internal
+.remote.internal.hub.Me
+ssageHub$Handler.run(Me
+ssageHub.java:404)
+	... 3 more
+
+
+* Get more help at 
+https://help.gradle.org
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 5.0.
+See https://docs.gradle.org/4.8.1/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD FAILED in 27s
+6 actionable tasks: 4 executed, 2 up-to-date

@@ -30,6 +30,7 @@ public class GuiChangelogScreen extends GuiScreen {
 
     private final GuiScreen parent;
     private List<String> lines = new ArrayList<>();
+    private String rawChangelog = null;
     private String status = "Loading changelog from GitHub...";
     private int scrollOffset = 0;
     private boolean startedFetch = false;
@@ -48,7 +49,10 @@ public class GuiChangelogScreen extends GuiScreen {
         this.buttonList.add(new GuiButton(0, this.width / 2 - bw / 2, y, bw, bh, "Done"));
 
         // If we already have text, keep it; otherwise kick off fetch.
-        if (lines.isEmpty() && !startedFetch) {
+        // Re-wrap text if we have it, in case window was resized
+        if (rawChangelog != null) {
+            applyRawChangelog(rawChangelog);
+        } else if (!startedFetch) {
             startedFetch = true;
             fetchChangelogAsync();
         }
@@ -157,9 +161,10 @@ public class GuiChangelogScreen extends GuiScreen {
     }
 
     private void applyRawChangelog(String raw) {
+        this.rawChangelog = raw;
         this.status = null;
         this.lines.clear();
-        this.scrollOffset = 0;
+        // Don't reset scrollOffset here so the user stays where they were on resize
 
         if (raw == null || raw.trim().isEmpty()) {
             this.status = "No changelog available.";
@@ -243,13 +248,20 @@ public class GuiChangelogScreen extends GuiScreen {
             int visible = getVisibleLineCount();
             int start = Math.max(0, Math.min(scrollOffset, Math.max(0, lines.size() - visible)));
             int end = Math.min(lines.size(), start + visible + 2);
+            
+            // Scissor Test to prevent text from drawing outside the panel (e.g. during resize)
+            ScaledResolution sr = new ScaledResolution(this.mc);
+            int sf = sr.getScaleFactor();
+            // Scissor uses screen coordinates (bottom-left 0,0)
+            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+            GL11.glScissor(left * sf, (this.height - bottom) * sf, (right - left) * sf, (bottom - top) * sf);
+            
             for (int i = start; i < end; i++) {
-                if (y + lineH > bottom - 4) {
-                    break; // don't draw past panel
-                }
                 this.fontRendererObj.drawString(lines.get(i), left + 6, y, 0xDDDDDD);
                 y += lineH;
             }
+            
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
             // Scrollbar on the right side of the panel
             if (lines.size() > visible) {

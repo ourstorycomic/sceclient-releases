@@ -11,11 +11,10 @@ import org.lwjgl.opengl.*;
 
 public class SettingElementCheckbox extends SettingElement
 {
-    private int bgFade;
+    private final Animation hoverAnim = new Animation(0.0f, 0.2f);
     
     public SettingElementCheckbox(final int x, final int y, final int width, final int height, final Setting setting, final BiConsumer<Setting, SettingElement> consumer, final GuiScreen parent) {
         super(x, y, width, height, setting, consumer, parent);
-        this.bgFade = 50;
     }
     
     @Override
@@ -27,18 +26,18 @@ public class SettingElementCheckbox extends SettingElement
     
     @Override
     public void renderBackground(final float partialTicks) {
-        GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, Client.getMainColor(this.bgFade));
+        float deltaTime = 1.0f / Math.max(net.minecraft.client.Minecraft.getDebugFPS(), 1);
+        hoverAnim.setTarget(this.hovered ? 1.0f : 0.0f);
+        hoverAnim.update(deltaTime);
+        float hVal = hoverAnim.getValue();
+
+        int fade = (int)(50 + 100 * hVal);
+        GLRectUtils.drawRoundedRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, Client.getMainColor(fade));
         GLRectUtils.drawRoundedOutline(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, 2.0f, 2.0f, Client.getMainColor(255));
     }
     
     @Override
     public void update() {
-        if (this.hovered && this.bgFade + 10 < 150) {
-            this.bgFade += 10;
-        }
-        else if (!this.hovered && this.bgFade - 10 > 50) {
-            this.bgFade -= 10;
-        }
     }
     
     private void renderCheckmark(final float offset, final int color) {

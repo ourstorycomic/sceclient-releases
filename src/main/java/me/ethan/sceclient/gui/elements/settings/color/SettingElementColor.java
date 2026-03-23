@@ -21,6 +21,7 @@ public class SettingElementColor extends SettingElement
     public final HuePane huePane;
     private final ColorExpandCallback update;
     public boolean expanded;
+    private final Animation hoverAnim = new Animation(0.0f, 0.2f);
     
     public SettingElementColor(final int x, final int y, final int width, final int height, final int xOffset, final int yOffset, final Setting setting, final ColorExpandCallback update, final BiConsumer<Setting, SettingElement> consumer, final GuiScreen parent) {
         super(x, y, width, height, xOffset, yOffset, setting, consumer, parent);
@@ -71,7 +72,6 @@ public class SettingElementColor extends SettingElement
     
     @Override
     public boolean mouseClicked(final int mouseX, final int mouseY, final int mouseButton) {
-        // Check if any sub-pane consumed the click first
         boolean subPaneClicked = false;
         if (this.expanded) {
             subPaneClicked |= this.chroma.mouseClicked(mouseX, mouseY, mouseButton);
@@ -80,7 +80,6 @@ public class SettingElementColor extends SettingElement
             subPaneClicked |= this.alphaPane.mouseClicked(mouseX, mouseY, mouseButton);
             subPaneClicked |= this.huePane.mouseClicked(mouseX, mouseY, mouseButton);
         }
-        // Only toggle expanded if the click was NOT on a sub-pane
         if (!subPaneClicked && this.enabled && this.hovered) {
             this.expanded = !this.expanded;
             this.update.apply(this, this.expanded);
@@ -100,16 +99,22 @@ public class SettingElementColor extends SettingElement
     
     @Override
     public void renderBackground(final float partialTicks) {
+        float deltaTime = 1.0f / Math.max(net.minecraft.client.Minecraft.getDebugFPS(), 1);
+        hoverAnim.setTarget(this.hovered ? 1.0f : 0.0f);
+        hoverAnim.update(deltaTime);
+        float hVal = hoverAnim.getValue();
+
         int titleW = (int) Client.titleRenderer.getWidth(this.setting.getDescription());
         int startX = this.x + titleW + 15;
+        
         GLRectUtils.drawRoundedRect(startX, this.getY(), startX + 30, this.getY() + 10, 2.0f, this.setting.getColor());
-        GLRectUtils.drawRoundedOutline(startX, this.getY(), startX + 30, this.getY() + 10, 2.0f, 2.0f, new Color(255, 255, 255, 100).getRGB());
+        
+        int outlineAlpha = (int)(100 + 155 * hVal);
+        GLRectUtils.drawRoundedOutline(startX, this.getY(), startX + 30, this.getY() + 10, 2.0f, 1.0f + hVal, new Color(255, 255, 255, outlineAlpha).getRGB());
     }
     
     @Override
     public boolean hovered(final int mouseX, final int mouseY) {
-        // The swatch is rendered at (this.x + titleW + 15), not at getX(),
-        // so we must check hover against the actual swatch position.
         int titleW = (int) Client.titleRenderer.getWidth(this.setting.getDescription());
         int startX = this.x + titleW + 15;
         return this.hovered = (mouseX >= startX && mouseX <= startX + 30 && mouseY >= this.getY() && mouseY <= this.getY() + 10);

@@ -168,18 +168,21 @@ public class GuiUtils extends GLUtils
     }
     
     public static void drawArrow(int x, int y, int w, int h, boolean next, boolean enabled, boolean hov) {
+        drawArrow(x, y, w, h, next, enabled, hov ? 1.0f : 0.0f);
+    }
+
+    public static void drawArrow(int x, int y, int w, int h, boolean next, boolean enabled, float hVal) {
         int themeColor = me.ethan.sceclient.features.SettingsManager.INSTANCE.mainColor.getColor();
         int color;
         if (enabled) {
-            if (hov) color = 0xFFFFFFFF;
-            else color = themeColor;
+            color = getIntermediateColor(0xFFFFFFFF, themeColor, hVal);
         } else {
             color = 0x22FFFFFF;
         }
         
         GuiUtils.setGlColor(color);
         GlStateManager.disableTexture2D();
-        GL11.glLineWidth(2.0f);
+        GL11.glLineWidth(2.0f + 0.5f * hVal);
         GL11.glEnable(GL11.GL_LINE_SMOOTH);
         GL11.glBegin(GL11.GL_LINES);
         if (next) {

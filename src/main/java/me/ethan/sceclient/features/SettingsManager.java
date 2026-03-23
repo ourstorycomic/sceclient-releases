@@ -1,7 +1,11 @@
 package me.ethan.sceclient.features;
 
 import me.ethan.sceclient.utils.*;
+import net.minecraft.client.renderer.GlStateManager;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 public class SettingsManager extends Module
 {
@@ -69,6 +73,62 @@ public class SettingsManager extends Module
                 me.ethan.sceclient.music.MusicManager.INSTANCE.setVolume(s.getInt());
             }
         });
+    }
+
+    // --- Elo Notification Logic ---
+    private final List<EloNotification> notifications = new ArrayList<>();
+
+    public void addEloNotification(int change) {
+        if (!this.eloNotify.getBoolean()) return;
+        synchronized (notifications) {
+            notifications.add(new EloNotification(change));
+        }
+    }
+
+    public void renderEloNotifications(int screenWidth, int screenHeight) {
+        if (!this.eloNotify.getBoolean() || notifications.isEmpty()) return;
+
+        long now = System.currentTimeMillis();
+        synchronized (notifications) {
+            Iterator<EloNotification> it = notifications.iterator();
+            int index = 0;
+            while (it.hasNext()) {
+                EloNotification n = it.next();
+                long elapsed = now - n.startTime;
+
+                if (elapsed > 2000) {
+                    it.remove();
+                    continue;
+                }
+
+                float progress = elapsed / 2000f;
+                float floatDist = progress * 30f;
+                float opacity = progress < 0.2f ? progress * 5f : (progress > 0.8f ? (1f - progress) * 5f : 1f);
+                
+                int alpha = Math.max(4, (int)(opacity * 255)) << 24;
+                int color = (n.change > 0 ? 0x00FF00 : 0xFF0000) | alpha;
+                String text = (n.change > 0 ? "+" : "") + n.change + " ELO";
+
+                // Render at a fixed position: Top center, floating up
+                float x = screenWidth / 2f - net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.getStringWidth(text) / 2f;
+                float y = screenHeight / 4f - floatDist - (index * 12);
+
+                GlStateManager.pushMatrix();
+                net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(text, x, y, color);
+                GlStateManager.popMatrix();
+                index++;
+            }
+        }
+    }
+
+    private static class EloNotification {
+        final int change;
+        final long startTime;
+
+        EloNotification(int change) {
+            this.change = change;
+            this.startTime = System.currentTimeMillis();
+        }
     }
     
     static {

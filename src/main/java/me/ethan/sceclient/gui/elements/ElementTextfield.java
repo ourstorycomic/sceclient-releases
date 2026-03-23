@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ChatAllowedCharacters;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
+import me.ethan.sceclient.utils.Animation;
 
 import java.awt.*;
 
@@ -20,6 +21,8 @@ public class ElementTextfield extends Element
     private int selectionEnd;
     private final ResourceLocation SEARCH;
     private boolean showIcon = true;
+    private final Animation hoverAnim = new Animation(0.0f, 0.2f);
+    private final Animation focusAnim = new Animation(0.0f, 0.2f);
     
     public ElementTextfield(final int x, final int y, final int width, final int height, final String placeholder, final GuiScreen parent) {
         super(x, y, width, height, false, null, parent);
@@ -32,6 +35,14 @@ public class ElementTextfield extends Element
     
     @Override
     public void renderElement(final float partialTicks) {
+        float deltaTime = 1.0f / Math.max(net.minecraft.client.Minecraft.getDebugFPS(), 1);
+        hoverAnim.setTarget(this.enabled && this.hovered ? 1.0f : 0.0f);
+        focusAnim.setTarget(this.enabled && this.focused ? 1.0f : 0.0f);
+        hoverAnim.update(deltaTime);
+        focusAnim.update(deltaTime);
+        float hVal = hoverAnim.getValue();
+        float fVal = focusAnim.getValue();
+
         // Offset text if icon is hidden
         int textOffset = showIcon ? 20 : 6;
 
@@ -42,14 +53,16 @@ public class ElementTextfield extends Element
         if (showIcon) {
             GlStateManager.pushMatrix();
             GlStateManager.enableBlend();
-            GlStateManager.color(0.5f, 0.5f, 0.5f, 1.0f);
+            float iconBrightness = 0.5f + 0.3f * hVal + 0.2f * fVal;
+            GlStateManager.color(iconBrightness, iconBrightness, iconBrightness, 1.0f);
             this.mc.getTextureManager().bindTexture(this.SEARCH);
             final int b = 9;
             GuiUtils.drawModalRectWithCustomSizedTexture(this.getX() + 4, this.getY() + (this.height - b) / 2, 0.0f, 0.0f, b, b, (float)b, (float)b);
             GlStateManager.popMatrix();
             
             // Vertical line
-            GuiUtils.drawRect(this.getX() + 16, this.getY() + 3, this.getX() + 17, this.getY() + this.height - 3, new Color(255, 255, 255, 30).getRGB());
+            int lineAlpha = (int)(30 + 40 * fVal);
+            GuiUtils.drawRect(this.getX() + 16, this.getY() + 3, this.getX() + 17, this.getY() + this.height - 3, new Color(255, 255, 255, lineAlpha).getRGB());
         }
  
         // Selection highlight
@@ -77,7 +90,7 @@ public class ElementTextfield extends Element
             
             if (System.currentTimeMillis() % 1000 < 500) {
                 float cursorY = textY - 1.0f;
-                GLRectUtils.drawRect(this.getX() + tw + 20.0f, cursorY, this.getX() + tw + 20.5f, cursorY + 9.5f, Color.WHITE.getRGB());
+                GLRectUtils.drawRect(this.getX() + tw + textOffset, cursorY, this.getX() + tw + textOffset + 0.5f, cursorY + 9.5f, Color.WHITE.getRGB());
             }
         }
     }

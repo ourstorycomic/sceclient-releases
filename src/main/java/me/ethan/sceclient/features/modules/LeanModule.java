@@ -23,6 +23,7 @@ public class LeanModule extends Module {
     public final Setting keyRight;
     public final Setting maxRoll;    // Góc nghiêng tối đa (degrees)
     public final Setting moveOffset; // Khoảng cách nhân vật dịch chuyển ngang (blocks/s)
+    public final Setting physicalLean; // Bật/tắt dịch chuyển vật lý (có thể bị ban trên server)
     public final Setting leanSpeed;  // Tốc độ lean animation (cao = nhanh hơn)
 
     /** Roll angle hiện tại (degrees). Âm = trái, dương = phải. */
@@ -45,9 +46,11 @@ public class LeanModule extends Module {
                 .setDefault(new me.ethan.sceclient.utils.KeyBinding(Keyboard.KEY_E));
         this.maxRoll    = new Setting(this, "Max Roll")
                 .setDefault(14f).setRange(2f, 30f, 1f);
-        this.moveOffset = new Setting(this, "Move Offset")
-                .setDefault(0.4f).setRange(0f, 1.5f, 0.05f);
-        this.leanSpeed  = new Setting(this, "Lean Speed")
+        this.moveOffset   = new Setting(this, "Move Offset")
+                .setDefault(0.0f).setRange(0f, 1.5f, 0.05f);
+        this.physicalLean = new Setting(this, "Physical Lean")
+                .setDefault(false);
+        this.leanSpeed    = new Setting(this, "Lean Speed")
                 .setDefault(12f).setRange(3f, 30f, 1f);
 
         LeanModule.INSTANCE = this;
@@ -97,7 +100,7 @@ public class LeanModule extends Module {
         }
 
         float offset = moveOffset.getFloat();
-        if (offset > 0f && hasOrigin) {
+        if (offset > 0f && physicalLean.getBoolean() && hasOrigin) {
             // Vector sang phải theo hướng nhìn của player
             float yawRad = (float) Math.toRadians(mc.thePlayer.rotationYaw);
             double rightX = -Math.cos(yawRad);

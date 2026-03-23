@@ -1,0 +1,305 @@
+﻿
+> Configure project :
+WARNING: You are using an unsupported version of ForgeGradle.
+Please consider upgrading to ForgeGradle 5 and helping in the efforts to get old versions working on the modern toolchain.
+See https://gist.github.com/TheCurle/fe7ad3ede188cbdd15c235cc75d52d4a for more info on contributing.
+
+> Task :deobfCompileDummyTask
+> Task :deobfProvidedDummyTask
+> Task :getVersionJson
+> Task :downloadClient SKIPPED
+> Task :extractDependencyATs SKIPPED
+> Task :extractMcpData SKIPPED
+> Task :extractMcpMappings SKIPPED
+> Task :genSrgs SKIPPED
+> Task :deobfMcMCP SKIPPED
+> Task :sourceApiJava UP-TO-DATE
+> Task :compileApiJava NO-SOURCE
+> Task :processApiResources NO-SOURCE
+> Task :apiClasses UP-TO-DATE
+> Task :sourceMainJava UP-TO-DATE
+
+> Task :compileJava
+Potential refmap conflict. Duplicate refmap name mixins.sceclient.refmap.json specified for sourceSet main, already defined for sourceSet main
+.\gradlew.bat : Note: 
+SpongePowered MIXIN 
+Annotation Processor 
+Version=0.7.11
+At line:1 char:1
++ .\gradlew.bat 
+compileJava > 
+build_error_v3.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (Note: SpongeP   
+ ow... Version=0.7.    
+11:String) [], Rem    
+oteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+Note: 
+ObfuscationServiceMCP 
+supports type: "searge"
+Note: 
+ObfuscationServiceMCP 
+supports type: "notch"
+Note: Loading searge 
+mappings from C:\Users\
+PHUONG\.gradle\caches\m
+inecraft\de\oceanlabs\m
+cp\mcp_stable\22\srgs\m
+cp-srg.srg
+Note: Loading notch 
+mappings from C:\Users\
+PHUONG\.gradle\caches\m
+inecraft\de\oceanlabs\m
+cp\mcp_stable\22\srgs\m
+cp-notch.srg
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\network\MixinPacketThr
+eadUtil.java:21: 
+warning: Unable to 
+determine signature 
+for @Inject target 
+method
+    @Inject(method = 
+"checkThread", at = 
+@At("HEAD"), 
+cancellable = true)
+    ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+endererLivingEntity.jav
+a:21: warning: Cannot 
+find method mapping 
+for 
+@At(INVOKE.<target>) 'L
+java/nio/FloatBuffer;pu
+t(F)Ljava/nio/FloatBuff
+er;'
+    @ModifyArg(method 
+= { "setBrightness" }, 
+at = @At(value = 
+"INVOKE", target = "Lja
+va/nio/FloatBuffer;put(
+F)Ljava/nio/FloatBuffer
+;", ordinal = 0))
+    ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+endererLivingEntity.jav
+a:28: warning: Cannot 
+find method mapping 
+for 
+@At(INVOKE.<target>) 'L
+java/nio/FloatBuffer;pu
+t(F)Ljava/nio/FloatBuff
+er;'
+    @ModifyArg(method 
+= { "setBrightness" }, 
+at = @At(value = 
+"INVOKE", target = "Lja
+va/nio/FloatBuffer;put(
+F)Ljava/nio/FloatBuffer
+;", ordinal = 1))
+    ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+endererLivingEntity.jav
+a:33: warning: Cannot 
+find method mapping 
+for 
+@At(INVOKE.<target>) 'L
+java/nio/FloatBuffer;pu
+t(F)Ljava/nio/FloatBuff
+er;'
+    @ModifyArg(method 
+= { "setBrightness" }, 
+at = @At(value = 
+"INVOKE", target = "Lja
+va/nio/FloatBuffer;put(
+F)Ljava/nio/FloatBuffer
+;", ordinal = 2))
+    ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+endererLivingEntity.jav
+a:38: warning: Cannot 
+find method mapping 
+for 
+@At(INVOKE.<target>) 'L
+java/nio/FloatBuffer;pu
+t(F)Ljava/nio/FloatBuff
+er;'
+    @ModifyArg(method 
+= { "setBrightness" }, 
+at = @At(value = 
+"INVOKE", target = "Lja
+va/nio/FloatBuffer;put(
+F)Ljava/nio/FloatBuffer
+;", ordinal = 3))
+    ^
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\gui\MixinGuiButtonLang
+uage.java:26: warning: 
+@Overwrite is missing 
+an @reason tag
+    public void 
+drawButton(Minecraft 
+mc, int mouseX, int 
+mouseY) {
+                ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\gui\MixinGuiIngame.jav
+a:117: warning: 
+PROTECTED @Overwrite 
+method will upgrade 
+visibility of PRIVATE 
+method in net.minecraft
+.client.gui.GuiIngame
+    @Overwrite
+    ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\gui\MixinGuiIngame.jav
+a:118: warning: 
+@Overwrite is missing 
+an @reason tag
+    protected void rend
+erScoreboard(ScoreObjec
+tive objective, 
+ScaledResolution 
+scaledRes) {
+                   ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:16
+3: warning: @Overwrite 
+is missing an @reason 
+tag
+    private void 
+setWindowIcon() {
+                 ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\MixinMinecraft.java:22
+3: warning: @Overwrite 
+is missing javadoc 
+comment
+    public int 
+getLimitFramerate() {
+               ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\renderer\entity\MixinR
+ender.java:36: 
+warning: @Overwrite is 
+missing an @reason tag
+    protected void rend
+erLivingLabel(final T 
+entityIn, final String 
+str, final double x, 
+final double y, final 
+double z, final int 
+maxDistance) {
+                   ^
+D:\SCEClient\build\sour
+ces\main\java\me\ethan\
+sceclient\mixins\client
+\resources\MixinAbstrac
+tResourcePack.java:18: 
+warning: @Overwrite is 
+missing an @reason tag
+    public 
+BufferedImage 
+getPackImage() throws 
+IOException {
+                       
+  ^
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing searge 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-srg.srg
+Note: Writing notch 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-notch.srg
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing searge 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-srg.srg
+Note: Writing notch 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-notch.srg
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing searge 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-srg.srg
+Note: Writing notch 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-notch.srg
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing refmap 
+to D:\SCEClient\build\t
+mp\compileJava\compileJ
+ava-refmap.json
+Note: Writing searge 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-srg.srg
+Note: Writing notch 
+output SRGs to D:\SCECl
+ient\build\tmp\compileJ
+ava\mcp-notch.srg

@@ -1,11 +1,11 @@
 package me.ethan.sceclient.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
+import me.ethan.sceclient.utils.Animation;
 
 /**
  * Button that displays a full-size texture and only text.
@@ -14,9 +14,9 @@ import net.minecraft.util.ResourceLocation;
 public class GuiImageButton extends GuiButton {
     private final ResourceLocation texture;
 
-    // Animation State
-    private float currentScale = 1.0f;
-    private float hoverAlpha = 0.0f;
+    // Animation States
+    private final Animation scaleAnimation = new Animation(1.0f, 0.2f);
+    private final Animation hoverAlphaAnimation = new Animation(0.0f, 0.2f);
 
     public GuiImageButton(int id, int x, int y, int w, int h,
                           String text, ResourceLocation tex) {
@@ -24,28 +24,24 @@ public class GuiImageButton extends GuiButton {
         this.texture = tex;
     }
 
-    /**
-     * Linear Interpolation utility.
-     */
-    private float lerp(float start, float end, float factor) {
-        return start + (end - start) * factor;
-    }
-
     @Override
     public void drawButton(Minecraft mc, int mouseX, int mouseY) {
         if (!this.visible) return;
 
+        float deltaTime = 1.0f / Math.max(Minecraft.getDebugFPS(), 1);
         this.hovered = mouseX >= this.xPosition && mouseY >= this.yPosition
                 && mouseX < this.xPosition + this.width
                 && mouseY < this.yPosition + this.height;
 
-        // 1. Animation Logic (Lerp)
-        // Reduced scale slightly for a tighter, more tactical feel
-        float targetScale = this.hovered ? 1.02f : 1.0f;
-        this.currentScale = lerp(this.currentScale, targetScale, 0.2f);
+        // 1. Animation Logic
+        scaleAnimation.setTarget(this.enabled && this.hovered ? 1.02f : 1.0f);
+        hoverAlphaAnimation.setTarget(this.enabled && this.hovered ? 255.0f : 0.0f);
+        
+        scaleAnimation.update(deltaTime);
+        hoverAlphaAnimation.update(deltaTime);
 
-        float targetAlpha = this.hovered ? 255.0f : 0.0f;
-        this.hoverAlpha = lerp(this.hoverAlpha, targetAlpha, 0.2f);
+        float currentScale = scaleAnimation.getValue();
+        float hoverAlpha = hoverAlphaAnimation.getValue();
 
         // Center point for scaling matrix
         int cx = this.xPosition + this.width / 2;
@@ -53,7 +49,7 @@ public class GuiImageButton extends GuiButton {
 
         GlStateManager.pushMatrix();
         GlStateManager.translate(cx, cy, 0);
-        GlStateManager.scale(this.currentScale, this.currentScale, 1.0f);
+        GlStateManager.scale(currentScale, currentScale, 1.0f);
         GlStateManager.translate(-cx, -cy, 0);
 
         // 2. Render Image
@@ -81,26 +77,24 @@ public class GuiImageButton extends GuiButton {
                 0x00000000, 0xDD000000);
 
         // 4. Typography (Fixed Position)
-        int textColor = this.hovered ? 0xFFFFFFFF : 0xFFCCCCCC;
+        // Interpolate text color from 0xCCCCCC to 0xFFFFFF based on hover animation
+        int textGrey = (int)(204 + (51 * (hoverAlpha / 255.0f)));
+        int textColor = (255 << 24) | (textGrey << 16) | (textGrey << 8) | textGrey;
         
-        // Exactly 8px from left, 8px from bottom (accounting for font height)
         int textX = this.xPosition + 8;
         int textY = this.yPosition + this.height - 8 - (int)me.ethan.sceclient.Client.menuTitleRenderer.getHeight(this.displayString);
         
         me.ethan.sceclient.Client.menuTitleRenderer.drawString(this.displayString, textX, textY, textColor);
 
-        // 5. Smooth Outline (Alpha Lerp)
-        if (this.hoverAlpha > 1.0f) {
-            int alpha = (int) this.hoverAlpha;
+        // 5. Smooth Outline (Alpha Animation)
+        if (hoverAlpha > 1.0f) {
+            int alpha = (int) hoverAlpha;
             int color = (alpha << 24) | 0xFFFFFF;
             
-            // Top
+            // Draw a slightly thicker outline if hovered
             drawRect(this.xPosition, this.yPosition, this.xPosition + this.width, this.yPosition + 1, color);
-            // Bottom
             drawRect(this.xPosition, this.yPosition + this.height - 1, this.xPosition + this.width, this.yPosition + this.height, color);
-            // Left
             drawRect(this.xPosition, this.yPosition, this.xPosition + 1, this.yPosition + this.height, color);
-            // Right
             drawRect(this.xPosition + this.width - 1, this.yPosition, this.xPosition + this.width, this.yPosition + this.height, color);
         }
 

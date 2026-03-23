@@ -4,6 +4,7 @@ import me.ethan.sceclient.cosmetics.CosmeticManager;
 import me.ethan.sceclient.gui.settings.GuiSceBase;
 import me.ethan.sceclient.gui.utils.GLRectUtils;
 import me.ethan.sceclient.gui.GuiScrolling;
+import me.ethan.sceclient.utils.Animation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.renderer.GlStateManager;
@@ -11,25 +12,28 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.MathHelper;
-import org.lwjgl.input.Mouse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.awt.Color;
 
 public class GuiCosmetics extends GuiSceBase {
+    private final Animation[] headerAnims = new Animation[5];
+    private final Map<CosmeticManager.Cosmetic, Animation> itemAnims = new ConcurrentHashMap<>();
 
     public GuiCosmetics(net.minecraft.client.gui.GuiScreen parent) { 
         super(parent); 
-        this.currentTab = 3; // COSMETICS tab
+        this.currentTab = 3;
+        for (int i = 0; i < 5; i++) {
+            headerAnims[i] = new Animation(0.0f, 0.2f);
+        }
     }
     public GuiCosmetics() { this(null); }
 
-    // Accordion state
     private boolean[] expanded = {true, false, false, false, false};
-    
-    // Tracks which element type was clicked last (for determining back view)
-    private int lastClickedType = -1; // 3 = backpack (needs back view)
+    private int lastClickedType = -1;
 
     @Override
     protected void initContent() {
@@ -40,7 +44,6 @@ public class GuiCosmetics extends GuiSceBase {
 
     @Override
     protected void drawStatic(int mouseX, int mouseY, float partialTicks) {
-        // Title area consistent with Settings & Modules
         me.ethan.sceclient.Client.titleRenderer2.drawString("COSMETICS", 
                 this.contentStartX + 20, this.contentStartY + 5, new Color(200, 200, 200, 255).getRGB());
         me.ethan.sceclient.gui.utils.GuiUtils.drawRect(this.contentStartX + 10, this.contentStartY + 19, this.contentStartX + this.contentWidth - 10, this.contentStartY + 20, new Color(255, 255, 255, 30).getRGB());
@@ -48,12 +51,13 @@ public class GuiCosmetics extends GuiSceBase {
 
     @Override
     protected void drawContent(int mouseX, int mouseY, float partialTicks) {
+        float deltaTime = 1.0f / Math.max(Minecraft.getDebugFPS(), 1);
         int listWidth = this.contentWidth / 2 - 10;
         int previewWidth = this.contentWidth / 2;
         int listX = this.contentStartX;
         int previewX = this.contentStartX + listWidth + 10;
         
-        // --- 1. Draw Player Preview (Right Side) ---
+        // --- 1. Draw Player Preview ---
         int prYOffset = 25;
         GLRectUtils.drawRoundedRect(previewX, this.contentStartY + prYOffset, previewX + previewWidth, this.contentStartY + this.contentHeight, 5f, new Color(0, 0, 0, 40).getRGB());
         
@@ -62,7 +66,7 @@ public class GuiCosmetics extends GuiSceBase {
             int playerY = this.contentStartY + this.contentHeight - 30;
             int scale = Math.min(100, this.contentHeight / 3);
             
-            boolean showBack = (lastClickedType == 3) && CosmeticManager.INSTANCE.selectedBackpack != null && CosmeticManager.INSTANCE.selectedBackpack.model != null;
+            boolean showBack = (lastClickedType == 3) && CosmeticManager.INSTANCE.selectedBackpack != null;
             
             if (showBack) {
                 GlStateManager.color(1f, 1f, 1f, 1f);
@@ -112,23 +116,28 @@ public class GuiCosmetics extends GuiSceBase {
 
             CosmeticManager.Cosmetic selected = selecteds[g];
             
-            // Draw Group Header
+            // Header Hover Animation
             boolean hHov = mouseX >= listX && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 24;
+            headerAnims[g].setTarget(hHov ? 1.0f : 0.0f);
+            headerAnims[g].update(deltaTime);
+            float hVal = headerAnims[g].getValue();
+
             if (currY + 24 > this.contentStartY + 25 && currY < this.contentStartY + this.contentHeight) {
-                GLRectUtils.drawRoundedRect(listX, currY, listX + listWidth, currY + 24, 4f, hHov ? new Color(255, 255, 255, 30).getRGB() : new Color(255, 255, 255, 15).getRGB());
+                int bgAlpha = (int)(15 + 15 * hVal);
+                GLRectUtils.drawRoundedRect(listX, currY, listX + listWidth, currY + 24, 4f, new Color(255, 255, 255, bgAlpha).getRGB());
                 this.mc.fontRendererObj.drawStringWithShadow("\u00A7l" + titles[g].toUpperCase(), listX + 8, currY + 8, Color.WHITE.getRGB());
                 this.mc.fontRendererObj.drawStringWithShadow(expanded[g] ? "-" : "+", listX + listWidth - 14, currY + 8, Color.CYAN.getRGB());
             }
             currY += 26;
             
-            // Draw Items in Group
             if (expanded[g] || !searchTxt.isEmpty()) {
                 for (int i = 0; i < filteredList.size(); i++) {
                     CosmeticManager.Cosmetic c = filteredList.get(i);
                     boolean sHov = mouseX >= listX + 10 && mouseX < listX + listWidth && mouseY >= currY && mouseY < currY + 18;
                     boolean sSel = (c == selected);
+                    
                     if (currY + 18 > this.contentStartY + 25 && currY < this.contentStartY + this.contentHeight) {
-                        drawCosmeticItem(listX + 10, currY, listWidth - 10, 18, c.name, sSel, sHov);
+                        drawCosmeticItem(listX + 10, currY, listWidth - 10, 18, c, sSel, sHov, deltaTime);
                     }
                     currY += 20;
                 }
@@ -136,22 +145,28 @@ public class GuiCosmetics extends GuiSceBase {
             }
         }
         
-        // Update total height for scroll
         if (this.scroll instanceof Scroll) {
             ((Scroll)this.scroll).setTotalContentHeight(currY - startY + 20);
         }
     }
     
-    private void drawCosmeticItem(int x, int y, int w, int h, String name, boolean selected, boolean hovered) {
+    private void drawCosmeticItem(int x, int y, int w, int h, CosmeticManager.Cosmetic c, boolean selected, boolean hovered, float deltaTime) {
+        Animation anim = itemAnims.computeIfAbsent(c, k -> new Animation(0.0f, 0.2f));
+        anim.setTarget(hovered ? 1.0f : 0.0f);
+        anim.update(deltaTime);
+        float hVal = anim.getValue();
+
         if (selected) {
             GLRectUtils.drawRoundedRect(x, y, x + w, y + h, 2f, new Color(0, 190, 210, 80).getRGB());
             GLRectUtils.drawRoundedOutline(x, y, x + w, y + h, 2f, 1f, new Color(0, 230, 255).getRGB());
-        } else if (hovered) {
-            GLRectUtils.drawRoundedRect(x, y, x + w, y + h, 2f, new Color(255, 255, 255, 40).getRGB());
         } else {
-            GLRectUtils.drawRoundedRect(x, y, x + w, y + h, 2f, new Color(255, 255, 255, 10).getRGB());
+            int bgAlpha = (int)(10 + 30 * hVal);
+            GLRectUtils.drawRoundedRect(x, y, x + w, y + h, 2f, new Color(255, 255, 255, bgAlpha).getRGB());
         }
-        this.mc.fontRendererObj.drawString(name, x + 6, y + 5, selected ? Color.WHITE.getRGB() : new Color(200, 200, 200).getRGB());
+        
+        int greyVal = (int)(200 + 55 * hVal);
+        int col = selected ? Color.WHITE.getRGB() : (255 << 24) | (greyVal << 16) | (greyVal << 8) | greyVal;
+        this.mc.fontRendererObj.drawString(c.name, x + 6, y + 5, col);
     }
 
     @Override
@@ -210,11 +225,6 @@ public class GuiCosmetics extends GuiSceBase {
             me.ethan.sceclient.features.tacticalkill.TacticalKillManager.INSTANCE.updateFromSelection();
         }
         CosmeticManager.INSTANCE.onCosmeticsChanged();
-    }
-    
-    @Override
-    public void handleMouseInput() throws IOException {
-        super.handleMouseInput();
     }
 
     @Override
