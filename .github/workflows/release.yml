@@ -105,6 +105,9 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }} (build ${{ steps.version.outputs.GRADLE_VER }})
 
+          ### 🐛 CI Build Fix (v1.9.14)
+          - **Case-Sensitivity Fix:** Resolved a case-sensitivity issue in `MixinNetHandlerPlayClient` filename that caused build failures on Linux/GitHub Actions runners.
+
           ### 🎨 UI & UX Improvements (v1.9.13)
           - **Module Cleanup:** Completely removed `NightVisionModule` to further enhance client legitimacy and compliance.
           - **Icon Update:** Updated `Bedwars Shop Highlight` with a new, dedicated icon.

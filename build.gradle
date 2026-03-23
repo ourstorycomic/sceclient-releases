@@ -22,7 +22,7 @@ apply plugin: 'org.spongepowered.mixin'
 apply plugin: 'java'
 
 // Local default; CI passes -PreleaseVersion=1.9.x from the git tag so MANIFEST matches the release.
-version = "1.9.13"
+version = "1.9.14"
 if (project.hasProperty('releaseVersion')) {
     def rv = project.property('releaseVersion').toString().trim()
     if (rv.startsWith('v') || rv.startsWith('V')) {
