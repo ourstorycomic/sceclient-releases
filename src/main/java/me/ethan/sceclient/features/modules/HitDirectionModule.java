@@ -83,7 +83,7 @@ public class HitDirectionModule extends Module {
 
     /**
      * Render the indicator if we are still within the configured duration.
-     * Injected from MixinGuiIngame the same way that NightVisionModule is.
+     * Injected from MixinGuiIngame.
      */
     public void onRenderOverlay(float partialTicks) {
         if (!ModuleConfig.INSTANCE.isEnabled(this)) return;

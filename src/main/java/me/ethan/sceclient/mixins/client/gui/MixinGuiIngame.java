@@ -60,12 +60,6 @@ public class MixinGuiIngame extends Gui {
     }
 
     @Inject(method = "renderGameOverlay", at = @At("RETURN"))
-    private void onNightVision(float partialTicks, CallbackInfo ci) {
-        if (NightVisionModule.INSTANCE == null) return;
-        NightVisionModule.INSTANCE.onRenderOverlay(partialTicks);
-    }
-
-    @Inject(method = "renderGameOverlay", at = @At("RETURN"))
     private void renderWeaponWheel(float partialTicks, CallbackInfo ci) {
         if (WeaponWheelModule.INSTANCE == null) return;
         if (!ModuleConfig.INSTANCE.isEnabled(WeaponWheelModule.INSTANCE)) return;

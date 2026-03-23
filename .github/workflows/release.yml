@@ -105,6 +105,11 @@ jobs:
         body: |
           ## SCE Client ${{ steps.artifact.outputs.VERSION }} (build ${{ steps.version.outputs.GRADLE_VER }})
 
+          ### 🎨 UI & UX Improvements (v1.9.13)
+          - **Module Cleanup:** Completely removed `NightVisionModule` to further enhance client legitimacy and compliance.
+          - **Icon Update:** Updated `Bedwars Shop Highlight` with a new, dedicated icon.
+          - **UI Polish:** Resolved minor syntax and rendering issues in `HitDirectionModule` for smoother visuals.
+
           ### 🎨 UI & UX Improvements (v1.9.12)
           - **Square Logo Everywhere:** Fixed the SCEClient logo aspect ratio across all interfaces (Main Menu, Multiplayer, Options, etc.). No more stretched logos.
           - **Dynamic Changelog:** Improved the changelog screen with automatic text wrapping and scissor-testing for a cleaner look.
