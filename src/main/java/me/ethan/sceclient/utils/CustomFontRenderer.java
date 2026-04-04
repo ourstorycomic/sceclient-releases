@@ -209,9 +209,13 @@ public class CustomFontRenderer
         return this.drawString(text, x, (float)y, color);
     }
     
-    public int drawString(final String text, float x, float y, final int color) {
+    public int drawString(final String text, float x, float y, int color) {
         if (text == null) {
             return 0;
+        }
+
+        if ((color & 0xFC000000) == 0) {
+            color |= 0xFF000000;
         }
 
         int drawColor = color;
