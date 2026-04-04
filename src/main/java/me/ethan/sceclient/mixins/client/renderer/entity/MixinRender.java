@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.vertex.*;
 import net.minecraft.client.renderer.*;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
-import net.minecraft.client.entity.*;
 import me.ethan.sceclient.utils.*;
 import me.ethan.sceclient.config.ModuleConfig;
 import me.ethan.sceclient.features.modules.*;
@@ -18,6 +17,7 @@ import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.client.*;
 import org.spongepowered.asm.mixin.injection.*;
+import net.minecraft.client.entity.EntityPlayerSP;
 
 @Mixin({ Render.class })
 public abstract class MixinRender<T extends Entity>
@@ -105,6 +105,7 @@ public abstract class MixinRender<T extends Entity>
         }
     }
     
+
     @Inject(method = { "doRender" }, at = { @At("TAIL") })
     private void doRender(final T entity, final double x, final double y, final double z, final float entityYaw, final float partialTicks, final CallbackInfo ci) {
         if (SettingsManager.INSTANCE.showName.getBoolean() && entity instanceof EntityPlayerSP) {

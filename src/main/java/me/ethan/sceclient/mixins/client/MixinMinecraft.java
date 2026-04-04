@@ -1,5 +1,7 @@
 package me.ethan.sceclient.mixins.client;
 
+import me.ethan.sceclient.interfaces.client.IMixinMinecraft;
+
 import net.minecraft.client.*;
 import net.minecraft.client.resources.*;
 import net.minecraft.util.Util;
@@ -18,6 +20,7 @@ import me.ethan.sceclient.features.modules.BowZoomModule;
 import org.lwjgl.input.*;
 import net.minecraft.client.gui.*;
 import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.gen.Accessor;
 import me.ethan.sceclient.features.*;
 import org.lwjgl.opengl.*;
 import org.lwjgl.*;
@@ -31,7 +34,7 @@ import javax.imageio.ImageIO;
 import org.spongepowered.asm.mixin.*;
 
 @Mixin({ Minecraft.class })
-public abstract class MixinMinecraft
+public abstract class MixinMinecraft implements IMixinMinecraft
 {
     // previously we stored a cached world here; moved to a normal helper class
     // (MenuWorldHolder) because mixins forbid non-private static members.
@@ -88,6 +91,9 @@ public abstract class MixinMinecraft
 
         if (ItemPhysicsModule.INSTANCE != null) {
             ItemPhysicsModule.INSTANCE.onUpdate();
+        }
+        if (me.ethan.sceclient.features.modules.PracticeModule.INSTANCE != null) {
+            me.ethan.sceclient.features.modules.PracticeModule.INSTANCE.onTick();
         }
     }
 
@@ -201,4 +207,14 @@ public abstract class MixinMinecraft
     public int getLimitFramerate() {
         return (Minecraft.getMinecraft().theWorld == null && Minecraft.getMinecraft().currentScreen != null) ? 60 : Minecraft.getMinecraft().gameSettings.limitFramerate;
     }
+    @Inject(method = "loadWorld(Lnet/minecraft/client/multiplayer/WorldClient;)V", at = @At("HEAD"))
+    private void onLoadWorld(net.minecraft.client.multiplayer.WorldClient worldClientIn, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        // World loading logic - practice module removed
+    }
+
+    @Accessor("myNetworkManager")
+    public abstract void setMyNetworkManager(net.minecraft.network.NetworkManager nm);
+    
+    @Accessor("myNetworkManager")
+    public abstract net.minecraft.network.NetworkManager getMyNetworkManager();
 }

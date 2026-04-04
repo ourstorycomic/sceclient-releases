@@ -18,7 +18,6 @@ import me.ethan.sceclient.gui.GuiMusicPlayer;
 import me.ethan.sceclient.config.*;
 import me.ethan.sceclient.features.modules.utils.*;
 import me.ethan.sceclient.utils.*;
-import me.ethan.sceclient.utils.MotionBlurShader;
 import me.ethan.sceclient.features.*;
 import me.ethan.sceclient.gui.utils.*;
 import java.util.regex.*;
@@ -85,17 +84,17 @@ public class Client
     }
     
     public void onPostInit() {
-        // General GUI fonts (Lato)
-        Client.titleRenderer = new CustomFontRenderer("Lato Bold", 12.0f);
-        Client.titleRenderer2 = new CustomFontRenderer("Lato Light", 12.0f);
-        Client.textRenderer = new CustomFontRenderer("Lato Light", 10.0f);
+        // General GUI fonts (Roboto)
+        Client.titleRenderer = new CustomFontRenderer("Roboto Bold", 12.0f);
+        Client.titleRenderer2 = new CustomFontRenderer("Roboto Light", 12.0f);
+        Client.textRenderer = new CustomFontRenderer("Roboto Light", 10.0f);
 
         // Main Menu specific fonts (Jovanny)
         Client.menuTitleRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender-Bold", 10.0f);
         Client.menuTextRenderer = new CustomFontRenderer("Jovanny Lemonad - Bender", 9.0f);
         
         // Global beautiful font
-        Client.globalRenderer = new CustomFontRenderer("Lato-Regular", 9.0f);
+        Client.globalRenderer = new CustomFontRenderer("Roboto-Regular", 9.0f);
         
         // kick off update checker as soon as possible (before menu)
         startUpdateChecker();

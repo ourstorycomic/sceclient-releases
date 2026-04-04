@@ -1,40 +1,72 @@
 package me.ethan.sceclient.mixins.client.gui;
 
+import me.ethan.sceclient.features.practice.PracticeModeType;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 import org.spongepowered.asm.mixin.injection.*;
 import net.minecraft.client.gui.*;
-import me.ethan.sceclient.gui.GuiCustomMultiplayer;
-import me.ethan.sceclient.utils.*;
+import me.ethan.sceclient.features.modules.PracticeModule;
+import me.ethan.sceclient.utils.WatermarkRenderer;
 
 @Mixin(GuiIngameMenu.class)
 public class MixinGuiIngameMenu extends net.minecraft.client.gui.GuiScreen {
+    private static final int BTN_PRACTICE_BRIDGE = 501;
+    private static final int BTN_PRACTICE_BLOCK_IN = 502;
+    private static final int BTN_PRACTICE_PVP = 503;
+    private static final int BTN_PRACTICE_CLUTCH = 504;
+
     @Inject(method = "initGui", at = @At("TAIL"))
     private void initGui(CallbackInfo ci) {
-        this.buttonList.add(new GuiButton(-1, this.width / 2 - 100, this.height / 4 + 56, 200, 20, "Serverlist"));
+        if (this.mc == null || this.mc.theWorld == null || this.mc.isIntegratedServerRunning()) {
+            return;
+        }
+
+        int leftX = this.width / 2 - 100;
+        int rightX = this.width / 2 + 2;
+        int row1Y = this.height / 4 + 128;
+        int row2Y = this.height / 4 + 152;
+
+        this.buttonList.add(new GuiButton(BTN_PRACTICE_BRIDGE, leftX, row1Y, 98, 20, "Practice Bridge"));
+        this.buttonList.add(new GuiButton(BTN_PRACTICE_BLOCK_IN, rightX, row1Y, 98, 20, "Practice Block-In"));
+        this.buttonList.add(new GuiButton(BTN_PRACTICE_PVP, leftX, row2Y, 98, 20, "Practice PvP"));
+        this.buttonList.add(new GuiButton(BTN_PRACTICE_CLUTCH, rightX, row2Y, 98, 20, "Practice Clutch"));
     }
 
     @Inject(method = "actionPerformed", at = @At("HEAD"), cancellable = true)
     private void actionPerformed(GuiButton button, CallbackInfo ci) {
-        if (button.id == -1) {
-            this.mc.displayGuiScreen(new GuiCustomMultiplayer((net.minecraft.client.gui.GuiScreen) this));
-            ci.cancel();
-        } else if (button.id == 1) { // Disconnect button
-            if (!this.mc.isIntegratedServerRunning()) {
-                // Manually handle disconnect for servers to ensure redirection
-                button.enabled = false;
-                this.mc.theWorld.sendQuittingDisconnectingPacket();
-                this.mc.loadWorld(null);
-                
-                // Redirect to our custom multiplayer screen
-                this.mc.displayGuiScreen(new GuiCustomMultiplayer(new GuiMainMenu()));
-                ci.cancel();
-            }
+        PracticeModeType mode = getPracticeMode(button.id);
+
+        if (mode == null) {
+            return;
         }
+
+        PracticeModule module = PracticeModule.INSTANCE;
+
+        if (module != null && module.startPracticeFromMenu(mode)) {
+            this.mc.displayGuiScreen((GuiScreen)null);
+            this.mc.setIngameFocus();
+        }
+
+        ci.cancel();
     }
 
     @Inject(method = "drawScreen", at = @At("TAIL"))
     private void drawScreen(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
         WatermarkRenderer.render(this.width, this.height);
+    }
+
+    private PracticeModeType getPracticeMode(int buttonId) {
+        switch (buttonId) {
+            case BTN_PRACTICE_BRIDGE:
+                return PracticeModeType.BRIDGE;
+            case BTN_PRACTICE_BLOCK_IN:
+                return PracticeModeType.BLOCK_IN;
+            case BTN_PRACTICE_PVP:
+                return PracticeModeType.PVP;
+            case BTN_PRACTICE_CLUTCH:
+                return PracticeModeType.CLUTCH;
+            default:
+                return null;
+        }
     }
 }

@@ -1,5 +1,6 @@
 package me.ethan.sceclient.gui;
 
+import me.ethan.sceclient.features.modules.PracticeModule;
 import me.ethan.sceclient.gui.utils.TacticalBackgroundHelper;
 import me.ethan.sceclient.updater.UpdateChecker;
 import me.ethan.sceclient.utils.AccountStorage;
@@ -212,6 +213,10 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
     }
 
     private void joinServer(ServerData server) {
+        if (PracticeModule.INSTANCE != null && PracticeModule.INSTANCE.isPracticeActive()) {
+            PracticeModule.INSTANCE.stopPractice("Switching server.");
+        }
+
         if (this.mc.theWorld != null) {
             this.mc.theWorld.sendQuittingDisconnectingPacket();
             this.mc.loadWorld(null); // Rất quan trọng: Dọn sạch World cũ để tránh lỗi state/disconnect khi sang server mới

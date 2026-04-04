@@ -9,6 +9,9 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 import me.ethan.sceclient.gui.utils.*;
+import me.ethan.sceclient.features.modules.PracticeModule;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.client.entity.EntityPlayerSP;
 
 @Mixin({ RendererLivingEntity.class })
 public class MixinRendererLivingEntity
@@ -39,5 +42,14 @@ public class MixinRendererLivingEntity
     private float setAlpha(final float alphaIn) {
         return ModuleConfig.INSTANCE.isEnabled(OldAnimationsModule.INSTANCE) ? GuiUtils.rgbToGl(OldAnimationsModule.INSTANCE.hitColor.getColor() >> 24 & 0xFF) : alphaIn;
     }
-
+    @Inject(method = "doRender", at = @At("HEAD"), cancellable = true)
+    private void hidePlayersOnPractice(EntityLivingBase entity, double x, double y, double z, float entityYaw, float partialTicks, CallbackInfo ci) {
+        if (PracticeModule.INSTANCE != null && PracticeModule.INSTANCE.shouldHideRealPlayers()) {
+            if (entity instanceof EntityPlayer && !(entity instanceof EntityPlayerSP)) {
+                if (!PracticeModule.INSTANCE.isPracticeNPC(entity.getEntityId())) {
+                    ci.cancel();
+                }
+            }
+        }
+    }
 }

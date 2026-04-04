@@ -40,8 +40,9 @@ public class CustomFontRenderer
     public CustomFontRenderer(final String fontName, final float fontSize) {
         this.colorCodes = new int[32];
         
-        // 2. High-Res Generation: Load font at massive size (64px) for smoothness
-        float highResSize = 64.0f;
+        // 2. High-Res Generation: Load font at massive size (32px) for smoothness
+        // 32px is large enough for good anti-aliasing but small enough to fit all 8192 Unicode chars in a 4096x4096 texture!
+        float highResSize = 32.0f;
         this.drawScale = fontSize / highResSize;
         
         Font tempFont;
@@ -85,18 +86,21 @@ public class CustomFontRenderer
             } catch (Exception ignored) {}
         }
 
-        // legacy support for Lato
-        if (name.equalsIgnoreCase("lato hairline")) {
-            return this.getFontFromInput("/assets/minecraft/sceclient/fonts/Lato-Hairline.ttf");
+        // legacy support for Roboto
+        if (name.equalsIgnoreCase("roboto hairline") || name.equalsIgnoreCase("roboto light")) {
+            return this.getFontFromInput("/assets/minecraft/sceclient/fonts/Roboto-Light.ttf");
         }
-        if (name.equalsIgnoreCase("lato black")) {
-            return this.getFontFromInput("/assets/minecraft/sceclient/fonts/Lato-Black.ttf");
+        if (name.equalsIgnoreCase("roboto black")) {
+            return this.getFontFromInput("/assets/minecraft/sceclient/fonts/Roboto-Black.ttf");
         }
-        if (name.equalsIgnoreCase("lato bold")) {
-            return this.getFontFromInput("/assets/minecraft/sceclient/fonts/Lato-Bold.ttf");
+        if (name.equalsIgnoreCase("roboto bold")) {
+            return this.getFontFromInput("/assets/minecraft/sceclient/fonts/Roboto-Bold.ttf");
+        }
+        if (name.equalsIgnoreCase("roboto-regular") || name.equalsIgnoreCase("roboto regular") || name.equalsIgnoreCase("roboto")) {
+            return this.getFontFromInput("/assets/minecraft/sceclient/fonts/Roboto-Regular.ttf");
         }
         // default
-        return this.getFontFromInput("/assets/minecraft/sceclient/fonts/Lato-Light.ttf");
+        return this.getFontFromInput("/assets/minecraft/sceclient/fonts/Roboto-Regular.ttf");
     }
     
     private Font getFontFromInput(final String path) throws IOException, FontFormatException {
@@ -130,7 +134,8 @@ public class CustomFontRenderer
     }
 
     protected BufferedImage generateFontImage(Font font, boolean antiAlias, boolean fractionalMetrics, CharData[] chars) {
-        this.textureSize = 2048; // Large texture size to fit 64px glyphs
+        // Use 4096 to safely hold all 8192 characters at 32px size without vertical UV overflow.
+        this.textureSize = 4096;
         BufferedImage bufferedImage = new BufferedImage(this.textureSize, this.textureSize, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = (Graphics2D) bufferedImage.getGraphics();
         
@@ -213,9 +218,12 @@ public class CustomFontRenderer
         }
 
         int drawColor = color;
-        // Only auto-correct alpha if it's completely missing (exactly 0) 
-        // AND the color is not pure transparent black (0x000000)
-        if ((drawColor & 0xFF000000) == 0 && (drawColor & 0x00FFFFFF) != 0) {
+        int alphaContext = (drawColor >> 24) & 0xFF;
+        
+        // Fix for Scoreboard text becoming nearly invisible due to 32 alpha value on smooth rendering.
+        if (alphaContext > 0 && alphaContext <= 64) {
+            drawColor |= 0xFF000000;
+        } else if ((drawColor & 0xFF000000) == 0 && (drawColor & 0x00FFFFFF) != 0) {
             drawColor |= 0xFF000000;
         }
         

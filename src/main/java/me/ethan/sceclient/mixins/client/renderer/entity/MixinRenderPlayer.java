@@ -56,6 +56,19 @@ public abstract class MixinRenderPlayer extends RendererLivingEntity<AbstractCli
 
     //  Main inject 
 
+    @Inject(method = "doRender(Lnet/minecraft/client/entity/AbstractClientPlayer;DDDFF)V", at = @At("HEAD"), cancellable = true)
+    private void hidePlayersOnPractice(AbstractClientPlayer entity, double x, double y, double z, float entityYaw, float partialTicks, CallbackInfo ci) {
+        me.ethan.sceclient.features.modules.PracticeModule practice = me.ethan.sceclient.features.modules.PracticeModule.INSTANCE;
+
+        if (practice != null && practice.shouldHideRealPlayers()) {
+            if (!(entity instanceof net.minecraft.client.entity.EntityPlayerSP)) {
+                if (!practice.isPracticeNPC(entity.getEntityId())) {
+                    ci.cancel();
+                }
+            }
+        }
+    }
+
     @Inject(method = "doRender(Lnet/minecraft/client/entity/AbstractClientPlayer;DDDFF)V",
             at = @At("RETURN"), remap = false)
     private void onDoRenderReturn(AbstractClientPlayer entityIn, double x, double y,

@@ -48,6 +48,9 @@ public class MixinGuiNewChat implements IGuiNewChat {
                 if (me.ethan.sceclient.features.modules.TriggerSoundModule.INSTANCE != null) {
                     me.ethan.sceclient.features.modules.TriggerSoundModule.INSTANCE.onChatMessage(plain);
                 }
+                if (me.ethan.sceclient.features.modules.PracticeModule.INSTANCE != null) {
+                    me.ethan.sceclient.features.modules.PracticeModule.INSTANCE.onChatMessage(plain);
+                }
             } else {
                 LOGGER.info("[TacticalKill] Chat empty or null");
             }
@@ -146,10 +149,13 @@ public class MixinGuiNewChat implements IGuiNewChat {
         int scaleFactor = sr.getScaleFactor();
         float scaledMouseX = mouseX / (float) scaleFactor;
         
-        // Calculate distance from anchor, scale it, then add vanilla internal offset (3)
-        float adjustedX = (scaledMouseX - ax) / sc + 3.0f;
+        // 1. Calculate distance from screen anchor 'ax'
+        // 2. Un-scale that distance
+        // 3. Add vanilla anchor '2.0' to map back to vanilla coordinates
+        float x_vanilla = (scaledMouseX - ax) / sc + 2.0f;
         
-        return (int)(adjustedX * scaleFactor);
+        // Return as raw pixel coordinate for vanilla logic to process
+        return (int)(x_vanilla * scaleFactor);
     }
 
     @ModifyVariable(method = "getChatComponent", at = @At("HEAD"), ordinal = 1, argsOnly = true)
@@ -160,22 +166,25 @@ public class MixinGuiNewChat implements IGuiNewChat {
         float ay = me.ethan.sceclient.config.ModuleConfig.INSTANCE.getActualY(ChatModule.INSTANCE);
         
         int scaleFactor = sr.getScaleFactor();
+        // Mouse.getY() is from BOTTOM
         float scaledMouseY_Bottom = mouseY / (float) scaleFactor;
         
-        // Our 'ay' is from TOP. Convert to BOTTOM coordinate for anchor.
+        // Convert screen-top anchor 'ay' to bottom-based anchor
         float ay_Bottom = sr.getScaledHeight() - ay;
         
-        // Calculate distance from screen anchor in scaled units
+        // Calculate distance from bottom anchor
         float diff = (scaledMouseY_Bottom - ay_Bottom) / sc;
         
-        // If top-down is enabled, the Y axis of chat is flipped.
+        // If top-down is enabled, we flipped the axis. 
+        // Vanilla expects y=20 at bottom, increasing UPWARDS.
+        // SCE top-down starts at 'ay' and goes DOWNWARDS.
         if (ChatModule.INSTANCE.topDown.getBoolean()) {
             diff = -diff;
         }
 
-        // Add vanilla internal offset (27) to the difference
-        float adjustedY = diff + 27.0f;
+        // Add vanilla bottom anchor '20.0'
+        float y_vanilla = diff + 20.0f;
         
-        return (int)(adjustedY * scaleFactor);
+        return (int)(y_vanilla * scaleFactor);
     }
 }

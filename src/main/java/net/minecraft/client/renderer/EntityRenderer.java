@@ -559,7 +559,7 @@ public class EntityRenderer implements IResourceManagerReloadListener
             if (this.mc.currentScreen == null)
             {
                 GameSettings gamesettings = this.mc.gameSettings;
-                flag = GameSettings.isKeyDown(this.mc.gameSettings.ofKeyBindZoom);
+                flag = false; // Disable OptiFine zoom to prioritize custom BowZoomModule
             }
 
             if (flag)

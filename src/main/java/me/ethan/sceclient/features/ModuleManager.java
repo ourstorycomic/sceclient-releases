@@ -75,6 +75,13 @@ public class ModuleManager
                 new me.ethan.sceclient.features.modules.MotionBlurModule();
                 System.out.println("MotionBlurModule registered manually.");
             }
+
+            if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.PracticeModule)) {
+                new me.ethan.sceclient.features.modules.PracticeModule();
+                System.out.println("PracticeModule registered manually.");
+            }
+
+            // VoidPracticeModule removed - no longer needed
         } catch (Throwable t) {
             System.err.println("[SCE] CRITICAL ERROR DURING MODULE INIT:");
             t.printStackTrace();

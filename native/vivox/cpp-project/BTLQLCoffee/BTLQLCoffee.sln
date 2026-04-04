@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36408.4
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BTLQLCoffee", "BTLQLCoffee\BTLQLCoffee.csproj", "{736527D4-C03E-4F66-8BC5-4A2170453DDF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{736527D4-C03E-4F66-8BC5-4A2170453DDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{736527D4-C03E-4F66-8BC5-4A2170453DDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{736527D4-C03E-4F66-8BC5-4A2170453DDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{736527D4-C03E-4F66-8BC5-4A2170453DDF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F290D391-1642-4AF4-9854-A605ADF8FAD9}
+	EndGlobalSection
+EndGlobal

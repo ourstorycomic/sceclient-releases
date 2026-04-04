@@ -1,8 +1,12 @@
 package me.ethan.sceclient.mixins.client.network;
 
+import me.ethan.sceclient.features.modules.PracticeModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.network.NetHandlerPlayClient;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.server.S01PacketJoinGame;
+import net.minecraft.network.play.server.S07PacketRespawn;
 import net.minecraft.network.play.server.S3EPacketTeams;
 import net.minecraft.scoreboard.ScorePlayerTeam;
 import net.minecraft.scoreboard.Scoreboard;
@@ -15,48 +19,64 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(NetHandlerPlayClient.class)
 public abstract class MixinNetHandlerPlayClient {
-
+    
     @Shadow
     private Minecraft gameController;
 
+    @Inject(method = "addToSendQueue", at = @At("HEAD"), cancellable = true)
+    private void onAddToSendQueue(Packet packetIn, CallbackInfo ci) {
+        if (PracticeModule.INSTANCE != null && PracticeModule.INSTANCE.shouldBlockOutgoingPacket(packetIn)) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "handleJoinGame", at = @At("TAIL"))
+    private void onHandleJoinGame(S01PacketJoinGame packetIn, CallbackInfo ci) {
+        if (PracticeModule.INSTANCE != null) {
+            PracticeModule.INSTANCE.onServerTransitionPacket("S01PacketJoinGame");
+        }
+    }
+
+    @Inject(method = "handleRespawn", at = @At("TAIL"))
+    private void onHandleRespawn(S07PacketRespawn packetIn, CallbackInfo ci) {
+        if (PracticeModule.INSTANCE != null) {
+            PracticeModule.INSTANCE.onServerTransitionPacket("S07PacketRespawn");
+        }
+    }
+
+    // --- FIX FOR 3FMC.COM VANILLA CRASH ---
     @Inject(method = "handleTeams", at = @At("HEAD"), cancellable = true)
     private void onHandleTeams(S3EPacketTeams packetIn, CallbackInfo ci) {
-        // Log to terminal so we know the mixin is actually active
         if (this.gameController == null || this.gameController.theWorld == null) {
-            System.out.println("[SCE-DEBUG] handleTeams blocked (World is NULL)");
             ci.cancel();
         }
     }
 
     @Redirect(method = "handleTeams", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/WorldClient;getScoreboard()Lnet/minecraft/scoreboard/Scoreboard;"))
     private Scoreboard getScoreboardSafe(WorldClient world) {
-        if (world == null) {
-            System.out.println("[SCE-DEBUG] getScoreboard redirected (World is NULL)");
-            return null;
-        }
-        return world.getScoreboard();
+        return world == null ? null : world.getScoreboard();
     }
 
     @Redirect(method = "handleTeams", at = @At(value = "INVOKE", target = "Lnet/minecraft/scoreboard/Scoreboard;getTeam(Ljava/lang/String;)Lnet/minecraft/scoreboard/ScorePlayerTeam;"))
     private ScorePlayerTeam getTeamSafe(Scoreboard scoreboard, String name) {
-        if (scoreboard == null) {
-            // If the world died mid-method, return null for the team to prevent NPE
-            return null;
-        }
-        return scoreboard.getTeam(name);
+        return scoreboard == null ? null : scoreboard.getTeam(name);
     }
 
     @Redirect(method = "handleTeams", at = @At(value = "INVOKE", target = "Lnet/minecraft/scoreboard/Scoreboard;removePlayerFromTeam(Ljava/lang/String;Lnet/minecraft/scoreboard/ScorePlayerTeam;)V"))
     private void removePlayerFromTeamSafe(Scoreboard scoreboard, String playerName, ScorePlayerTeam team) {
         if (scoreboard == null || team == null || playerName == null) return;
-        
-        // Defensive check against vanilla throwing IllegalStateException
         try {
             if (scoreboard.getPlayersTeam(playerName) == team) {
                 scoreboard.removePlayerFromTeam(playerName, team);
             }
-        } catch (IllegalStateException e) {
-            System.err.println("[SCE-ERROR] Failed to remove player '" + playerName + "' from team '" + team.getRegisteredName() + "': " + e.getMessage());
+        } catch (IllegalStateException ignored) {
+        }
+    }
+
+    @Inject(method = "handlePlayerPosLook", at = @At("HEAD"))
+    private void onHandlePlayerPosLook(net.minecraft.network.play.server.S08PacketPlayerPosLook packetIn, CallbackInfo ci) {
+        if (PracticeModule.INSTANCE != null) {
+            PracticeModule.INSTANCE.onServerTeleport();
         }
     }
 }

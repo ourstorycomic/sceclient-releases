@@ -10,10 +10,11 @@
     "accessor.ShaderGroupAccessor",
     "accessor.SimpleReloadableResourceManagerAccessor",
     "client.MixinEntityLivingBase",
-    "client.MixinEntityPlayerSP",
     "client.MixinInventoryPlayer",
     "entity.player.MixinEntityPlayerKillDetection",
     "client.MixinMinecraft",
+    "client.MixinMinecraftPracticeControls",
+    "client.MixinEntityPlayerSP",
     "client.gui.MixinGuiScreen",
     "client.gui.MixinGuiScreenAddServer",
     "client.gui.MixinGuiScreenServerList",
@@ -52,6 +53,7 @@
     "client.gui.MixinGuiPlayerTabOverlay",
     "client.renderer.entity.MixinRendererLivingEntityELO",
     "client.gui.MixinGuiMultiplayer",
-    "client.gui.MixinFontRenderer"
+    "client.network.MixinNetHandlerPlayClient",
+    "client.multiplayer.MixinPlayerControllerMP"
   ]
 }

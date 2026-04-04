@@ -1,0 +1,13 @@
+src/main/java/me/ethan/sceclient/Client.java
+src/main/java/me/ethan/sceclient/features/ModuleManager.java
+src/main/java/me/ethan/sceclient/gui/GuiCustomMultiplayer.java
+src/main/java/me/ethan/sceclient/mixins/client/MixinMinecraft.java
+src/main/java/me/ethan/sceclient/mixins/client/gui/MixinGuiIngameMenu.java
+src/main/java/me/ethan/sceclient/mixins/client/gui/MixinGuiNewChat.java
+src/main/java/me/ethan/sceclient/mixins/client/network/MixinNetHandlerPlayClient.java
+src/main/java/me/ethan/sceclient/mixins/client/renderer/entity/MixinRender.java
+src/main/java/me/ethan/sceclient/mixins/client/renderer/entity/MixinRendererLivingEntity.java
+src/main/java/me/ethan/sceclient/mixins/client/renderer/entity/MixinRenderPlayer.java
+src/main/java/me/ethan/sceclient/utils/CustomFontRenderer.java
+src/main/java/net/minecraft/client/Minecraft.java
+src/main/java/net/minecraft/client/renderer/EntityRenderer.java

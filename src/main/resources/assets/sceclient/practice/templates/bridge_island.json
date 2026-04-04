@@ -1,0 +1,9678 @@
+{
+  "blocks": [
+    {
+      "x": -8,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -8,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -8,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -8,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -8,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -8,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:lever",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -7,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -7,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -3,
+      "z": -7,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 6
+    },
+    {
+      "x": -7,
+      "y": -3,
+      "z": -6,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 7
+    },
+    {
+      "x": -7,
+      "y": -3,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -7,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -7,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -7,
+      "y": -3,
+      "z": 0,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 6
+    },
+    {
+      "x": -7,
+      "y": -3,
+      "z": 1,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 7
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": -7,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": -6,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 3
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": -5,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 6
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": -3,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": -2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 7
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": 0,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": 1,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 3
+    },
+    {
+      "x": -7,
+      "y": -2,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 5
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": -8,
+      "blockId": "minecraft:iron_bars",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": -7,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": -6,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": -5,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": -3,
+      "blockId": "minecraft:planks",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": -2,
+      "blockId": "minecraft:planks",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": -1,
+      "blockId": "minecraft:planks",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": 1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": -1,
+      "z": 2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": 0,
+      "z": -4,
+      "blockId": "minecraft:stained_glass",
+      "meta": 8
+    },
+    {
+      "x": -7,
+      "y": 0,
+      "z": -3,
+      "blockId": "minecraft:stained_glass",
+      "meta": 8
+    },
+    {
+      "x": -7,
+      "y": 0,
+      "z": -2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": 0,
+      "z": -1,
+      "blockId": "minecraft:stained_glass",
+      "meta": 8
+    },
+    {
+      "x": -7,
+      "y": 0,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": 0,
+      "z": 1,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 3
+    },
+    {
+      "x": -7,
+      "y": 0,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -7,
+      "y": 1,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -7,
+      "y": 1,
+      "z": -3,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": 1,
+      "z": -2,
+      "blockId": "minecraft:trapdoor",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": 1,
+      "z": -1,
+      "blockId": "minecraft:trapdoor",
+      "meta": 2
+    },
+    {
+      "x": -7,
+      "y": 1,
+      "z": 0,
+      "blockId": "minecraft:cobblestone_wall",
+      "meta": 0
+    },
+    {
+      "x": -7,
+      "y": 2,
+      "z": 0,
+      "blockId": "minecraft:cobblestone_wall",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -10,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -6,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -9,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -6,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -6,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -6,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -5,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -3,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -6,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -6,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": -8,
+      "blockId": "minecraft:birch_fence_gate",
+      "meta": 4
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": -7,
+      "blockId": "minecraft:stone_slab",
+      "meta": 9
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": -6,
+      "blockId": "minecraft:stone_slab",
+      "meta": 9
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": -5,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 6
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": -3,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": -2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 7
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": 1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -2,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 5
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": -8,
+      "blockId": "minecraft:iron_bars",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": -7,
+      "blockId": "minecraft:furnace",
+      "meta": 3
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": -6,
+      "blockId": "minecraft:furnace",
+      "meta": 3
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": -5,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": -3,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": -2,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": -1,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": 1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": 2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": -1,
+      "z": 3,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 4
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": -7,
+      "blockId": "minecraft:stone_button",
+      "meta": 5
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": -6,
+      "blockId": "minecraft:activator_rail",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": -5,
+      "blockId": "minecraft:daylight_detector",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": -4,
+      "blockId": "minecraft:stained_glass",
+      "meta": 8
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": -3,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": -2,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": -1,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "z": 3,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": 1,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -6,
+      "y": 1,
+      "z": -3,
+      "blockId": "minecraft:sandstone",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": 1,
+      "z": -2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -6,
+      "y": 1,
+      "z": -1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -6,
+      "y": 1,
+      "z": 0,
+      "blockId": "minecraft:soul_sand",
+      "meta": 0
+    },
+    {
+      "x": -6,
+      "y": 2,
+      "z": -4,
+      "blockId": "minecraft:trapdoor",
+      "meta": 4
+    },
+    {
+      "x": -6,
+      "y": 2,
+      "z": 0,
+      "blockId": "minecraft:rail",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -10,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -10,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -5,
+      "y": -10,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -5,
+      "y": -10,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -9,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -5,
+      "y": -9,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -9,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -9,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -8,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -5,
+      "y": -8,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -5,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -8,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -7,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -6,
+      "z": 3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": -8,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -5,
+      "z": 3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -3,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -5,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -5,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": -8,
+      "blockId": "minecraft:birch_fence_gate",
+      "meta": 4
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": -7,
+      "blockId": "minecraft:stone_slab",
+      "meta": 9
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": -6,
+      "blockId": "minecraft:stone_slab",
+      "meta": 9
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": -5,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 6
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": -3,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": -2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 7
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": 1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": -2,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 5
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": -8,
+      "blockId": "minecraft:iron_bars",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": -7,
+      "blockId": "minecraft:furnace",
+      "meta": 3
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": -6,
+      "blockId": "minecraft:furnace",
+      "meta": 3
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": -5,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": -3,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": -2,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": -1,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": 1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": 2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": -1,
+      "z": 3,
+      "blockId": "minecraft:nether_brick",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": -7,
+      "blockId": "minecraft:stone_pressure_plate",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": -6,
+      "blockId": "minecraft:stone_pressure_plate",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": -5,
+      "blockId": "minecraft:daylight_detector",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": -3,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": -2,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": -1,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "z": 3,
+      "blockId": "minecraft:nether_brick",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 1,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -5,
+      "y": 1,
+      "z": -3,
+      "blockId": "minecraft:sandstone",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 1,
+      "z": -2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -5,
+      "y": 1,
+      "z": -1,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": 1,
+      "z": 0,
+      "blockId": "minecraft:soul_sand",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 2,
+      "z": -6,
+      "blockId": "minecraft:iron_bars",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 2,
+      "z": -5,
+      "blockId": "minecraft:iron_bars",
+      "meta": 0
+    },
+    {
+      "x": -5,
+      "y": 2,
+      "z": -4,
+      "blockId": "minecraft:anvil",
+      "meta": 6
+    },
+    {
+      "x": -5,
+      "y": 2,
+      "z": -3,
+      "blockId": "minecraft:hopper",
+      "meta": 2
+    },
+    {
+      "x": -5,
+      "y": 2,
+      "z": -2,
+      "blockId": "minecraft:spruce_fence_gate",
+      "meta": 6
+    },
+    {
+      "x": -5,
+      "y": 3,
+      "z": -3,
+      "blockId": "minecraft:carpet",
+      "meta": 7
+    },
+    {
+      "x": -4,
+      "y": -10,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -10,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -10,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -10,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -10,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -10,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -10,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -9,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -9,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -9,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -9,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -9,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -9,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -8,
+      "z": 3,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -4,
+      "y": -7,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -6,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": -9,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": -8,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -5,
+      "z": 3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": -9,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -4,
+      "z": 3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -3,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -4,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -4,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": -8,
+      "blockId": "minecraft:birch_fence_gate",
+      "meta": 4
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": -7,
+      "blockId": "minecraft:stone_slab",
+      "meta": 9
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": -6,
+      "blockId": "minecraft:stone_slab",
+      "meta": 9
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": -5,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 6
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": -3,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": -2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 7
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": 1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -2,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 5
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": -8,
+      "blockId": "minecraft:iron_bars",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": -7,
+      "blockId": "minecraft:furnace",
+      "meta": 3
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": -6,
+      "blockId": "minecraft:furnace",
+      "meta": 3
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": -5,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": -3,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": -2,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": -1,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": 1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": 2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": -1,
+      "z": 3,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 5
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": -7,
+      "blockId": "minecraft:stone_button",
+      "meta": 5
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": -6,
+      "blockId": "minecraft:activator_rail",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": -5,
+      "blockId": "minecraft:daylight_detector",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": -4,
+      "blockId": "minecraft:stained_glass",
+      "meta": 8
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": -3,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": -2,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": -1,
+      "blockId": "minecraft:coal_block",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": 3,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 1
+    },
+    {
+      "x": -4,
+      "y": 1,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -4,
+      "y": 1,
+      "z": -3,
+      "blockId": "minecraft:sandstone",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 1,
+      "z": -2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -4,
+      "y": 1,
+      "z": -1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -4,
+      "y": 1,
+      "z": 0,
+      "blockId": "minecraft:soul_sand",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 2,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -4,
+      "y": 2,
+      "z": -4,
+      "blockId": "minecraft:trapdoor",
+      "meta": 4
+    },
+    {
+      "x": -4,
+      "y": 2,
+      "z": 0,
+      "blockId": "minecraft:rail",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 3,
+      "z": -8,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 3,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -4,
+      "y": 3,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -4,
+      "y": 4,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -4,
+      "y": 4,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -4,
+      "y": 4,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -4,
+      "y": 5,
+      "z": -4,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -4,
+      "y": 5,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": -10,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -10,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -10,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -10,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -10,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -10,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -10,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -9,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -9,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -9,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -9,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -9,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -9,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -8,
+      "z": 3,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -7,
+      "z": 3,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": -9,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -6,
+      "z": 4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": -9,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -5,
+      "z": 4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": -9,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "z": 3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -3,
+      "z": -7,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 6
+    },
+    {
+      "x": -3,
+      "y": -3,
+      "z": -6,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 7
+    },
+    {
+      "x": -3,
+      "y": -3,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -3,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -3,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 8
+    },
+    {
+      "x": -3,
+      "y": -3,
+      "z": -1,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": -3,
+      "y": -3,
+      "z": 0,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 6
+    },
+    {
+      "x": -3,
+      "y": -3,
+      "z": 1,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 7
+    },
+    {
+      "x": -3,
+      "y": -3,
+      "z": 2,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": -7,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": -6,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 3
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": -5,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 6
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": -3,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": -2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 7
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": 0,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": 1,
+      "blockId": "minecraft:nether_brick_stairs",
+      "meta": 3
+    },
+    {
+      "x": -3,
+      "y": -2,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 5
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": -8,
+      "blockId": "minecraft:iron_bars",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": -7,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": -6,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 1
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": -5,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": -3,
+      "blockId": "minecraft:planks",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": -2,
+      "blockId": "minecraft:planks",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": -1,
+      "blockId": "minecraft:planks",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": 1,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": -1,
+      "z": 2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": 0,
+      "z": -4,
+      "blockId": "minecraft:stained_glass",
+      "meta": 8
+    },
+    {
+      "x": -3,
+      "y": 0,
+      "z": -3,
+      "blockId": "minecraft:stained_glass",
+      "meta": 8
+    },
+    {
+      "x": -3,
+      "y": 0,
+      "z": -2,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": 0,
+      "z": -1,
+      "blockId": "minecraft:stained_glass",
+      "meta": 8
+    },
+    {
+      "x": -3,
+      "y": 0,
+      "z": 0,
+      "blockId": "minecraft:sandstone",
+      "meta": 2
+    },
+    {
+      "x": -3,
+      "y": 0,
+      "z": 1,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 3
+    },
+    {
+      "x": -3,
+      "y": 0,
+      "z": 2,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -3,
+      "y": 1,
+      "z": -4,
+      "blockId": "minecraft:stone_slab",
+      "meta": 1
+    },
+    {
+      "x": -3,
+      "y": 1,
+      "z": -3,
+      "blockId": "minecraft:sandstone_stairs",
+      "meta": 1
+    },
+    {
+      "x": -3,
+      "y": 1,
+      "z": -2,
+      "blockId": "minecraft:trapdoor",
+      "meta": 3
+    },
+    {
+      "x": -3,
+      "y": 1,
+      "z": -1,
+      "blockId": "minecraft:trapdoor",
+      "meta": 3
+    },
+    {
+      "x": -3,
+      "y": 1,
+      "z": 0,
+      "blockId": "minecraft:nether_brick_fence",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": 2,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": 2,
+      "z": -7,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": 2,
+      "z": 0,
+      "blockId": "minecraft:nether_brick_fence",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": 3,
+      "z": -9,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 3,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": 3,
+      "z": -7,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": 3,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 4,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 4,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 4,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 4,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 4,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 4,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 4,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 5,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 5,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 5,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 5,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 5,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 5,
+      "z": -2,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -3,
+      "y": 6,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 6,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 6,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -3,
+      "y": 6,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -9,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -8,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": -9,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -7,
+      "z": 4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": -9,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -6,
+      "z": 4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": -9,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -5,
+      "z": 4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": -9,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": 3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -4,
+      "z": 4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -3,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -3,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -3,
+      "z": -5,
+      "blockId": "minecraft:double_plant",
+      "meta": 2
+    },
+    {
+      "x": -2,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": -2,
+      "y": -3,
+      "z": 2,
+      "blockId": "minecraft:double_plant",
+      "meta": 2
+    },
+    {
+      "x": -2,
+      "y": -3,
+      "z": 4,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": -2,
+      "y": -2,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -2,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -2,
+      "z": -5,
+      "blockId": "minecraft:double_plant",
+      "meta": 10
+    },
+    {
+      "x": -2,
+      "y": -2,
+      "z": 2,
+      "blockId": "minecraft:double_plant",
+      "meta": 10
+    },
+    {
+      "x": -2,
+      "y": -1,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -1,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:lever",
+      "meta": 1
+    },
+    {
+      "x": -2,
+      "y": 0,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": 2,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 2,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 2,
+      "z": -6,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": 2,
+      "z": -5,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": 3,
+      "z": -9,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 3,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 3,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 3,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 3,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 4,
+      "z": -9,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 4,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 4,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 4,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 4,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 4,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 5,
+      "z": -8,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -2,
+      "y": 5,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 5,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 5,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 5,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 5,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 6,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 6,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 6,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 6,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 6,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 6,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 6,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 6,
+      "z": -1,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 6,
+      "z": 0,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 7,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 7,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 7,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -2,
+      "y": 7,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -9,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -8,
+      "z": 4,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": -9,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -7,
+      "z": 4,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": -9,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -6,
+      "z": 4,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": -9,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": -1,
+      "y": -5,
+      "z": 4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": -9,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": 3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -4,
+      "z": 4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -3,
+      "z": -9,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -3,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -3,
+      "z": -6,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -3,
+      "z": -5,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": -1,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": -1,
+      "y": -2,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -2,
+      "z": -6,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -1,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": -1,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": 0,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": 1,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 1,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": 2,
+      "z": -9,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 2,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 2,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": 2,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 3,
+      "z": -10,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 3,
+      "z": -9,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": 3,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 3,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 3,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 3,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 3,
+      "z": -4,
+      "blockId": "minecraft:log",
+      "meta": 8
+    },
+    {
+      "x": -1,
+      "y": 3,
+      "z": -3,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": 4,
+      "z": -9,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": -1,
+      "y": 4,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 4,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 4,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 4,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 4,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -10,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -9,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": -1,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": 0,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 6,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 6,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 6,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 6,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 6,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 6,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 6,
+      "z": -1,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 7,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 7,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 7,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 7,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": -1,
+      "y": 7,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": -10,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -10,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -10,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -10,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -10,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -10,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -10,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -9,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -8,
+      "z": 4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": -9,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -7,
+      "z": 4,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": -9,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -6,
+      "z": 4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": -9,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 0,
+      "y": -5,
+      "z": 4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": -9,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": 3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -4,
+      "z": 4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -3,
+      "z": -9,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -3,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -3,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -3,
+      "z": -6,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -2,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": -2,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": -9,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": -6,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "z": -10,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "z": -9,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "z": -6,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "z": -10,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "z": -9,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "z": -6,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": -10,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": -9,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": -6,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": -1,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "z": -9,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "z": -1,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": -10,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -10,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -10,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -10,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -10,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -10,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -9,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -8,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -7,
+      "z": 4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": -8,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -6,
+      "z": 4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": 4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": -8,
+      "blockId": "minecraft:log",
+      "meta": 8
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": 3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -4,
+      "z": 4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -3,
+      "z": -8,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -3,
+      "z": -7,
+      "blockId": "minecraft:log",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": -3,
+      "z": -6,
+      "blockId": "minecraft:double_plant",
+      "meta": 2
+    },
+    {
+      "x": 1,
+      "y": -3,
+      "z": -4,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": 1,
+      "y": -3,
+      "z": 0,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": 1,
+      "y": -2,
+      "z": -6,
+      "blockId": "minecraft:double_plant",
+      "meta": 10
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "z": -9,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "z": -10,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "z": -9,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "z": -6,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": -9,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": -6,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": -3,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": -2,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": -10,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -10,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -10,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -10,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -10,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 2,
+      "y": -9,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -9,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -9,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -9,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -9,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -8,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": -8,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -7,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": -8,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -6,
+      "z": 4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": -8,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": 3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -5,
+      "z": 4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -4,
+      "z": 3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -3,
+      "z": -7,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 2,
+      "y": -3,
+      "z": -5,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": 2,
+      "y": -3,
+      "z": -4,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 2,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 2,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 2,
+      "y": -3,
+      "z": -1,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 2,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 2,
+      "y": -2,
+      "z": -3,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 2,
+      "y": -2,
+      "z": -2,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 2,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "z": -9,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "z": -3,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 3,
+      "y": -10,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -9,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -9,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -9,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -9,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 3,
+      "y": -8,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 3,
+      "y": -8,
+      "z": -5,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": -6,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -7,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -6,
+      "z": 3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -5,
+      "z": 3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -4,
+      "z": 3,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": 3,
+      "y": -3,
+      "z": -7,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -3,
+      "z": -6,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": -3,
+      "z": 1,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": 3,
+      "y": -3,
+      "z": 2,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 3,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": -2,
+      "z": -3,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": -2,
+      "z": -2,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": -1,
+      "z": -3,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": -1,
+      "z": -2,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": -1,
+      "z": -1,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "z": -8,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "z": -7,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "z": -5,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "z": -6,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "z": -4,
+      "blockId": "minecraft:leaves",
+      "meta": 4
+    },
+    {
+      "x": 4,
+      "y": -9,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -8,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 4,
+      "y": -8,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -8,
+      "z": -2,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -8,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -8,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -8,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -7,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 4,
+      "y": -7,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": -7,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": -6,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -6,
+      "z": 2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": -7,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -5,
+      "z": 2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": -7,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -4,
+      "z": 2,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": 4,
+      "y": -3,
+      "z": -4,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -3,
+      "z": -1,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -3,
+      "z": 0,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": 4,
+      "y": -3,
+      "z": 1,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": -1,
+      "z": -1,
+      "blockId": "minecraft:fence",
+      "meta": 0
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": -4,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": -3,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": -2,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": -1,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": -4,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": -3,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": -2,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": -1,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -7,
+      "z": -3,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -7,
+      "z": -2,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -7,
+      "z": -1,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 5,
+      "y": -7,
+      "z": 0,
+      "blockId": "minecraft:stone",
+      "meta": 5
+    },
+    {
+      "x": 5,
+      "y": -7,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -6,
+      "z": -5,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -6,
+      "z": -4,
+      "blockId": "minecraft:stone",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -6,
+      "z": -3,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -6,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -6,
+      "z": 0,
+      "blockId": "minecraft:gravel",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -6,
+      "z": 1,
+      "blockId": "minecraft:stone",
+      "meta": 6
+    },
+    {
+      "x": 5,
+      "y": -5,
+      "z": -6,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -5,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -5,
+      "z": -4,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -5,
+      "z": 1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -4,
+      "z": -6,
+      "blockId": "minecraft:tallgrass",
+      "meta": 1
+    },
+    {
+      "x": 5,
+      "y": -4,
+      "z": -5,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -4,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 5,
+      "y": -4,
+      "z": 1,
+      "blockId": "minecraft:double_plant",
+      "meta": 2
+    },
+    {
+      "x": 5,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -3,
+      "z": 1,
+      "blockId": "minecraft:double_plant",
+      "meta": 10
+    },
+    {
+      "x": 5,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -2,
+      "z": -3,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -2,
+      "z": -2,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -1,
+      "z": -4,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -1,
+      "z": -3,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -1,
+      "z": -2,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 5,
+      "y": -1,
+      "z": -1,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 6,
+      "y": -6,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 6,
+      "y": -5,
+      "z": -3,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 6,
+      "y": -5,
+      "z": -2,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 6,
+      "y": -5,
+      "z": -1,
+      "blockId": "minecraft:dirt",
+      "meta": 0
+    },
+    {
+      "x": 6,
+      "y": -5,
+      "z": 0,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 6,
+      "y": -4,
+      "z": -4,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 6,
+      "y": -4,
+      "z": -3,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 6,
+      "y": -4,
+      "z": -2,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 6,
+      "y": -4,
+      "z": -1,
+      "blockId": "minecraft:grass",
+      "meta": 0
+    },
+    {
+      "x": 6,
+      "y": -3,
+      "z": -4,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 6,
+      "y": -3,
+      "z": -3,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 6,
+      "y": -3,
+      "z": -2,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 6,
+      "y": -3,
+      "z": -1,
+      "blockId": "minecraft:wool",
+      "meta": 13
+    },
+    {
+      "x": 6,
+      "y": -2,
+      "z": -4,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 6,
+      "y": -2,
+      "z": -3,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 6,
+      "y": -2,
+      "z": -2,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    },
+    {
+      "x": 6,
+      "y": -2,
+      "z": -1,
+      "blockId": "minecraft:carpet",
+      "meta": 13
+    }
+  ]
+}
