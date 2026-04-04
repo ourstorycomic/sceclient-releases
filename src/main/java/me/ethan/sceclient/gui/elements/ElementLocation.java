@@ -80,12 +80,16 @@ public class ElementLocation extends Element
             int hitboxSize = 8;
             float hx = x, hy = y;
             switch (dynamicHandle) {
-                case TOP_LEFT: hx = x; hy = y; break;
-                case TOP_RIGHT: hx = x + width; hy = y; break;
-                case BOTTOM_LEFT: hx = x; hy = y + height; break;
+                case TOP_LEFT:     hx = x;         hy = y;          break;
+                case TOP_RIGHT:    hx = x + width; hy = y;          break;
+                case BOTTOM_LEFT:  hx = x;         hy = y + height; break;
                 case BOTTOM_RIGHT: hx = x + width; hy = y + height; break;
                 default: break;
             }
+
+            // Clamp handle to screen boundaries (6px margin) so it's always clickable
+            hx = Math.max(6.0f, Math.min(sr.getScaledWidth() - 6.0f, hx));
+            hy = Math.max(6.0f, Math.min(sr.getScaledHeight() - 6.0f, hy));
 
             boolean overHandle = mouseX >= hx - hitboxSize / 2f && mouseX <= hx + hitboxSize / 2f && 
                                  mouseY >= hy - hitboxSize / 2f && mouseY <= hy + hitboxSize / 2f;

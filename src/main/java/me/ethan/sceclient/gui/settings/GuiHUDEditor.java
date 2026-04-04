@@ -366,6 +366,16 @@ public class GuiHUDEditor extends GuiScreen {
             this.boxStartX = mouseX;
             this.boxStartY = mouseY;
             this.isDragSelecting = false; // sẽ thành true khi kéo
+        } else if (mouseButton == 1) {
+            // Right-click to reset scale (failsafe)
+            for (Element e : this.elements) {
+                if (e instanceof ElementLocation && e.hovered) {
+                    Module m = ((ElementLocation)e).getModule();
+                    ModuleConfig.INSTANCE.setScale(m, 1.0f);
+                    this.markDirty();
+                    break;
+                }
+            }
         }
     }
 
@@ -649,14 +659,14 @@ public class GuiHUDEditor extends GuiScreen {
         
         if (scaleRatio > 0) {
             float newScale = scaleRatio * oldScale;
-            newScale = Math.max(0.3f, Math.min(5.0f, newScale));
+            newScale = Math.max(0.3f, Math.min(2.5f, newScale));
             
             // Apply to group
             for (Module mod : this.selectedModules) {
                 Float sVal = this.selectedStartScales.get(mod);
                 if (sVal != null) {
                     float groupNewScale = scaleRatio * sVal;
-                    groupNewScale = Math.max(0.3f, Math.min(5.0f, groupNewScale));
+                    groupNewScale = Math.max(0.3f, Math.min(2.5f, groupNewScale));
                     ModuleConfig.INSTANCE.setScale(mod, groupNewScale);
                 }
             }

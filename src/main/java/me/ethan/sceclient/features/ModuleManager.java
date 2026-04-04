@@ -81,6 +81,11 @@ public class ModuleManager
                 System.out.println("PracticeModule registered manually.");
             }
 
+            if (this.modules.stream().noneMatch(m -> m instanceof me.ethan.sceclient.features.modules.ScopeGlintModule)) {
+                new me.ethan.sceclient.features.modules.ScopeGlintModule();
+                System.out.println("ScopeGlintModule registered manually.");
+            }
+
             // VoidPracticeModule removed - no longer needed
         } catch (Throwable t) {
             System.err.println("[SCE] CRITICAL ERROR DURING MODULE INIT:");

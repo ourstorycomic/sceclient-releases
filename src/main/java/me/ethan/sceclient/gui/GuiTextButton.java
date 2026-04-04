@@ -43,19 +43,19 @@ public class GuiTextButton extends GuiButton implements IButtonSize {
         // Subtle scale effect (1.0 to 1.05)
         float scale = 1.0f + (0.05f * hVal);
 
-        // center text
+        // Center text using standard fontRendererObj (which is now redirected by MixinFontRenderer)
         String text = this.displayString;
-        int textWidth = (int)me.ethan.sceclient.Client.menuTextRenderer.getWidth(text);
+        int textWidth = mc.fontRendererObj.getStringWidth(text);
         int tx = this.xPosition + (this.width - textWidth) / 2;
-        int ty = this.yPosition + (this.height - (int)me.ethan.sceclient.Client.menuTextRenderer.getHeight(text)) / 2;
+        int ty = this.yPosition + (this.height - 8) / 2;
 
         GlStateManager.pushMatrix();
         GlStateManager.translate(tx + textWidth / 2.0f, ty + 4, 0);
         GlStateManager.scale(scale, scale, 1.0f);
         GlStateManager.translate(-(tx + textWidth / 2.0f), -(ty + 4), 0);
 
-        // draw the string without any background
-        me.ethan.sceclient.Client.menuTextRenderer.drawString(text, tx, ty, color);
+        // Draw the string. MixinFontRenderer will handle the custom font logic.
+        mc.fontRendererObj.drawString(text, tx, ty, color);
         
         GlStateManager.popMatrix();
     }

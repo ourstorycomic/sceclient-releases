@@ -9,9 +9,7 @@ import java.awt.RenderingHints;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
-import java.util.regex.*;
-import net.minecraft.client.*;
-import net.minecraft.client.gui.*;
+
 import java.io.*;
 import org.lwjgl.opengl.*;
 import net.minecraft.client.renderer.*;
@@ -21,7 +19,6 @@ import java.util.*;
 
 public class CustomFontRenderer
 {
-    private static final Pattern COLOR_CODE_PATTERN;
     private final int[] colorCodes;
     protected CharData[] charData = new CharData[8192];
     protected Font font;
@@ -218,58 +215,63 @@ public class CustomFontRenderer
         }
 
         int drawColor = color;
-        int alphaContext = (drawColor >> 24) & 0xFF;
-        
-        // Fix for Scoreboard text becoming nearly invisible due to 32 alpha value on smooth rendering.
-        if (alphaContext > 0 && alphaContext <= 64) {
-            drawColor |= 0xFF000000;
-        } else if ((drawColor & 0xFF000000) == 0 && (drawColor & 0x00FFFFFF) != 0) {
-            drawColor |= 0xFF000000;
-        }
         
         // Ensure white base color before drawing to prevent leftover tinting
         GlStateManager.color(1f, 1f, 1f, 1f);
         
         // 4. Draw Method: Scale down the massive texture
+        // Ensure the starting color is exactly what the caller requested
+        drawColor = color;
+
         GlStateManager.pushMatrix();
         GlStateManager.scale(this.drawScale, this.drawScale, 1.0f);
         
         // Adjust coordinates to local high-res space
         x /= this.drawScale;
         y /= this.drawScale;
-        
         float startX = x;
-        
+
         GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, (drawColor >> 24 & 0xFF) / 255.0f);
         GlStateManager.enableTexture2D();
         GlStateManager.bindTexture(this.texID);
         GlStateManager.disableLighting();
         GlStateManager.enableBlend();
-        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         GlStateManager.blendFunc(770, 771);
         
+        // Clean character edges and prevent "brightness/thick" artifacts
+        GlStateManager.enableAlpha();
+        GlStateManager.alphaFunc(516, 0.1f);
+        
+        // Critical: Disable depth testing to prevent Z-fighting and "ghosting" on UI
+        GlStateManager.disableDepth();
+        GlStateManager.depthMask(false);
+        
+        GL11.glBegin(GL11.GL_TRIANGLES);
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
             if (c == '\u00A7' && i + 1 < text.length()) {
                 int colorIndex = "0123456789abcdefklmnor".indexOf(text.toLowerCase().charAt(i + 1));
-                if (colorIndex < 16) {
-                    GlStateManager.bindTexture(0); // Unbind to set color
+                if (colorIndex != -1 && colorIndex < 16) {
+                    GL11.glEnd(); // End current triangle batch to change color
                     int colorCode = this.colorCodes[colorIndex];
                     GlStateManager.color((colorCode >> 16 & 0xFF) / 255.0f, (colorCode >> 8 & 0xFF) / 255.0f, (colorCode & 0xFF) / 255.0f, (drawColor >> 24 & 0xFF) / 255.0f);
-                    GlStateManager.bindTexture(this.texID);
+                    GL11.glBegin(GL11.GL_TRIANGLES);
                 } else if (colorIndex == 21) { // Reset
-                    GlStateManager.bindTexture(0);
+                    GL11.glEnd();
                     GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, (drawColor >> 24 & 0xFF) / 255.0f);
-                    GlStateManager.bindTexture(this.texID);
+                    GL11.glBegin(GL11.GL_TRIANGLES);
                 }
                 i++;
             } else if (c < charData.length && c >= 0 && charData[c] != null) {
-                GL11.glBegin(GL11.GL_TRIANGLES);
                 drawChar(charData, c, x, y);
-                GL11.glEnd();
                 x += charData[c].width - 8; // Remove padding
             }
         }
+        GL11.glEnd();
+        
+        // Restore GL states
+        GlStateManager.enableDepth();
+        GlStateManager.depthMask(true);
         
         GlStateManager.popMatrix();
         GlStateManager.color(1f, 1f, 1f, 1f);
@@ -285,10 +287,10 @@ public class CustomFontRenderer
     }
     
     public int drawStringWithShadow(final String text, final float x, final float y, final int color) {
-        // Correct shadow color: Black with alpha. If primary color has alpha, use half of it.
+        // Shadow alpha should be half of the original alpha (or at least capped)
         int alpha = (color >> 24 & 0xFF);
-        int shadowColor = (alpha / 4 << 24); // Dark shadow
-        this.drawString(text, x + 0.6f, y + 0.6f, shadowColor);
+        int shadowColor = (color & 0xFCFCFC) >> 2 | (alpha / 2 << 24);
+        this.drawString(text, x + 1.0f, y + 1.0f, shadowColor);
         return this.drawString(text, x, y, color);
     }
     
@@ -441,9 +443,7 @@ public class CustomFontRenderer
         }
     }
 
-    static {
-        COLOR_CODE_PATTERN = Pattern.compile("\u00A7[0123456789abcdefklmnor]");
-    }
+
     
     protected class CharData {
         public float width;

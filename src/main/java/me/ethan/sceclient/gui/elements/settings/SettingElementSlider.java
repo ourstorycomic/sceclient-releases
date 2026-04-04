@@ -48,11 +48,23 @@ public class SettingElementSlider extends SettingElement
     
     @Override
     public boolean mouseClicked(final int mouseX, final int mouseY, final int mouseButton) {
+        if (this.mouseClickedReset(mouseX, mouseY)) {
+            return true;
+        }
         if (this.enabled && this.hovered) {
             this.sliderValue = (mouseX - (this.getX() + 4f)) / (this.width - 8f);
             return this.dragging = true;
         }
         return false;
+    }
+    
+    @Override
+    protected void onReset() {
+        if (this.setting != null) {
+            float val = (this.setting.getType() == Setting.Type.INT_SLIDER) ? this.setting.getInt() : this.setting.getFloat();
+            this.sliderValue = MathUtil.normalizeValue(val, this.min, this.max, this.step);
+            this.visualSlider.setTarget(this.sliderValue);
+        }
     }
     
     @Override

@@ -38,6 +38,19 @@ public class PracticeModule extends Module {
         if (!this.sessionManager.isActive() && ModuleConfig.INSTANCE.isEnabled(this)) {
             ModuleConfig.INSTANCE.setEnabled(this, false);
         }
+        
+        // --- Emergency Exit: Real Body Damage Detection ---
+        if (this.sessionManager.isActive() && Minecraft.getMinecraft().thePlayer != null) {
+            Minecraft mc = Minecraft.getMinecraft();
+            // In 1.8.9, hurtTime reaches maxHurtTime (usually 10 or 20) on hit
+            // We check for == max - 1 to catch it immediately as it turns red
+            if (mc.thePlayer.hurtTime == mc.thePlayer.maxHurtTime - 1 && mc.thePlayer.maxHurtTime > 0) {
+                if (!this.sessionManager.isDamageExpected()) {
+                    LOGGER.warn("Emergency exit: Real body took unexpected damage!");
+                    stopPractice("\u00a7cReal body took damage! Practice ended for safety.");
+                }
+            }
+        }
 
         // Infinite blocks logic
         if (this.sessionManager.isActive() && (this.sessionManager.getActiveMode() == PracticeModeType.CLUTCH || this.sessionManager.getActiveMode() == PracticeModeType.BRIDGE)) {

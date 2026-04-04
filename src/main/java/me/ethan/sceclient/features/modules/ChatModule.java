@@ -54,6 +54,11 @@ public class ChatModule extends IModuleRenderer
     public int getHeight() { 
         if (mc.ingameGUI == null || mc.ingameGUI.getChatGUI() == null) return CHAT_H;
         
+        // --- STABILITY FIX: Use fixed height in Editor to prevent "jumping" ---
+        if (mc.currentScreen instanceof GuiHUDEditor) {
+            return CHAT_H; // Standard 44 pixels for a stable hitbox
+        }
+
         // Use accessor interface to count actually drawn lines for a tight hitbox in the editor.
         try {
             if (mc.ingameGUI.getChatGUI() instanceof me.ethan.sceclient.utils.accessor.IGuiNewChat) {
@@ -61,7 +66,7 @@ public class ChatModule extends IModuleRenderer
                 int lines = accessor.getDrawnChatLines().size();
                 if (lines > 0) {
                     // Each line is roughly 9 pixels high.
-                    return lines * 9 + 4;
+                    return Math.max(CHAT_H, lines * 9 + 4);
                 }
             }
         } catch (Exception ignored) {}
@@ -72,8 +77,6 @@ public class ChatModule extends IModuleRenderer
     /**
      * Called only by the HUD editor's ElementLocation – draws a placeholder
      * so the user can see and drag the chat window.
-     * During normal gameplay Client.onRenderOverlay early-returns for HUD editor,
-     * so vanilla chat rendering (shifted by MixinGuiNewChat) is used instead.
      */
     @Override
     public void render(float x, float y) {
@@ -81,15 +84,21 @@ public class ChatModule extends IModuleRenderer
         int w = getWidth();
         int h = getHeight();
         
-        // Draw the selection box
-        GLRectUtils.drawRect(x, y, x + w, y + h, new Color(0, 0, 0, 80).getRGB());
+        // Draw the selection box (semi-transparent)
+        GLRectUtils.drawRect(x, y, x + w, y + h, new Color(0, 0, 0, 50).getRGB());
         
         // Indicate that this is the chat area
-        // Height includes the bottom padding.
-        String label = "Chat Content (" + ((h-4)/9) + " lines)";
+        String label = "Chat Box";
         mc.fontRendererObj.drawStringWithShadow(label, x + w / 2f - mc.fontRendererObj.getStringWidth(label) / 2f, y + h / 2f - 4, 0xFFFFFFFF);
         
-        // Red dot at the very bottom (Anchor Point = ActualY)
+        // Show current scale
+        float sc = me.ethan.sceclient.config.ModuleConfig.INSTANCE.getScale(this);
+        if (sc != 1.0f) {
+            String scLabel = String.format("%.1fx", sc);
+            mc.fontRendererObj.drawStringWithShadow(scLabel, x + 2, y + 2, 0xFFFFF000);
+        }
+
+        // Red dot at the bottom-left (Anchor Point = ActualX/ActualY for BOTTOM_LEFT)
         GLRectUtils.drawRect(x, y + h - 1, x + 2, y + h + 1, 0xFFFF0000);
     }
 }

@@ -4,28 +4,54 @@ import me.ethan.sceclient.Client;
 import me.ethan.sceclient.features.SettingsManager;
 import net.minecraft.client.gui.FontRenderer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FontRenderer.class)
 public abstract class MixinFontRenderer {
 
-    @Inject(method = "drawString(Ljava/lang/String;FFIZ)I", at = @At("HEAD"), cancellable = true)
-    private void onDrawString(String text, float x, float y, int color, boolean dropShadow, CallbackInfoReturnable<Integer> cir) {
-        if (Client.ignoreCustomFont) return;
+    @Shadow public float posX;
+    @Shadow public float posY;
+    @Shadow public int textColor;
+    @Shadow public float alpha;
+
+    @Inject(method = "renderStringAtPos(Ljava/lang/String;Z)V", at = @At("HEAD"), cancellable = true)
+    private void onRenderStringAtPos(String text, boolean shadow, CallbackInfo ci) {
+        if (Client.ignoreCustomFont || text == null || text.isEmpty()) return;
+        
+        // --- Legacy Icon & Numeric Fallback ---
+        if (text.length() == 1 && text.charAt(0) > 0x2000) return;
+        
+        boolean allDigits = true;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\u00A7') { i++; continue; }
+            if (!Character.isDigit(c)) { allDigits = false; break; }
+        }
+        if (allDigits) return;
+
         if (Client.globalRenderer != null && SettingsManager.INSTANCE.improvedFontRenderer.getBoolean()) {
-            if (dropShadow) {
-                cir.setReturnValue(Client.globalRenderer.drawStringWithShadow(text, x, y, color));
+            // Combine vanilla textColor and alpha into a single ARGB integer
+            int color = (this.textColor & 0x00FFFFFF) | ((int) (this.alpha * 255.0f) << 24);
+            
+            if (shadow) {
+                Client.globalRenderer.drawStringWithShadow(text, this.posX, this.posY, color);
             } else {
-                cir.setReturnValue(Client.globalRenderer.drawString(text, x, y, color));
+                Client.globalRenderer.drawString(text, this.posX, this.posY, color);
             }
+            
+            // CRITICAL: Update posX to maintain cursor position/MOTD alignment
+            this.posX += Client.globalRenderer.getWidth(text);
+            ci.cancel();
         }
     }
 
     @Inject(method = "getStringWidth", at = @At("HEAD"), cancellable = true)
     private void onGetStringWidth(String text, CallbackInfoReturnable<Integer> cir) {
-        if (Client.ignoreCustomFont) return;
+        if (Client.ignoreCustomFont || text == null) return;
         if (Client.globalRenderer != null && SettingsManager.INSTANCE.improvedFontRenderer.getBoolean()) {
             cir.setReturnValue((int) Client.globalRenderer.getWidth(text));
         }

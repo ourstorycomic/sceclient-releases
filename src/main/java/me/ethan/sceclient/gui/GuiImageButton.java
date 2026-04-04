@@ -76,15 +76,15 @@ public class GuiImageButton extends GuiButton {
                 this.xPosition + this.width, this.yPosition + this.height,
                 0x00000000, 0xDD000000);
 
-        // 4. Typography (Fixed Position)
+        // Typography (Fixed Position)
         // Interpolate text color from 0xCCCCCC to 0xFFFFFF based on hover animation
         int textGrey = (int)(204 + (51 * (hoverAlpha / 255.0f)));
         int textColor = (255 << 24) | (textGrey << 16) | (textGrey << 8) | textGrey;
         
         int textX = this.xPosition + 8;
-        int textY = this.yPosition + this.height - 8 - (int)me.ethan.sceclient.Client.menuTitleRenderer.getHeight(this.displayString);
+        int textY = this.yPosition + this.height - 8 - 8; // approx 8px height
         
-        me.ethan.sceclient.Client.menuTitleRenderer.drawString(this.displayString, textX, textY, textColor);
+        mc.fontRendererObj.drawString(this.displayString, textX, textY, textColor);
 
         // 5. Smooth Outline (Alpha Animation)
         if (hoverAlpha > 1.0f) {

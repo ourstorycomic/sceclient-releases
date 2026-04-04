@@ -13,11 +13,31 @@ public class Setting
     private final String description;
     private final String key;
     private final List<Object> value;
+    private Object defaultValue; // For "Reset to Default" feature
     private Type type;
     private Consumer<Setting> consumer;
     
     public Setting(final Module module, final String description) {
         this(module, description, description.replace(" ", "").toUpperCase());
+    }
+    
+    /** Reset the setting to its original default value. */
+    public void reset() {
+        if (defaultValue != null) {
+            this.setValue(defaultValue);
+        }
+    }
+
+    /** Check if current value matches default. */
+    public boolean isDefault() {
+        if (defaultValue == null) return true;
+        Object current = this.getObject();
+        if (current instanceof ColorObject && defaultValue instanceof ColorObject) {
+            ColorObject c1 = (ColorObject) current;
+            ColorObject c2 = (ColorObject) defaultValue;
+            return c1.getColor() == c2.getColor() && c1.isChroma() == c2.isChroma() && c1.getChromaSpeed() == c2.getChromaSpeed();
+        }
+        return Objects.equals(current, defaultValue);
     }
     
     public Setting onValueChanged(final Consumer<Setting> consumer) {
@@ -27,30 +47,36 @@ public class Setting
     
     public Setting setDefault(final int color, final int chromaSpeed) {
         this.type = Type.COLOR;
-        this.replaceIndex(0, new ColorObject(color, chromaSpeed != 0, chromaSpeed));
+        ColorObject co = new ColorObject(color, chromaSpeed != 0, chromaSpeed);
+        this.replaceIndex(0, co);
+        this.defaultValue = new ColorObject(color, chromaSpeed != 0, chromaSpeed); // Store copy
         return this;
     }
     
     public Setting setDefault(final KeyBinding keyBinding) {
         this.type = Type.KEYBIND;
         this.replaceIndex(0, keyBinding);
+        this.defaultValue = keyBinding;
         return this;
     }
     
     public Setting setDefault(final String s) {
         this.type = Type.DEFAULT;
         this.replaceIndex(0, s);
+        this.defaultValue = s;
         return this;
     }
     
     public Setting setDefault(final Number n) {
         this.replaceIndex(0, n);
+        this.defaultValue = n;
         return this;
     }
     
     public Setting setDefault(final boolean b) {
         this.type = Type.CHECKBOX;
         this.replaceIndex(0, b);
+        this.defaultValue = b;
         return this;
     }
     

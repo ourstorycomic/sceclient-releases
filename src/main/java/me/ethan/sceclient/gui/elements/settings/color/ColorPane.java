@@ -39,6 +39,9 @@ public class ColorPane extends SettingElementPane
         tessellator.draw();
         GL11.glPointSize(1.0f);
         GLRectUtils.drawRoundedOutline(this.getX() - 0.5f, this.getY() - 0.2f, this.getX() + this.width + 0.4f, this.getY() + this.height + 0.4f, 2.0f, 1.5f, new Color(200, 200, 200, 255).getRGB());
+        
+        GlStateManager.enableTexture2D();
+        GlStateManager.shadeModel(7424);
     }
     
     @Override

@@ -70,6 +70,16 @@ public abstract class MixinEntityRenderer {
         if (LeanModule.INSTANCE != null) {
             float roll = LeanModule.INSTANCE.getRoll(partialTicks);
             if (Math.abs(roll) > 0.01f) {
+                // Apply horizontal camera shift (Peeking)
+                if (!LeanModule.INSTANCE.physicalLean.getBoolean()) {
+                    float maxRoll = LeanModule.INSTANCE.maxRoll.getFloat();
+                    float moveOffset = LeanModule.INSTANCE.moveOffset.getFloat();
+                    float shift = (roll / maxRoll) * moveOffset;
+                    // Shift the camera along the local X axis (sideways)
+                    GlStateManager.translate(shift, 0, 0);
+                }
+                
+                // Then apply the roll rotation
                 GlStateManager.rotate(roll, 0f, 0f, 1f);
             }
         }

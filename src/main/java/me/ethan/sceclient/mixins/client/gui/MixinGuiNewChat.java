@@ -59,27 +59,32 @@ public class MixinGuiNewChat implements IGuiNewChat {
         }
     }
 
-    /** Shift the chat window by the HUD-editor-configured position. */
     @Inject(method = "drawChat", at = @At("HEAD"))
     private void preDrawChat(int updateCounter, CallbackInfo ci) {
         chatMatrixPushed = false;
         if (ChatModule.INSTANCE == null || !me.ethan.sceclient.config.ModuleConfig.INSTANCE.isEnabled(ChatModule.INSTANCE)) return;
+        
         ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
         float sc = ModuleConfig.INSTANCE.getScale(ChatModule.INSTANCE);
         float ax = ModuleConfig.INSTANCE.getActualX(ChatModule.INSTANCE);
         float ay = ModuleConfig.INSTANCE.getActualY(ChatModule.INSTANCE);
-        
-        // Pivot around the bottom-left of the SCREEN (simplest absolute reference)
-        float vanillaX = 2f;
-        float vanillaY = sr.getScaledHeight();
 
+        // Vanilla anchor for chat is typically BOTTOM-LEFT (x=2, y=screenHeight).
+        // We shift the entire coordinate system to our custom (ax, ay).
         net.minecraft.client.renderer.GlStateManager.pushMatrix();
-        // 1. Move to desired screen position (the anchor point)
+        
+        // 1. Move to the target top-left of the box (ax, ay)
         net.minecraft.client.renderer.GlStateManager.translate(ax, ay, 0);
-        // 2. Apply scale around that anchor point
-        if (sc != 1.0f) net.minecraft.client.renderer.GlStateManager.scale(sc, sc, 1.0f);
-        // 3. Move back by the vanilla anchor point position
-        net.minecraft.client.renderer.GlStateManager.translate(-vanillaX, -vanillaY, 0);
+        
+        // 2. Apply scale
+        if (sc != 1.0f) {
+            net.minecraft.client.renderer.GlStateManager.scale(sc, sc, 1.0f);
+        }
+        
+        // 3. Move back by the vanilla "anchor" so vanilla drawing (which uses fixed numbers)
+        // lands at the (0, 0) of our transformed space.
+        // Vanilla draws text at y=j2-8. If there are 10 lines, it's roughly screenHeight-something.
+        net.minecraft.client.renderer.GlStateManager.translate(-2, -sr.getScaledHeight(), 0);
 
         chatMatrixPushed = true;
     }

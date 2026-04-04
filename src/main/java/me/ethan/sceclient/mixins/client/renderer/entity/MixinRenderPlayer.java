@@ -5,6 +5,7 @@ import me.ethan.sceclient.cosmetics.LayerCape;
 import me.ethan.sceclient.cosmetics.LayerCosmetic;
 import me.ethan.sceclient.features.modules.HealthIndicatorModule;
 import me.ethan.sceclient.features.modules.PlayerInventoryViewerModule;
+import me.ethan.sceclient.features.modules.ScopeGlintModule;
 import me.ethan.sceclient.utils.KeyBinding;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
@@ -74,12 +75,10 @@ public abstract class MixinRenderPlayer extends RendererLivingEntity<AbstractCli
     private void onDoRenderReturn(AbstractClientPlayer entityIn, double x, double y,
                                   double z, float entityYaw, float partialTicks,
                                   CallbackInfo ci) {
-        if (entityIn == Minecraft.getMinecraft().thePlayer) return;
-
         Minecraft mc = Minecraft.getMinecraft();
 
-        // 1. Health Indicator
-        if (HealthIndicatorModule.INSTANCE != null
+        // 1. Health Indicator (External only)
+        if (entityIn != mc.thePlayer && HealthIndicatorModule.INSTANCE != null
                 && ModuleConfig.INSTANCE.isEnabled(HealthIndicatorModule.INSTANCE)) {
             EntityPlayer player = entityIn;
             float hp     = HealthIndicatorModule.INSTANCE.resolveHealth(player);
@@ -89,13 +88,18 @@ public abstract class MixinRenderPlayer extends RendererLivingEntity<AbstractCli
                     mc, player, x, y, z, hp, maxHp, absorb, this.renderManager);
         }
 
-        // 2. Inventory Viewer
-        if (PlayerInventoryViewerModule.INSTANCE != null
+        // 2. Inventory Viewer (External only)
+        if (entityIn != mc.thePlayer && PlayerInventoryViewerModule.INSTANCE != null
                 && ModuleConfig.INSTANCE.isEnabled(PlayerInventoryViewerModule.INSTANCE)) {
             KeyBinding kb = (KeyBinding) PlayerInventoryViewerModule.INSTANCE.keybind.getObject();
             if (kb.isKeyDown()) {
                 render3DInventoryPanel(mc, entityIn, x, y, z);
             }
+        }
+
+        // 3. Scope Glint (Visible on self in 3rd person + others)
+        if (ScopeGlintModule.INSTANCE != null) {
+            ScopeGlintModule.INSTANCE.renderGlint(entityIn, x, y, z, partialTicks);
         }
     }
 

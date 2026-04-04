@@ -47,10 +47,21 @@ public class SettingElementKeybind extends SettingElement
     
     @Override
     public boolean mouseClicked(final int mouseX, final int mouseY, final int mouseButton) {
+        if (this.mouseClickedReset(mouseX, mouseY)) {
+            return true;
+        }
         if (this.enabled && this.hovered) {
             this.selection = true;
         }
-        return super.mouseClicked(mouseX, mouseY, mouseButton);
+        return false;
+    }
+
+    @Override
+    protected void onReset() {
+        if (this.setting != null && this.setting.getObject() instanceof KeyBinding) {
+            this.keycode = ((KeyBinding)this.setting.getObject()).getKeyCode();
+            this.width = (int)Math.max(40.0f, Client.titleRenderer.getWidth(Keyboard.getKeyName(this.keycode)) + 10.0f);
+        }
     }
     
     @Override

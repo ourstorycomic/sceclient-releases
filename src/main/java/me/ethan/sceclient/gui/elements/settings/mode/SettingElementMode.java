@@ -64,6 +64,9 @@ public class SettingElementMode extends SettingElement
 
     @Override
     public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        if (this.mouseClickedReset(mouseX, mouseY)) {
+            return true;
+        }
         if (!this.enabled) return false;
         
         int btnW = 10;
@@ -89,5 +92,12 @@ public class SettingElementMode extends SettingElement
         }
 
         return this.hovered;
+    }
+
+    @Override
+    protected void onReset() {
+        if (this.setting != null) {
+            this.mode = this.setting.getInt();
+        }
     }
 }

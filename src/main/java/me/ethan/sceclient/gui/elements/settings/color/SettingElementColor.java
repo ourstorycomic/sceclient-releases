@@ -42,9 +42,14 @@ public class SettingElementColor extends SettingElement
     }
     
     @Override
-    public void renderElement(final float partialTicks) {
+    public int getX() {
         int titleW = (int) Client.titleRenderer.getWidth(this.setting.getDescription());
-        int startX = this.x + titleW + 15;
+        return this.x + titleW + 30;
+    }
+
+    @Override
+    public void renderElement(final float partialTicks) {
+        int startX = this.getX();
         
         this.colorPane.x = startX;
         this.alphaPane.x = startX + 104;
@@ -72,6 +77,9 @@ public class SettingElementColor extends SettingElement
     
     @Override
     public boolean mouseClicked(final int mouseX, final int mouseY, final int mouseButton) {
+        if (this.mouseClickedReset(mouseX, mouseY)) {
+            return true;
+        }
         boolean subPaneClicked = false;
         if (this.expanded) {
             subPaneClicked |= this.chroma.mouseClicked(mouseX, mouseY, mouseButton);
@@ -83,8 +91,23 @@ public class SettingElementColor extends SettingElement
         if (!subPaneClicked && this.enabled && this.hovered) {
             this.expanded = !this.expanded;
             this.update.apply(this, this.expanded);
+            return true; // Toggle handled
         }
-        return super.mouseClicked(mouseX, mouseY, mouseButton);
+        return subPaneClicked; // Returns true if a sub-pane was clicked
+    }
+
+    @Override
+    protected void onReset() {
+        if (this.setting != null && this.setting.getColorObject() != null) {
+            this.color = new Color(this.setting.getColor(), true).getRGB();
+            final int[] hsv = GuiUtils.rgbToHsv(this.color & 0xFFFFFF);
+            this.huePane.hue = ((hsv[0] == -1) ? 0 : hsv[0]);
+            this.colorPane.saturation = hsv[1];
+            this.colorPane.value = hsv[2];
+            this.alphaPane.alpha = GuiUtils.getAlpha(this.color);
+            this.chroma.active = this.setting.getColorObject().isChroma();
+            this.chromaSpeed.sliderValue = MathUtil.normalizeValue(this.setting.getColorObject().getChromaSpeed(), 0.0f, 80.0f, 1.0f);
+        }
     }
     
     @Override
@@ -104,8 +127,7 @@ public class SettingElementColor extends SettingElement
         hoverAnim.update(deltaTime);
         float hVal = hoverAnim.getValue();
 
-        int titleW = (int) Client.titleRenderer.getWidth(this.setting.getDescription());
-        int startX = this.x + titleW + 15;
+        int startX = this.getX();
         
         GLRectUtils.drawRoundedRect(startX, this.getY(), startX + 30, this.getY() + 10, 2.0f, this.setting.getColor());
         
@@ -115,9 +137,9 @@ public class SettingElementColor extends SettingElement
     
     @Override
     public boolean hovered(final int mouseX, final int mouseY) {
-        int titleW = (int) Client.titleRenderer.getWidth(this.setting.getDescription());
-        int startX = this.x + titleW + 15;
-        return this.hovered = (mouseX >= startX && mouseX <= startX + 30 && mouseY >= this.getY() && mouseY <= this.getY() + 10);
+        int startX = this.getX();
+        // Expand hitbox to 100px width to include the HEX color string
+        return this.hovered = (mouseX >= startX && mouseX <= startX + 100 && mouseY >= this.getY() && mouseY <= this.getY() + 10);
     }
     
     @FunctionalInterface

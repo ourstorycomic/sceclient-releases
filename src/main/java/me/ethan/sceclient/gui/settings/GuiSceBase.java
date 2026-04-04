@@ -326,4 +326,11 @@ public abstract class GuiSceBase extends GuiScreen {
         Color c = new Color(color);
         return new Color(c.getRed(), c.getGreen(), c.getBlue(), alpha).getRGB();
     }
+
+    public void drawToolTip(String text, int x, int y) {
+        int width = this.mc.fontRendererObj.getStringWidth(text) + 6;
+        int height = 12;
+        GuiUtils.drawRect(x + 5, y + 5, x + 5 + width, y + 5 + height, new Color(0, 0, 0, 180).getRGB());
+        this.mc.fontRendererObj.drawString(text, x + 8, y + 7, 0xFFFFFFFF);
+    }
 }

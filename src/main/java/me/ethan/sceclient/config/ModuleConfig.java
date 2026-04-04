@@ -186,7 +186,7 @@ public class ModuleConfig extends Config
     }
 
     public void setScale(final Module module, final float scale) {
-        this.scales.put(module, Math.max(0.2f, Math.min(5.0f, scale)));
+        this.scales.put(module, Math.max(0.2f, Math.min(2.5f, scale)));
     }
     
     static {

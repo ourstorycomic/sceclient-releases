@@ -147,14 +147,28 @@ public class GuiModuleSettings extends GuiSceBase
         }
     }
 
+    private static final net.minecraft.util.ResourceLocation RESET_ICON = new net.minecraft.util.ResourceLocation("sceclient/icons/reset.png");
+
     @Override
     protected void drawStatic(int mouseX, int mouseY, float partialTicks) {
         // Title hạ thấp xuống 5px so với mép Content Area để không bị Header che
         int titleY = 5; 
         // Lấy tên module - trim nếu quá dài
-        String modName = this.mc.fontRendererObj.trimStringToWidth(this.module.displayName.toUpperCase() + " SETTINGS", this.contentWidth - 40);
+        String modName = this.mc.fontRendererObj.trimStringToWidth(this.module.displayName.toUpperCase() + " SETTINGS", this.contentWidth - 60);
         Client.titleRenderer2.drawString(modName, 
                 this.contentStartX + 20, this.contentStartY + titleY, new Color(200, 200, 200, 255).getRGB());
+        
+        // --- GLOBAL RESET BUTTON ---
+        int resetX = this.contentStartX + this.contentWidth - 30;
+        int resetY = this.contentStartY + titleY + 2;
+        this.mc.getTextureManager().bindTexture(RESET_ICON);
+        boolean hovered = mouseX >= resetX && mouseX <= resetX + 12 && mouseY >= resetY && mouseY <= resetY + 12;
+        GuiUtils.setGlColor(hovered ? Client.getMainColor(255) : 0xAAFFFFFF);
+        GuiUtils.drawModalRectWithCustomSizedTexture(resetX, resetY, 0, 0, 12, 12, 12, 12);
+        if (hovered) {
+            this.drawToolTip("Reset all settings to default", mouseX, mouseY);
+        }
+
         GuiUtils.drawRect(this.contentStartX + 10, this.contentStartY + titleY + 14, this.contentStartX + this.contentWidth - 10, this.contentStartY + titleY + 15, new Color(255, 255, 255, 30).getRGB());
     }
 
@@ -207,6 +221,18 @@ public class GuiModuleSettings extends GuiSceBase
 
     @Override
     protected void mouseClickedContent(int mouseX, int mouseY, int mouseButton) throws IOException {
+        // --- GLOBAL RESET CLICK ---
+        if (mouseButton == 0) {
+            int resetX = this.contentStartX + this.contentWidth - 30;
+            int resetY = this.contentStartY + 5 + 2; // Aligned with header icon
+            if (mouseX >= resetX && mouseX <= resetX + 12 && mouseY >= resetY && mouseY <= resetY + 12) {
+                this.module.resetSettings();
+                this.mc.thePlayer.playSound("gui.button.press", 1, 1);
+                this.initContent(); // Refresh elements to reflect new values
+                return;
+            }
+        }
+
         if (this.module instanceof me.ethan.sceclient.features.modules.CrosshairModule && mouseButton == 0) {
             me.ethan.sceclient.features.modules.CrosshairModule cm = (me.ethan.sceclient.features.modules.CrosshairModule)this.module;
             int cell = cm.customCellSize.getInt();

@@ -47,9 +47,9 @@ public class LeanModule extends Module {
         this.maxRoll    = new Setting(this, "Max Roll")
                 .setDefault(14f).setRange(2f, 30f, 1f);
         this.moveOffset   = new Setting(this, "Move Offset")
-                .setDefault(0.0f).setRange(0f, 1.5f, 0.05f);
+                .setDefault(0.4f).setRange(0f, 1.5f, 0.05f); // 0.4 blocks of side-peek by default
         this.physicalLean = new Setting(this, "Physical Lean")
-                .setDefault(false);
+                .setDefault(false); // KEEP FALSE FOR SAFETY - visual only by default
         this.leanSpeed    = new Setting(this, "Lean Speed")
                 .setDefault(12f).setRange(3f, 30f, 1f);
 

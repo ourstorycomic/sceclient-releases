@@ -242,6 +242,22 @@ public class PracticeSessionManager {
 		return this.active;
 	}
 
+	public boolean isDamageExpected() {
+	    if (!this.active) return false;
+	    
+	    // In certain modes, damage from bots is expected
+	    if (this.activeMode == PracticeModeType.PVP || this.activeMode == PracticeModeType.CLUTCH) {
+	        net.minecraft.entity.Entity bot = this.mc.theWorld.getEntityByID(-999);
+	        if (bot != null && this.mc.thePlayer != null) {
+	            // If the practice bot is within 6 blocks, it's likely a practice hit
+	            if (this.mc.thePlayer.getDistanceSqToEntity(bot) < 36.0D) {
+	                return true;
+	            }
+	        }
+	    }
+	    return false;
+	}
+
 	public void registerPlacedBlock(BlockPos pos) {
 	    if (this.active) {
             if (this.isEditMode) return;

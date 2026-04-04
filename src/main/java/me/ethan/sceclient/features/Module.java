@@ -80,5 +80,9 @@ public abstract class Module
     public int getTextureIndex() {
         return this.textureIndex;
     }
+
+    public void resetSettings() {
+        this.settings.forEach(me.ethan.sceclient.utils.Setting::reset);
+    }
 }
 

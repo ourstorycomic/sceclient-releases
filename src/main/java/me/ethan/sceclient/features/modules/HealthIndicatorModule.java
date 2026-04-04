@@ -196,15 +196,15 @@ public class HealthIndicatorModule extends Module {
             color = 0xFFFF0000;
         }
 
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GlStateManager.disableTexture2D();
         GL11.glEnable(GL11.GL_LINE_SMOOTH);
-        GL11.glEnable(GL11.GL_BLEND);
+        GlStateManager.enableBlend();
         
         // Draw RE Background Grid (Dark horizontal lines) - ONLY if background is enabled
         if (mc.theWorld != null && HealthIndicatorModule.INSTANCE.showBackground.getBoolean()) {
             GL11.glLineWidth(1.0f);
             GL11.glBegin(GL11.GL_LINES);
-            GL11.glColor4f(0.0f, 0.3f, 0.0f, 0.3f); // Very subtle dark green
+            GlStateManager.color(0.0f, 0.3f, 0.0f, 0.3f); // Very subtle dark green
             for (int i = -10; i <= 10; i += 4) {
                  GL11.glVertex2f(x, y + i);
                  GL11.glVertex2f(x + width, y + i);
@@ -224,10 +224,10 @@ public class HealthIndicatorModule extends Module {
         for (int pass = 0; pass < 2; pass++) {
             if (pass == 0) {
                 GL11.glLineWidth(3.0f);
-                GL11.glColor4f(r, g, b, 0.3f); // Glow
+                GlStateManager.color(r, g, b, 0.3f); // Glow
             } else {
                 GL11.glLineWidth(1.2f);
-                GL11.glColor4f(r, g, b, 1.0f); // Core
+                GlStateManager.color(r, g, b, 1.0f); // Core
             }
             
             GL11.glBegin(GL11.GL_LINE_STRIP);
@@ -264,7 +264,8 @@ public class HealthIndicatorModule extends Module {
         }
         
         GL11.glDisable(GL11.GL_LINE_SMOOTH);
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GlStateManager.enableTexture2D();
+        GlStateManager.color(1f, 1f, 1f, 1f); // Re-sync color state correctly
     }
 
     private float expBump(double t, double center, double sigma2, double amplitude) {
