@@ -296,6 +296,8 @@ public class HealthIndicatorModule extends Module {
         if (!scoreboardBypass.getBoolean()) return player.getHealth();
 
         Minecraft  mc      = Minecraft.getMinecraft();
+        if (mc.theWorld == null) return player.getHealth(); // Fix NPE on Main Menu
+        
         Scoreboard board   = mc.theWorld.getScoreboard();
         String     name    = player.getName();
         float      maxHp   = player.getMaxHealth();

@@ -47,8 +47,7 @@ public abstract class MixinFontRenderer {
             // Antialiased custom fonts look "blurry" or "thick" when drawn twice (once for shadow, once for main).
             // We skip the vanilla shadow pass entirely and let the custom renderer handle it during the main pass.
             if (shadow) {
-                // Shadow pass: Do nothing but update cursor position
-                this.posX += Client.globalRenderer.getWidth(text);
+                // Shadow pass: Do nothing. We handle shadows in a single pass during the main call.
                 ci.cancel();
                 return;
             }

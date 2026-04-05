@@ -78,7 +78,7 @@ public abstract class MixinRenderPlayer extends RendererLivingEntity<AbstractCli
         Minecraft mc = Minecraft.getMinecraft();
 
         // 1. Health Indicator (External only)
-        if (entityIn != mc.thePlayer && HealthIndicatorModule.INSTANCE != null
+        if (mc.theWorld != null && entityIn != mc.thePlayer && HealthIndicatorModule.INSTANCE != null
                 && ModuleConfig.INSTANCE.isEnabled(HealthIndicatorModule.INSTANCE)) {
             EntityPlayer player = entityIn;
             float hp     = HealthIndicatorModule.INSTANCE.resolveHealth(player);
@@ -89,7 +89,7 @@ public abstract class MixinRenderPlayer extends RendererLivingEntity<AbstractCli
         }
 
         // 2. Inventory Viewer (External only)
-        if (entityIn != mc.thePlayer && PlayerInventoryViewerModule.INSTANCE != null
+        if (mc.theWorld != null && entityIn != mc.thePlayer && PlayerInventoryViewerModule.INSTANCE != null
                 && ModuleConfig.INSTANCE.isEnabled(PlayerInventoryViewerModule.INSTANCE)) {
             KeyBinding kb = (KeyBinding) PlayerInventoryViewerModule.INSTANCE.keybind.getObject();
             if (kb.isKeyDown()) {
