@@ -238,7 +238,8 @@ public class CustomFontRenderer
         float alphaVal = (drawColor >> 24 & 0xFF) / 255.0f;
         // Visibility Boost: Server sidebars often use very low alpha (like 0x20). 
         // We boost it here so high-res fonts don't lose their edges/legibility.
-        if (alphaVal < 0.5f && alphaVal > 0.0f) alphaVal = Math.min(1.0f, alphaVal * 2.2f);
+        // Sharpness Improvement: Increased boost factor from 2.2f to 3.5f for the ultimate crisp look.
+        if (alphaVal < 0.5f && alphaVal > 0.0f) alphaVal = Math.min(1.0f, alphaVal * 3.5f);
 
         GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, alphaVal);
         GlStateManager.enableTexture2D();
@@ -279,9 +280,12 @@ public class CustomFontRenderer
         }
         GL11.glEnd();
         
-        // Restore GL states for sub-sequent 3D rendering (like Profile skins)
+        // Restore GL states for sub-sequent 3D rendering (like Profile skins and Inventory items)
         GlStateManager.enableDepth();
         GlStateManager.depthMask(true);
+        GlStateManager.enableLighting();
+        // Restore Minecraft vanilla alpha testing threshold (GL_GREATER 0.1)
+        GlStateManager.alphaFunc(516, 0.1f);
         
         GlStateManager.popMatrix();
         GlStateManager.color(1f, 1f, 1f, 1f);
