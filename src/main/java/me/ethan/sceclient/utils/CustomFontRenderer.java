@@ -11,6 +11,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 import java.io.*;
+import org.lwjgl.*;
 import org.lwjgl.opengl.*;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -236,10 +237,9 @@ public class CustomFontRenderer
         float startX = x;
 
         float alphaVal = (drawColor >> 24 & 0xFF) / 255.0f;
-        // Visibility Boost: Server sidebars often use very low alpha (like 0x20). 
-        // We boost it here so high-res fonts don't lose their edges/legibility.
-        // Sharpness Improvement: Final boost factor set to 4.5f for maximum clarity on competitive servers.
-        if (alphaVal < 0.5f && alphaVal > 0.0f) alphaVal = Math.min(1.0f, alphaVal * 4.5f);
+        // Reverting alpha-boost: User reports it makes non-text UI elements solid (opaque) and ugly.
+        // Standard transparency must be maintained for a premium feel.
+        // if (alphaVal < 0.5f && alphaVal > 0.0f) alphaVal = Math.min(1.0f, alphaVal * 4.5f);
 
         GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, alphaVal);
         GlStateManager.enableTexture2D();
@@ -247,6 +247,12 @@ public class CustomFontRenderer
         GlStateManager.disableLighting();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
+        
+        // Character style state
+        boolean bold = false;
+        boolean italic = false;
+        boolean underline = false;
+        boolean strikethrough = false;
         
         // Clean character edges and preserve faint/translucent scoreboard colors
         GlStateManager.enableAlpha();
@@ -262,22 +268,76 @@ public class CustomFontRenderer
             char c = text.charAt(i);
             if (c == '\u00A7' && i + 1 < text.length()) {
                 int colorIndex = "0123456789abcdefklmnor".indexOf(text.toLowerCase().charAt(i + 1));
-                if (colorIndex != -1 && colorIndex < 16) {
-                    GL11.glEnd(); // End current triangle batch to change color
-                    int colorCode = this.colorCodes[colorIndex];
-                    // USE alphaVal (boosted) instead of original drawColor alpha, otherwise scoreboard stays blurry after color codes
-                    GlStateManager.color((colorCode >> 16 & 0xFF) / 255.0f, (colorCode >> 8 & 0xFF) / 255.0f, (colorCode & 0xFF) / 255.0f, alphaVal);
-                    GL11.glBegin(GL11.GL_TRIANGLES);
-                } else if (colorIndex == 21) { // Reset
-                    GL11.glEnd();
-                    // USE alphaVal (boosted) for reset to maintain sharpness
-                    GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, alphaVal);
-                    GL11.glBegin(GL11.GL_TRIANGLES);
+                if (colorIndex != -1) {
+                    if (colorIndex < 16) {
+                        bold = false; italic = false; underline = false; strikethrough = false;
+                        GL11.glEnd();
+                        int colorCode = this.colorCodes[colorIndex];
+                        GlStateManager.color((colorCode >> 16 & 0xFF) / 255.0f, (colorCode >> 8 & 0xFF) / 255.0f, (colorCode & 0xFF) / 255.0f, alphaVal);
+                        GL11.glBegin(GL11.GL_TRIANGLES);
+                    } else if (colorIndex == 17) { bold = true;
+                    } else if (colorIndex == 18) { strikethrough = true;
+                    } else if (colorIndex == 19) { underline = true;
+                    } else if (colorIndex == 20) { italic = true;
+                    } else if (colorIndex == 21) { 
+                        bold = false; italic = false; underline = false; strikethrough = false;
+                        GL11.glEnd();
+                        GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, alphaVal);
+                        GL11.glBegin(GL11.GL_TRIANGLES);
+                    }
                 }
                 i++;
             } else if (c < charData.length && c >= 0 && charData[c] != null) {
+                if (italic) {
+                    GL11.glEnd();
+                    GlStateManager.pushMatrix();
+                    // Manual skew matrix for italics: [1, 0.25, 0, 0,  0, 1, 0, 0,  ...]
+                    java.nio.FloatBuffer skew = BufferUtils.createFloatBuffer(16).put(new float[]{
+                        1, 0, 0, 0, 
+                        0.25f, 1, 0, 0, 
+                        0, 0, 1, 0, 
+                        0, 0, 0, 1
+                    });
+                    skew.flip();
+                    GL11.glMultMatrix(skew);
+                    GL11.glBegin(GL11.GL_TRIANGLES);
+                }
+                
                 drawChar(charData, c, x, y);
-                x += charData[c].width - 8; // Remove padding
+                if (bold) {
+                    // Bold effect: Render again with 0.75f offset (scaled)
+                    drawChar(charData, c, x + 0.75f, y);
+                }
+                
+                if (strikethrough) {
+                    GL11.glEnd();
+                    GlStateManager.disableTexture2D();
+                    GL11.glBegin(GL11.GL_LINES);
+                    GL11.glVertex2f(x, y + charData[c].height / 2.0f);
+                    GL11.glVertex2f(x + charData[c].width - 8, y + charData[c].height / 2.0f);
+                    GL11.glEnd();
+                    GlStateManager.enableTexture2D();
+                    GL11.glBegin(GL11.GL_TRIANGLES);
+                }
+                
+                if (underline) {
+                    GL11.glEnd();
+                    GlStateManager.disableTexture2D();
+                    GL11.glBegin(GL11.GL_LINES);
+                    GL11.glVertex2f(x, y + charData[c].height - 1.0f);
+                    GL11.glVertex2f(x + charData[c].width - 8, y + charData[c].height - 1.0f);
+                    GL11.glEnd();
+                    GlStateManager.enableTexture2D();
+                    GL11.glBegin(GL11.GL_TRIANGLES);
+                }
+                
+                if (italic) {
+                    GL11.glEnd();
+                    GlStateManager.popMatrix();
+                    GL11.glBegin(GL11.GL_TRIANGLES);
+                }
+                
+                x += charData[c].width - 8;
             }
         }
         GL11.glEnd();

@@ -312,7 +312,8 @@ public class GuiProfile extends GuiScreen {
             // Adjusted Scale and Position (lower down to avoid header overlap)
             int pS = (int)(contentH * 0.32); 
             
-            // Fix for "transparent skin" bug - ensure depth is on for 3D model
+            // Fix for "green model" - ensure no leftover color from text
+            GlStateManager.color(1, 1, 1, 1);
             GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
             
