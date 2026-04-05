@@ -97,9 +97,15 @@ public abstract class MixinRenderPlayer extends RendererLivingEntity<AbstractCli
             }
         }
 
-        // 3. Scope Glint (Visible on self in 3rd person + others)
         if (ScopeGlintModule.INSTANCE != null) {
             ScopeGlintModule.INSTANCE.renderGlint(entityIn, x, y, z, partialTicks);
+        }
+    }
+
+    @Inject(method = "canRenderName", at = @At("HEAD"), cancellable = true)
+    private void canRenderName(net.minecraft.entity.EntityLivingBase entity, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        if (entity == Minecraft.getMinecraft().thePlayer && me.ethan.sceclient.features.SettingsManager.INSTANCE.showName.getBoolean()) {
+            cir.setReturnValue(true);
         }
     }
 

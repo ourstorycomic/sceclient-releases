@@ -53,11 +53,4 @@ public class MixinRendererLivingEntity
             }
         }
     }
-
-    @Inject(method = "canRenderName", at = @At("HEAD"), cancellable = true)
-    private void canRenderName(EntityLivingBase entity, CallbackInfoReturnable<Boolean> cir) {
-        if (entity instanceof EntityPlayerSP && SettingsManager.INSTANCE.showName.getBoolean()) {
-            cir.setReturnValue(true);
-        }
-    }
 }
