@@ -265,11 +265,13 @@ public class CustomFontRenderer
                 if (colorIndex != -1 && colorIndex < 16) {
                     GL11.glEnd(); // End current triangle batch to change color
                     int colorCode = this.colorCodes[colorIndex];
-                    GlStateManager.color((colorCode >> 16 & 0xFF) / 255.0f, (colorCode >> 8 & 0xFF) / 255.0f, (colorCode & 0xFF) / 255.0f, (drawColor >> 24 & 0xFF) / 255.0f);
+                    // USE alphaVal (boosted) instead of original drawColor alpha, otherwise scoreboard stays blurry after color codes
+                    GlStateManager.color((colorCode >> 16 & 0xFF) / 255.0f, (colorCode >> 8 & 0xFF) / 255.0f, (colorCode & 0xFF) / 255.0f, alphaVal);
                     GL11.glBegin(GL11.GL_TRIANGLES);
                 } else if (colorIndex == 21) { // Reset
                     GL11.glEnd();
-                    GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, (drawColor >> 24 & 0xFF) / 255.0f);
+                    // USE alphaVal (boosted) for reset to maintain sharpness
+                    GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, alphaVal);
                     GL11.glBegin(GL11.GL_TRIANGLES);
                 }
                 i++;
