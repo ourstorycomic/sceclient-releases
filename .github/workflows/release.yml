@@ -103,31 +103,14 @@ jobs:
         tag_name: ${{ steps.artifact.outputs.VERSION }}
         name: SCE Client ${{ steps.artifact.outputs.VERSION }}
         body: |
-          ## SCE Client ${{ steps.artifact.outputs.VERSION }} (build ${{ steps.version.outputs.GRADLE_VER }})
+          ### SCE Client ${{ steps.artifact.outputs.VERSION }} (build ${{ steps.version.outputs.GRADLE_VER }})
+          - Fixed NullPointerException (NPE) crash when accessing Profile or Manage Account from the Main Menu.
+          - Fixed Character Rendering bug where the 3D player model in the Profile screen appeared with a green/cyan tint.
+          - Removed the buggy Improved Font Renderer feature to restore original Minecraft font stability, sharpness, and correct UI transparency in Tab list and Scoreboards.
+          - Hardened OpenGL state cleanup logic to prevent dim UI backgrounds and opaque rendering artifacts.
 
-          ### 🐛 CI Build Fix (v1.9.14)
-          - **Case-Sensitivity Fix:** Resolved a case-sensitivity issue in `MixinNetHandlerPlayClient` filename that caused build failures on Linux/GitHub Actions runners.
-
-          ### 🎨 UI & UX Improvements (v1.9.13)
-          - **Module Cleanup:** Completely removed `NightVisionModule` to further enhance client legitimacy and compliance.
-          - **Icon Update:** Updated `Bedwars Shop Highlight` with a new, dedicated icon.
-          - **UI Polish:** Resolved minor syntax and rendering issues in `HitDirectionModule` for smoother visuals.
-
-          ### 🎨 UI & UX Improvements (v1.9.12)
-          - **Square Logo Everywhere:** Fixed the SCEClient logo aspect ratio across all interfaces (Main Menu, Multiplayer, Options, etc.). No more stretched logos.
-          - **Dynamic Changelog:** Improved the changelog screen with automatic text wrapping and scissor-testing for a cleaner look.
-          - **Module Cleanup:** Removed legacy "Auto" modules (AutoGG, AutoFriend, etc.) to ensure better client legitimacy and anti-cheat compliance.
-          - **Elo Notifications:** Integrated Elo notifications directly into the HUD for seamless gain/loss feedback.
-
-          ### 🚀 Update Notification Refinement (v1.9.0)
-          - **Inhibited Auto-Switch:** Fixed the "flashing" notification by preventing `MixinGuiMainMenu` from automatically switching to the Tactical menu while an update notice is active.
-          - **Robust Catch-up:** Improved the fallback logic in `GuiTacticalMainMenu` to handle rare startup race conditions more effectively.
-          - **General Stability:** Ensured the update notification process is non-disruptive and blocks automated screen transitions until user interaction.
-
-          ### 🏗️ HUD Editor Multi-Module Control (v1.8.6+)
-          - **Multi-Module Selection:** Added a drag-selection box to select and move multiple modules at once.
-          - **Pixel-Perfect Alignment:** Rewrote highlight rendering to ensure cyan outlines are perfectly aligned with module backgrounds.
-          - **Real-time Preview:** Real-time visual feedback of modules within the selection box during drag.
+          ### UI & UX Improvements (v1.9.14)
+          - Case-Sensitivity Fix: Resolved a case-sensitivity issue in MixinNetHandlerPlayClient filename that caused build failures on Linux/GitHub Actions runners.
         files: |
           ${{ steps.artifact.outputs.DIST_JAR }}
           ${{ steps.artifact.outputs.INSTALLER_JAR }}
