@@ -54,7 +54,6 @@
     "client.renderer.entity.MixinRendererLivingEntityELO",
     "client.gui.MixinGuiMultiplayer",
     "client.network.MixinNetHandlerPlayClient",
-    "client.multiplayer.MixinPlayerControllerMP",
-    "client.gui.MixinFontRenderer"
+    "client.multiplayer.MixinPlayerControllerMP"
   ]
 }

@@ -21,7 +21,6 @@ public class SettingsManager extends Module
     public final Setting noFireOverlay;
     public final Setting noWeatherParticles;
     public final Setting transparentNametags;
-    public final Setting improvedFontRenderer;
     public final Setting mainColor;
     public final Setting buttonFont;
     public final Setting animationKill;
@@ -51,7 +50,6 @@ public class SettingsManager extends Module
         this.noFireOverlay = new Setting(this, "No Fire Overlay").setDefault(true);
         this.noWeatherParticles = new Setting(this, "No Weather Particles").setDefault(false);
         this.transparentNametags = new Setting(this, "Transparent Nametags").setDefault(false);
-        this.improvedFontRenderer = new Setting(this, "Improved Font Renderer").setDefault(true);
         new Setting(this, "Style");
         this.mainColor = new Setting(this, "Main UI Color").setDefault(new Color(0, 176, 255).getRGB(), 0); // Màu Aqua (0x00B0FF)
         this.buttonFont = new Setting(this, "Custom Button Font").setDefault(true);
