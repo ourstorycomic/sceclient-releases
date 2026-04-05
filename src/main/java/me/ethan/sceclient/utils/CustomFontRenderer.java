@@ -235,18 +235,24 @@ public class CustomFontRenderer
         y /= this.drawScale;
         float startX = x;
 
-        GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, (drawColor >> 24 & 0xFF) / 255.0f);
+        float alphaVal = (drawColor >> 24 & 0xFF) / 255.0f;
+        // Visibility Boost: Server sidebars often use very low alpha (like 0x20). 
+        // We boost it here so high-res fonts don't lose their edges/legibility.
+        if (alphaVal < 0.5f && alphaVal > 0.0f) alphaVal = Math.min(1.0f, alphaVal * 2.2f);
+
+        GlStateManager.color((drawColor >> 16 & 0xFF) / 255.0f, (drawColor >> 8 & 0xFF) / 255.0f, (drawColor & 0xFF) / 255.0f, alphaVal);
         GlStateManager.enableTexture2D();
         GlStateManager.bindTexture(this.texID);
         GlStateManager.disableLighting();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
         
-        // Clean character edges and prevent "brightness/thick" artifacts
+        // Clean character edges and preserve faint/translucent scoreboard colors
         GlStateManager.enableAlpha();
-        GlStateManager.alphaFunc(516, 0.1f);
+        // GL_ALWAYS (519) ensures we keep every single anti-aliased pixel for the custom font
+        GlStateManager.alphaFunc(519, 0.0f);
         
-        // Critical: Disable depth testing to prevent Z-fighting and "ghosting" on UI
+        // Temporarily disable depth to ensure text is always on top of the UI part it belongs to.
         GlStateManager.disableDepth();
         GlStateManager.depthMask(false);
         
@@ -273,7 +279,7 @@ public class CustomFontRenderer
         }
         GL11.glEnd();
         
-        // Restore GL states
+        // Restore GL states for sub-sequent 3D rendering (like Profile skins)
         GlStateManager.enableDepth();
         GlStateManager.depthMask(true);
         
