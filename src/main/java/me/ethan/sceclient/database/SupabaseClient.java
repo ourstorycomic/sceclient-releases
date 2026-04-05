@@ -94,8 +94,9 @@ public class SupabaseClient {
         if (!ready) return false;
         try {
             String endpoint = url + "/rest/v1/" + table + "?on_conflict=" + onConflict;
-            return post(endpoint, body.toString(), "POST",
-                    new String[]{"Prefer", "resolution=merge-duplicates"}) == 201;
+            int code = post(endpoint, body.toString(), "POST",
+                    new String[]{"Prefer", "resolution=merge-duplicates"});
+            return code == 201 || code == 204 || code == 200;
         } catch (Exception e) {
             Client.warn("[Supabase] upsert error: {}", e.getMessage());
             return false;
@@ -128,6 +129,25 @@ public class SupabaseClient {
     }
 
     /**
+     * DELETE rows from a table.
+     *
+     * @param table table name
+     * @param query filtering query, e.g. "player_uuid=eq.SCEClientUser"
+     * @return true on success
+     */
+    public boolean delete(String table, String query) {
+        if (!ready) return false;
+        try {
+            String endpoint = url + "/rest/v1/" + table + "?" + query;
+            int code = post(endpoint, null, "DELETE");
+            return code >= 200 && code < 300;
+        } catch (Exception e) {
+            Client.warn("[Supabase] delete error: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Call a Supabase Edge Function.
      *
      * @param functionName  function slug (e.g. "update-stats")
@@ -139,7 +159,7 @@ public class SupabaseClient {
         try {
             String endpoint = url + "/functions/v1/" + functionName;
             HttpURLConnection conn = openConnection(endpoint, "POST");
-            writeBody(conn, body.toString());
+            if (body != null) writeBody(conn, body.toString());
             int code = conn.getResponseCode();
             if (code >= 200 && code < 300) {
                 return readStream(conn.getInputStream());
@@ -192,8 +212,11 @@ public class SupabaseClient {
         HttpURLConnection conn = openConnection(endpoint, "GET");
         conn.setRequestProperty("Range", "0-49"); // limit to 50 rows by default
         int code = conn.getResponseCode();
-        if (code == 200 || code == 206) return readStream(conn.getInputStream());
-        Client.warn("[Supabase] GET {} returned {}", endpoint, code);
+        if (code >= 200 && code < 300) return readStream(conn.getInputStream());
+        
+        // Log Error Body for easier diagnostics
+        String err = readStream(conn.getErrorStream());
+        Client.warn("[Supabase] GET {} Error {}: {}", endpoint, code, (err == null || err.isEmpty()) ? "No error details" : err);
         return null;
     }
 
@@ -203,7 +226,13 @@ public class SupabaseClient {
         HttpURLConnection conn = openConnection(endpoint, method);
         for (String[] h : extraHeaders) if (h.length == 2) conn.setRequestProperty(h[0], h[1]);
         writeBody(conn, json);
-        return conn.getResponseCode();
+        
+        int code = conn.getResponseCode();
+        if (code < 200 || code >= 300) {
+            String err = readStream(conn.getErrorStream());
+            Client.warn("[Supabase] {} {} Error {}: {}", method, endpoint, code, (err == null || err.isEmpty()) ? "No error details" : err);
+        }
+        return code;
     }
 
     private HttpURLConnection openConnection(String endpoint, String method) throws Exception {
@@ -227,6 +256,7 @@ public class SupabaseClient {
     }
 
     private static String readStream(InputStream is) throws Exception {
+        if (is == null) return null;
         try (Scanner sc = new Scanner(is, "UTF-8").useDelimiter("\\A")) {
             return sc.hasNext() ? sc.next() : "";
         }

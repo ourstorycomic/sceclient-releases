@@ -40,13 +40,14 @@ public class RoleManager {
     public PlayerRankInfo getInfo(UUID uuid) {
         if (uuid == null) return new PlayerRankInfo("Member", 1000);
         
-        // Ưu tiên dữ liệu cục bộ cho bản thân
+        // Ưu tiên dữ liệu từ Supabase đã cache (Synced)
         if (Minecraft.getMinecraft().thePlayer != null && uuid.equals(Minecraft.getMinecraft().thePlayer.getUniqueID())) {
-            int myElo = KillTracker.getElo(Minecraft.getMinecraft().thePlayer.getName());
             PlayerRankInfo existing = cache.get(uuid);
-            String role = existing != null ? existing.role : "Member";
-            // Local fallback for MAG test or if needed
-            return new PlayerRankInfo(role, myElo);
+            if (existing != null) return existing;
+            
+            // Fallback nếu chưa kịp sync từ cloud
+            int myElo = KillTracker.getElo(Minecraft.getMinecraft().thePlayer.getName());
+            return new PlayerRankInfo("Member", myElo);
         }
 
         return cache.getOrDefault(uuid, new PlayerRankInfo("Member", 1000));

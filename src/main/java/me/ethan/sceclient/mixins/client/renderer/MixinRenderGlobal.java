@@ -32,7 +32,8 @@ public class MixinRenderGlobal {
 
     @Inject(method = "drawSelectionBox", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;depthMask(Z)V", ordinal = 0, shift = At.Shift.AFTER))
     private void disableDepth(EntityPlayer player, MovingObjectPosition movingObjectPositionIn, int execute, float partialTicks, CallbackInfo ci) {
-        if (ModuleConfig.INSTANCE.isEnabled(BlockOverlayModule.INSTANCE) && BlockOverlayModule.INSTANCE.ignoreDepth.getBoolean()) {
+        if (ModuleConfig.INSTANCE.isEnabled(BlockOverlayModule.INSTANCE) && BlockOverlayModule.INSTANCE.ignoreDepth.getBoolean()
+                && me.ethan.sceclient.utils.RoleManager.INSTANCE.isLocalAdmin()) {
             GlStateManager.disableDepth();
         }
     }

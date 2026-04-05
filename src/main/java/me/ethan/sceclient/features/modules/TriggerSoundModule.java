@@ -689,4 +689,8 @@ public class TriggerSoundModule extends IModuleRenderer {
         t.setDaemon(true);
         t.start();
     }
+    @Override
+    public net.minecraft.util.ResourceLocation getIcon() {
+        return new net.minecraft.util.ResourceLocation("sceclient/icons/modules/triggersound.png");
+    }
 }

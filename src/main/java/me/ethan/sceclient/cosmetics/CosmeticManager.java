@@ -203,19 +203,18 @@ public class CosmeticManager
      * the SCE|Detect plugin channel between players.
      */
     public void fetchCosmeticsAsync(String uuid) {
-        if (playerCosmetics.containsKey(uuid)) return;   // already have data
-        // Time-based retry: skip if we tried recently (prevents hammering Supabase every frame)
-        Long failedAt = fetchFailedTime.get(uuid);
+        String nUuid = SupabaseSync.normalizeUuid(uuid);
+        if (playerCosmetics.containsKey(nUuid)) return;   // already have data
+        // Time-based retry: skip if we tried recently
+        Long failedAt = fetchFailedTime.get(nUuid);
         if (failedAt != null && (System.currentTimeMillis() - failedAt) < FETCH_RETRY_MS) return;
-        if (!fetchInProgress.add(uuid)) return;            // already in-flight
+        if (!fetchInProgress.add(nUuid)) return;            // already in-flight
         new Thread(() -> {
             try {
-                JsonObject row = SupabaseSync.fetchCosmetics(uuid);
+                JsonObject row = SupabaseSync.fetchCosmetics(nUuid);
                 if (row == null) {
-                    // Record failure time so we retry after FETCH_RETRY_MS instead of
-                    // blacklisting permanently. This handles the race where the first
-                    // fetch happens before registerPlayer() writes the row to Supabase.
-                    fetchFailedTime.put(uuid, System.currentTimeMillis());
+                    // Record failure time
+                    fetchFailedTime.put(nUuid, System.currentTimeMillis());
                     return;
                 }
                 String cloth    = row.has("cloth")    ? row.get("cloth").getAsString()    : "None";
@@ -223,16 +222,16 @@ public class CosmeticManager
                 String mask     = row.has("mask")     ? row.get("mask").getAsString()     : "None";
                 String backpack = row.has("backpack") ? row.get("backpack").getAsString() : "None";
                 String animation = row.has("animation") ? row.get("animation").getAsString() : "None";
-                playerCosmetics.put(uuid, new SelectedCosmetics(cloth, vest, mask, backpack, animation));
-                // Mark as detected so the nametag badge renders (Supabase row = SCE-Client user)
+                playerCosmetics.put(nUuid, new SelectedCosmetics(cloth, vest, mask, backpack, animation));
+                // Mark as detected
                 try {
                     me.ethan.sceclient.utils.SceClientDetector.INSTANCE.markDetected(
-                            java.util.UUID.fromString(uuid));
+                            java.util.UUID.fromString(nUuid));
                 } catch (IllegalArgumentException ignored) {}
             } finally {
-                fetchInProgress.remove(uuid);
+                fetchInProgress.remove(nUuid);
             }
-        }, "Cosmetic-Fetch-" + uuid.substring(0, 8)).start();
+        }, "Cosmetic-Fetch-" + nUuid.substring(0, 8)).start();
     }
 
     public static boolean hasCape(final String uuid) {

@@ -35,7 +35,7 @@ public class LayerCosmetic implements LayerRenderer<AbstractClientPlayer> {
 
         boolean wearingArmor = isWearingArmor(entitylivingbaseIn);
 
-        if (entitylivingbaseIn == Minecraft.getMinecraft().thePlayer) {
+        if (entitylivingbaseIn == Minecraft.getMinecraft().thePlayer && !entitylivingbaseIn.getClass().getName().contains("GuiProfile$DummyPlayer")) {
             // Local player: use directly-selected cosmetics
             if (!wearingArmor) {
                 renderCosmetic(CosmeticManager.INSTANCE.selectedCloth,    entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, true);

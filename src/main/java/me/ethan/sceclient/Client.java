@@ -26,6 +26,7 @@ import org.apache.logging.log4j.*;
 public class Client
 {
     public static boolean ignoreCustomFont = false;
+    public static String cachedUuid = null;
     public static final Client INSTANCE;
     public static final Logger LOGGER;
     public static final String minecraftVersion = "1.8.9";

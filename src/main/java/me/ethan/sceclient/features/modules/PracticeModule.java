@@ -22,7 +22,7 @@ public class PracticeModule extends Module {
     private final Setting hideRealPlayers;
 
     public PracticeModule() {
-        super("Practice Mode", Category.COMBAT);
+        super("Practice Mode", Category.COMBAT, -1, false);
         INSTANCE = this;
         new Setting(this, "Practice Core");
         this.practiceY = new Setting(this, "Practice Y").setDefault(250).setRange(160, 300, 1);

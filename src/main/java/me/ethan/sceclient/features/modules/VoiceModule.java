@@ -35,7 +35,7 @@ public class VoiceModule extends IModuleRenderer {
     }
 
     public VoiceModule() {
-        super("VoiceAI", Category.COMBAT);
+        super("Voice AI", Category.COMBAT);
         this.apiKey = new Setting(this, "API Key", "voice.apikey").setDefault("");
         this.volume = new Setting(this, "Volume").setDefault(100).setRange(0, 100, 1);
         this.keybind = new Setting(this, "Keybind", "voice.keybind").setDefault(new KeyBinding(Keyboard.KEY_V));
@@ -180,5 +180,10 @@ public class VoiceModule extends IModuleRenderer {
         GlStateManager.enableTexture2D();
         GlStateManager.disableBlend();
         GlStateManager.popMatrix();
+    }
+
+    @Override
+    public net.minecraft.util.ResourceLocation getIcon() {
+        return new net.minecraft.util.ResourceLocation("sceclient/icons/modules/voice.png");
     }
 }

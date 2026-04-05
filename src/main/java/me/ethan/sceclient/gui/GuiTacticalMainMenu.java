@@ -236,20 +236,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 this.lastPlayerId = playerId;
                 
                 // Fetch Role from Supabase whenever account changes
-                if (!playerId.isEmpty()) {
-                    final String puuidStr = playerId.contains("-") ? playerId : playerId.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
-                    new Thread(() -> {
-                        com.google.gson.JsonArray rolesData = me.ethan.sceclient.database.SupabaseSync.fetchRolesAndElo(puuidStr);
-                        if (rolesData != null && rolesData.size() > 0) {
-                            try {
-                                com.google.gson.JsonObject rObj = rolesData.get(0).getAsJsonObject();
-                                int elo = rObj.has("elo") && !rObj.get("elo").isJsonNull() ? rObj.get("elo").getAsInt() : 1000;
-                                String role = rObj.has("role") && !rObj.get("role").isJsonNull() ? rObj.get("role").getAsString() : "Member";
-                                me.ethan.sceclient.utils.RoleManager.INSTANCE.updatePlayer(java.util.UUID.fromString(puuidStr), role, elo);
-                            } catch (Exception ignored) {}
-                        }
-                    }, "SCE-Rank-Fetch").start();
-                }
+                refreshIdentity(playerId);
             }
             
             String rank = "Foxtrot";
@@ -397,9 +384,9 @@ public class GuiTacticalMainMenu extends GuiScreen {
             curY += rowH;
         }
         curY += sepH;
-        if (my >= curY && my < curY + rowH) { ddOpen = false; mc.displayGuiScreen(new GuiProfile(this, mc.getSession().getPlayerID())); return true; }
+        if (my >= curY && my < curY + rowH) { ddOpen = false; mc.displayGuiScreen(new GuiProfile(this, mc.getSession().getPlayerID(), mc.getSession().getUsername())); return true; }
         curY += rowH;
-        if (my >= curY && my < curY + rowH) { ddOpen = false; mc.displayGuiScreen(new GuiProfile(this, mc.getSession().getPlayerID())); return true; }
+        if (my >= curY && my < curY + rowH) { ddOpen = false; mc.displayGuiScreen(new GuiProfile(this, mc.getSession().getPlayerID(), mc.getSession().getUsername())); return true; }
         return true;
     }
 
@@ -440,7 +427,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
             if (mc.getSession() != null) {
                 int size = 24, avatarX = width - 44, avatarY = 20;
                 if (mx >= avatarX && mx <= avatarX + size && my >= avatarY && my <= avatarY + size) {
-                    mc.displayGuiScreen(new GuiProfile(this, mc.getSession().getPlayerID()));
+                    mc.displayGuiScreen(new GuiProfile(this, mc.getSession().getPlayerID(), mc.getSession().getUsername()));
                     return;
                 }
             }
@@ -482,5 +469,21 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 if (extracted != null && extracted.exists()) me.ethan.sceclient.music.MusicManager.get().loadAndPlay(extracted.getAbsolutePath());
             }
         } catch (Throwable t) {}
+    }
+
+    private void refreshIdentity(String playerId) {
+        if (playerId == null || playerId.isEmpty()) return;
+        final String puuidStr = playerId.contains("-") ? playerId : playerId.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+        new Thread(() -> {
+            com.google.gson.JsonArray rolesData = me.ethan.sceclient.database.SupabaseSync.fetchRolesAndElo(puuidStr);
+            if (rolesData != null && rolesData.size() > 0) {
+                try {
+                    com.google.gson.JsonObject rObj = rolesData.get(0).getAsJsonObject();
+                    int elo = rObj.has("elo") && !rObj.get("elo").isJsonNull() ? rObj.get("elo").getAsInt() : 1000;
+                    String role = rObj.has("role") && !rObj.get("role").isJsonNull() ? rObj.get("role").getAsString() : "Member";
+                    me.ethan.sceclient.utils.RoleManager.INSTANCE.updatePlayer(java.util.UUID.fromString(puuidStr), role, elo);
+                } catch (Exception ignored) {}
+            }
+        }, "SCE-Rank-Fetch").start();
     }
 }

@@ -19,17 +19,25 @@ public class CosmeticConfig extends Config {
     @Override
     public void saveConfig() {
         createStructure();
-        CosmeticManager cm = CosmeticManager.INSTANCE;
+        JsonObject root = loadJsonFile(this.configFile);
+        if (root == null || root.has("cloth")) root = new JsonObject(); // Clear legacy format if detected
 
-        JsonObject json = new JsonObject();
-        json.addProperty("cloth",    cosmeticName(cm.selectedCloth));
-        json.addProperty("vest",     cosmeticName(cm.selectedVest));
-        json.addProperty("mask",     cosmeticName(cm.selectedMask));
-        json.addProperty("backpack", cosmeticName(cm.selectedBackpack));
-        json.addProperty("animation", cosmeticName(cm.selectedAnimation));
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+        if (mc.getSession() == null) return;
+        String uuid = mc.getSession().getPlayerID();
+
+        CosmeticManager cm = CosmeticManager.INSTANCE;
+        JsonObject accountJson = new JsonObject();
+        accountJson.addProperty("cloth",    cosmeticName(cm.selectedCloth));
+        accountJson.addProperty("vest",     cosmeticName(cm.selectedVest));
+        accountJson.addProperty("mask",     cosmeticName(cm.selectedMask));
+        accountJson.addProperty("backpack", cosmeticName(cm.selectedBackpack));
+        accountJson.addProperty("animation", cosmeticName(cm.selectedAnimation));
+
+        root.add(uuid, accountJson);
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(this.configFile))) {
-            writer.write(new GsonBuilder().setPrettyPrinting().create().toJson(json));
+            writer.write(new GsonBuilder().setPrettyPrinting().create().toJson(root));
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -38,10 +46,23 @@ public class CosmeticConfig extends Config {
     @Override
     public void loadConfig() {
         createStructure();
-        JsonObject json = loadJsonFile(this.configFile);
-        if (json == null) return;
+        JsonObject root = loadJsonFile(this.configFile);
+        if (root == null) return;
+
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+        if (mc.getSession() == null) return;
+        String uuid = mc.getSession().getPlayerID();
 
         CosmeticManager cm = CosmeticManager.INSTANCE;
+
+        if (!root.has(uuid)) {
+            // reset to none for fresh accounts
+            cm.selectedCloth = null; cm.selectedVest = null; cm.selectedMask = null;
+            cm.selectedBackpack = null; cm.selectedAnimation = null;
+            return;
+        }
+
+        JsonObject json = root.getAsJsonObject(uuid);
         getNonNull(json, "cloth",    el -> cm.selectedCloth    = cm.findCosmetic(cm.clothes,   el.getAsString()));
         getNonNull(json, "vest",     el -> cm.selectedVest     = cm.findCosmetic(cm.vests,     el.getAsString()));
         getNonNull(json, "mask",     el -> cm.selectedMask     = cm.findCosmetic(cm.masks,     el.getAsString()));
@@ -53,6 +74,6 @@ public class CosmeticConfig extends Config {
     }
 
     private static String cosmeticName(CosmeticManager.Cosmetic c) {
-        return c != null ? c.name : "None";
+        return (c != null && c.name != null) ? c.name : "None";
     }
 }

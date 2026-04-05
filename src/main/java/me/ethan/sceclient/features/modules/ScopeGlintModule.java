@@ -93,7 +93,11 @@ public class ScopeGlintModule extends Module {
         GlStateManager.enableBlend();
         GlStateManager.disableLighting();
         GlStateManager.depthMask(false);
-        GlStateManager.disableDepth(); // FORCE visibility
+        
+        // ADMIN OVERRIDE: Only Admins can see glints through walls (ESP)
+        if (me.ethan.sceclient.utils.RoleManager.INSTANCE.isLocalAdmin()) {
+            GlStateManager.disableDepth();
+        }
         
         // Additive blending for a glow effect
         GlStateManager.tryBlendFuncSeparate(770, 1, 1, 0); 

@@ -1,7 +1,6 @@
 package me.ethan.sceclient.gui.settings;
 
 import me.ethan.sceclient.features.Module;
-import me.ethan.sceclient.gui.*;
 import me.ethan.sceclient.gui.GuiScreen;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.*;
@@ -81,7 +80,8 @@ public class GuiHUDEditor extends GuiScreen {
         if (this.undoStack.size() > 50) this.undoStack.remove(0);
     }
 
-    private final ResourceLocation logoLocation = new ResourceLocation("sceclient/icons/logo.png");
+    private final ResourceLocation ICON_COSMETIC = new ResourceLocation("sceclient/icons/cosmetic.png");
+    private final ResourceLocation ICON_LEAVE = new ResourceLocation("sceclient/icons/leave.png");
     private boolean dirty = false;
     
     public void markDirty() {
@@ -183,18 +183,6 @@ public class GuiHUDEditor extends GuiScreen {
 
         this.components.clear();
         this.buttonList.clear();
-
-        // Thêm 3 nút điều hướng mới ở gần logo trung tâm
-        int btnW = 90;
-        int btnH = 20;
-        int spacing = 10;
-        int totalW = btnW * 3 + spacing * 2;
-        int startX = this.width / 2 - totalW / 2;
-        int yPos = this.height / 2 + 70; // Dưới logo 1 chút
-
-        this.buttonList.add(new GuiTextButton(0, startX, yPos, btnW, btnH, "COSMETIC"));
-        this.buttonList.add(new GuiTextButton(1, startX + btnW + spacing, yPos, btnW, btnH, "MODULES"));
-        this.buttonList.add(new GuiTextButton(2, startX + (btnW + spacing) * 2, yPos, btnW, btnH, "X"));
     }
 
     @Override
@@ -219,13 +207,55 @@ public class GuiHUDEditor extends GuiScreen {
         // Draw centered logo (Mờ mờ để ko rối)
         int logoSize = 100;
         GlStateManager.enableBlend();
-        GlStateManager.color(1f, 1f, 1f, 0.25f);
-        this.mc.getTextureManager().bindTexture(logoLocation);
+        // High-Contrast Logo (Bolder presence)
+        GlStateManager.color(1f, 1f, 1f, 0.85f);
+        
+        // --- CRASH FIX: Safe UUID Parsing ---
+        String rawId = mc.getSession().getPlayerID();
+        java.util.UUID parsedUuid = null;
+        if (rawId.length() >= 32) {
+            try {
+                parsedUuid = java.util.UUID.fromString(rawId.replaceFirst("(\\p{XDigit}{8})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}+)", "$1-$2-$3-$4-$5"));
+            } catch (Exception e) {}
+        }
+        if (parsedUuid == null) {
+            // Fallback for Dev/Custom names: Use a consistent fake UUID based on name
+            parsedUuid = java.util.UUID.nameUUIDFromBytes(rawId.getBytes());
+        }
+        
+        this.mc.getTextureManager().bindTexture(RoleManager.INSTANCE.getLogo(parsedUuid));
         net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(
                 this.width / 2 - logoSize / 2,
                 this.height / 2 - logoSize / 2 - 10,
                 0, 0, logoSize, logoSize, logoSize, logoSize);
         GlStateManager.color(1f, 1f, 1f, 1f);
+
+        // --- LUNAR-STYLE MODULAR HUB (3 SEPARATE BOXES) ---
+        int boxH = 34, gap = 8;
+        int sideW = 34, centerW = 100;
+        int totalHubW = sideW * 2 + centerW + gap * 2;
+        int hubX = this.width / 2 - totalHubW / 2;
+        int hubY = this.height / 2 + 40; // Closer to the central logo for better ERGONOMICS
+        
+        int glassBg = 0x33000000; // Subtle glass
+        int glassBrd = 0x66FFFFFF; // Thin white border
+        
+        // 1. COSMETICS (Left)
+        boolean cosHov = mouseX >= hubX && mouseX <= hubX + sideW && mouseY >= hubY && mouseY <= hubY + boxH;
+        renderLunarBox(hubX, hubY, sideW, boxH, cosHov, glassBg, glassBrd, ICON_COSMETIC, null);
+        
+        // 2. MODS (Center - Wider for Tactical Text)
+        boolean modHov = mouseX >= hubX + sideW + gap && mouseX <= hubX + sideW + gap + centerW && mouseY >= hubY && mouseY <= hubY + boxH;
+        renderLunarBox(hubX + sideW + gap, hubY, centerW, boxH, modHov, glassBg, glassBrd, null, "MODS");
+        
+        // 3. LEAVE (Right)
+        boolean leaveHov = mouseX >= hubX + sideW + centerW + gap * 2 && mouseX <= hubX + totalHubW && mouseY >= hubY && mouseY <= hubY + boxH;
+        renderLunarBox(hubX + sideW + centerW + gap * 2, hubY, sideW, boxH, leaveHov, glassBg, glassBrd, ICON_LEAVE, null);
+        
+        // TOOLTIPS
+        if (cosHov) drawCenteredString(mc.fontRendererObj, "\u00a7bCosmetics", width/2, hubY - 15, -1);
+        if (modHov) drawCenteredString(mc.fontRendererObj, "\u00a7eHUD Mods", width/2, hubY - 15, -1);
+        if (leaveHov) drawCenteredString(mc.fontRendererObj, "\u00a7cReturn to Game", width/2, hubY - 15, -1);
 
         // Nền tối xíu
         GuiUtils.drawRect(0, 0, this.width, this.height, new Color(0, 0, 0, 40).getRGB());
@@ -292,12 +322,24 @@ public class GuiHUDEditor extends GuiScreen {
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         super.actionPerformed(button);
-        if (button.id == 0) {
-            this.mc.displayGuiScreen(new me.ethan.sceclient.cosmetics.gui.GuiCosmetics(this.parentScreen));
-        } else if (button.id == 1) {
-            this.mc.displayGuiScreen(new GuiModules(this.parentScreen, -1));
-        } else if (button.id == 2) {
-            this.mc.displayGuiScreen(this.parentScreen);
+    }
+    
+    private void renderLunarBox(int x, int y, int w, int h, boolean hov, int col, int brd, ResourceLocation ico, String txt) {
+        // High-Quality Glass background (Very subtle as requested)
+        drawRect(x, y, x + w, y + h, hov ? 0x66000000 : col);
+        
+        // White border that glows on hover
+        GLRectUtils.drawRectOutline(x, y, x + w, y + h, hov ? 0xAAFFFFFF : brd);
+        
+        if (txt != null) {
+            // Tactical white text
+            drawCenteredString(mc.fontRendererObj, txt, x + w/2, y + (h-8)/2, 0xFFFFFFFF);
+        } else if (ico != null) {
+            int iS = 20;
+            mc.getTextureManager().bindTexture(ico);
+            GlStateManager.color(1, 1, 1, hov ? 1f : 0.85f); // Icons are clearer too
+            GlStateManager.enableBlend();
+            GuiUtils.drawModalRectWithCustomSizedTexture(x + (w-iS)/2, y + (h-iS)/2, 0, 0, iS, iS, iS, iS);
         }
     }
 
@@ -358,6 +400,24 @@ public class GuiHUDEditor extends GuiScreen {
     @Override
     protected void mouseClicked(final int mouseX, final int mouseY, final int mouseButton) throws IOException {
         super.mouseClicked(mouseX, mouseY, mouseButton);
+
+        // --- MODULAR BAR CLICKS ---
+        int boxH = 34, gap = 8;
+        int sideW = 34, centerW = 100;
+        int totalHubW = sideW * 2 + centerW + gap * 2;
+        int hubX = this.width / 2 - totalHubW / 2;
+        int hubY = this.height / 2 + 40;
+
+        if (mouseY >= hubY && mouseY <= hubY + boxH) {
+            if (mouseX >= hubX && mouseX <= hubX + sideW) {
+                this.mc.displayGuiScreen(new me.ethan.sceclient.cosmetics.gui.GuiCosmetics(this.parentScreen));
+            } else if (mouseX >= hubX + sideW + gap && mouseX <= hubX + sideW + gap + centerW) {
+                this.mc.displayGuiScreen(new GuiModules(this.parentScreen, -1));
+            } else if (mouseX >= hubX + sideW + centerW + gap * 2 && mouseX <= hubX + totalHubW) {
+                this.mc.displayGuiScreen(null); // Return to game
+            }
+        }
+
         // Chỉ bắt đầu box selection nếu KHÔNG hover vào bất kỳ module nào
         boolean hoveringAny = this.elements.stream()
                 .filter(e -> e instanceof ElementLocation)

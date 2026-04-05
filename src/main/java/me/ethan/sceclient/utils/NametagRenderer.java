@@ -15,10 +15,17 @@ public class NametagRenderer
 {
     public static void renderTag(String tag, final double x, final double y, final double z, boolean isName, boolean drawLogo, java.util.UUID playerUuid) {
         if (isName && SettingsManager.INSTANCE.showEloInTab.getBoolean() && playerUuid != null) {
-            // Avoid double appending if already has ELO (e.g. from mixin)
-            if (!tag.contains("[") || !tag.contains("ELO]")) {
-                RoleManager.PlayerRankInfo info = RoleManager.INSTANCE.getInfo(playerUuid);
-                tag = tag + " \u00a7b[" + info.elo + " ELO]";
+            // Only show ELO if the player is using SCEClient (Detected) or is the local player
+            boolean isDetected = SceClientDetector.INSTANCE.isDetected(playerUuid);
+            boolean isSelf = Minecraft.getMinecraft().thePlayer != null && 
+                             playerUuid.equals(Minecraft.getMinecraft().thePlayer.getUniqueID());
+
+            if (isDetected || isSelf) {
+                // Avoid double appending if already has ELO (e.g. from mixin)
+                if (!tag.contains("[") || !tag.contains("ELO]")) {
+                    RoleManager.PlayerRankInfo info = RoleManager.INSTANCE.getInfo(playerUuid);
+                    tag = tag + " \u00a7b[" + info.elo + " ELO]";
+                }
             }
         }
         
@@ -45,7 +52,12 @@ public class NametagRenderer
             
             GlStateManager.disableLighting();
             GlStateManager.depthMask(false);
-            GlStateManager.disableDepth();
+            
+            // ADMIN OVERRIDE: Only Admins can see nametags through walls (ESP)
+            if (me.ethan.sceclient.utils.RoleManager.INSTANCE.isLocalAdmin()) {
+                GlStateManager.disableDepth();
+            }
+            
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
             

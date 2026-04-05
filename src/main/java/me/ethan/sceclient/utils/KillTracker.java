@@ -74,9 +74,22 @@ public final class KillTracker {
         save();
         
         // Push updated total to Supabase leaderboard async
-        String uuid = (session.getProfile() != null && session.getProfile().getId() != null) ? session.getProfile().getId().toString() : user;
-        // Lưu ý: Hãy đổi cột 'kills' trên Supabase của bạn thành 'elo' nhé!
+        // FIX: Use SupabaseSync.normalizeUuid to ensure Row 1 is updated, not Row 2 (Name)
+        String uuid = SupabaseSync.normalizeUuid(mc.getSession().getPlayerID());
         SupabaseSync.pushKills(uuid, user, eloMap.get(user)); 
+    }
+
+    /**
+     * Update local ELO from Supabase profile fetch.
+     */
+    public static synchronized void updateEloFromCloud(String user, int elo) {
+        if (user == null || user.isEmpty()) return;
+        int current = getElo(user);
+        if (elo != current) {
+            eloMap.put(user, elo);
+            save();
+            LOGGER.info("[EloSync] Updated local ELO for {} to {} (from cloud)", user, elo);
+        }
     }
 
     /**

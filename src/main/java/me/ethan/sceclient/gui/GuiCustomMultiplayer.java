@@ -549,7 +549,7 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
         if (mc.theWorld == null && mc.getSession() != null && mb == 0) {
             int sz=24, ax=width-44, ay=5;
             if (mx>=ax&&mx<=ax+sz&&my>=ay&&my<=ay+sz) {
-                mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, mc.getSession().getPlayerID()));
+                mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, mc.getSession().getPlayerID(), mc.getSession().getUsername()));
                 return;
             }
             if (ddOpen) { if (!handleDropdownClick(mx,my)) ddOpen=false; return; }
@@ -586,9 +586,9 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
             curY+=rowH;
         }
         curY+=sepH;
-        if (my>=curY&&my<curY+rowH) { ddOpen=false; mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, mc.getSession().getPlayerID())); return true; }
+        if (my>=curY&&my<curY+rowH) { ddOpen=false; mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, mc.getSession().getPlayerID(), mc.getSession().getUsername())); return true; }
         curY+=rowH;
-        if (my>=curY&&my<curY+rowH) { ddOpen=false; mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, mc.getSession().getPlayerID())); return true; }
+        if (my>=curY&&my<curY+rowH) { ddOpen=false; mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, mc.getSession().getPlayerID(), mc.getSession().getUsername())); return true; }
         return true;
     }
 

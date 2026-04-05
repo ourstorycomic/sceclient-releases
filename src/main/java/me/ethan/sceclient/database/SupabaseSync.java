@@ -48,17 +48,30 @@ public final class SupabaseSync {
         if (!SupabaseClient.getInstance().isReady()) return;
         POOL.submit(() -> {
             try {
+                // 1. Identity Healing: Search if we have a better ID for this name already
+                if (Client.cachedUuid == null && (playerUuid == null || !playerUuid.contains("-"))) {
+                    JsonArray rows = SupabaseClient.getInstance().select("leaderboard", "player_uuid&player_name=eq." + playerName + "&limit=5");
+                    if (rows != null) {
+                        for (int i=0; i<rows.size(); i++) {
+                            String f = rows.get(i).getAsJsonObject().get("player_uuid").getAsString();
+                            if (f.contains("-")) {
+                                Client.cachedUuid = f;
+                                Client.info("[Identity] Healed local ID to {} on startup", f);
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                String nUuid = normalizeUuid(playerUuid);
                 JsonObject body = new JsonObject();
-                body.addProperty("player_uuid", playerUuid);
+                body.addProperty("player_uuid", nUuid);
                 body.addProperty("player_name", playerName);
                 body.addProperty("cloth",    "None");
                 body.addProperty("vest",     "None");
                 body.addProperty("mask",     "None");
                 body.addProperty("backpack", "None");
                 body.addProperty("animation", "None");
-                // insertIgnore = only creates the row on first join.
-                // If the player already has a row (with cosmetics they chose),
-                // this call does nothing — their data is preserved.
                 SupabaseClient.getInstance().insertIgnore("cosmetics", body, "player_uuid");
             } catch (Exception e) {
                 Client.warn("[SupabaseSync] registerPlayer error: {}", e.getMessage());
@@ -73,10 +86,11 @@ public final class SupabaseSync {
     public static void pushCosmetics(String playerUuid, String playerName,
                                      String cloth, String vest, String mask, String backpack, String animation) {
         if (!SupabaseClient.getInstance().isReady()) return;
+        String nUuid = normalizeUuid(playerUuid);
         POOL.submit(() -> {
             try {
                 JsonObject body = new JsonObject();
-                body.addProperty("player_uuid", playerUuid);
+                body.addProperty("player_uuid", nUuid);
                 body.addProperty("player_name", playerName);
                 body.addProperty("cloth",    cloth);
                 body.addProperty("vest",     vest);
@@ -97,10 +111,11 @@ public final class SupabaseSync {
      */
     public static JsonObject fetchCosmetics(String playerUuid) {
         if (!SupabaseClient.getInstance().isReady()) return null;
+        String nUuid = normalizeUuid(playerUuid);
         try {
             JsonArray rows = SupabaseClient.getInstance().select(
                     "cosmetics",
-                    "cloth,vest,mask,backpack,animation&player_uuid=eq." + playerUuid + "&limit=1");
+                    "flag_id,cloth,vest,mask,backpack,animation&player_uuid=eq." + nUuid + "&limit=1");
             if (rows != null && rows.size() > 0) return rows.get(0).getAsJsonObject();
         } catch (Exception e) {
             Client.warn("[SupabaseSync] fetchCosmetics error: {}", e.getMessage());
@@ -116,13 +131,13 @@ public final class SupabaseSync {
      */
     public static void pushKills(String playerUuid, String playerName, int elo) {
         if (!SupabaseClient.getInstance().isReady()) return;
+        String nUuid = normalizeUuid(playerUuid);
         POOL.submit(() -> {
             try {
                 JsonObject body = new JsonObject();
-                body.addProperty("player_uuid", playerUuid);
+                body.addProperty("player_uuid", nUuid);
                 body.addProperty("player_name", playerName);
                 body.addProperty("elo", elo);
-                // deaths column exists in table — default 0, not tracked client-side yet
                 SupabaseClient.getInstance().upsert("leaderboard", body, "player_uuid");
             } catch (Exception e) {
                 Client.warn("[SupabaseSync] pushKills error: {}", e.getMessage());
@@ -139,59 +154,173 @@ public final class SupabaseSync {
     public static JsonArray fetchTopKills(int limit) {
         if (!SupabaseClient.getInstance().isReady()) return null;
         try {
-            // Bao gồm elo, kills và deaths để tính K/D Ratio
-            return SupabaseClient.getInstance().select(
-                    "leaderboard",
-                    "player_uuid,player_name,elo,kills,deaths,role&order=elo.desc&limit=" + limit);
+                // Using 'elo,role' from user schema
+                return SupabaseClient.getInstance().select(
+                        "leaderboard",
+                        "player_uuid,player_name,elo,role&order=elo.desc&limit=" + limit);
         } catch (Exception e) {
             Client.warn("[SupabaseSync] fetchTopKills error: {}", e.getMessage());
             return null;
         }
     }
 
-    /**
-     * Fetch a full player profile (Stats + Cosmetics + Bio + Banner).
-     * Synchronous — call from a background thread.
-     */
-    public static JsonObject fetchFullProfile(String uuid) {
+    public static JsonObject fetchFullProfile(String uuid, String fallbackName) {
         if (!SupabaseClient.getInstance().isReady()) return null;
+        String nUuid = normalizeUuid(uuid);
         try {
             JsonObject profile = new JsonObject();
-            
-            // 1. Stats from leaderboard (elo, role, kills, deaths)
-            JsonArray stats = SupabaseClient.getInstance().select("leaderboard", 
-                    "player_name,elo,kills,deaths,role&player_uuid=eq." + uuid + "&limit=1");
-            if (stats != null && stats.size() > 0) {
-                JsonObject s = stats.get(0).getAsJsonObject();
-                profile.add("stats", s);
+            JsonObject statsObj = null;
+            JsonObject cosObj = null;
+
+            // 1. PRIMARY SEARCH: Attempt to find data using normalized 36-char UUID
+            if (nUuid.contains("-")) {
+                JsonArray sRows = SupabaseClient.getInstance().select("leaderboard", 
+                        "player_uuid,player_name,elo,role&player_uuid=eq." + nUuid + "&limit=1");
+                if (sRows != null && sRows.size() > 0) statsObj = sRows.get(0).getAsJsonObject();
+                
+                JsonArray cRows = SupabaseClient.getInstance().select("cosmetics", 
+                        "bio,banner_id,flag_id,cloth,vest,mask,backpack,animation,player_uuid&player_uuid=eq." + nUuid + "&limit=1");
+                if (cRows != null && cRows.size() > 0) cosObj = cRows.get(0).getAsJsonObject();
             }
-            
-            // 2. Customization from cosmetics (bio, banner_id, accomplishments, cloth, etc.)
-            JsonArray cos = SupabaseClient.getInstance().select("cosmetics", 
-                    "bio,banner_id,accomplishments,cloth,vest,mask,backpack,animation&player_uuid=eq." + uuid + "&limit=1");
-            if (cos != null && cos.size() > 0) {
-                profile.add("cosmetics", cos.get(0).getAsJsonObject());
+
+            // 2. HEALING FALLBACK: If split rows exist (Bio vs Cosmetics), search by Name and MERGE them
+            if (fallbackName != null && !fallbackName.isEmpty()) {
+                JsonArray sCands = SupabaseClient.getInstance().select("leaderboard", 
+                        "player_uuid,player_name,elo,role&player_name=eq." + fallbackName + "&limit=5");
+                JsonArray cCands = SupabaseClient.getInstance().select("cosmetics", 
+                        "bio,banner_id,flag_id,cloth,vest,mask,backpack,animation,player_uuid,player_name&player_name=eq." + fallbackName + "&limit=5");
+
+                // Aggregator for Stats
+                if (statsObj == null && sCands != null && sCands.size() > 0) {
+                    statsObj = sCands.get(0).getAsJsonObject();
+                    for (int i = 0; i < sCands.size(); i++) {
+                        JsonObject c = sCands.get(i).getAsJsonObject();
+                        if (c.has("player_uuid") && c.get("player_uuid").getAsString().contains("-")) {
+                            statsObj = c; break;
+                        }
+                    }
+                }
+
+                // 2.2 Aggregator for Cosmetics (MERGE Rows: Only if they are linked)
+                if (cCands != null && cCands.size() > 0) {
+                    if (cosObj == null) cosObj = new JsonObject();
+                    
+                    // IF we already have a UUID-based cosm row, ONLY pick up rows that match that same UUID
+                    String baseUuid = cosObj.has("player_uuid") ? cosObj.get("player_uuid").getAsString() : null;
+
+                    for (int i = 0; i < cCands.size(); i++) {
+                        JsonObject c = cCands.get(i).getAsJsonObject();
+                        String cU = c.has("player_uuid") ? c.get("player_uuid").getAsString() : "";
+                        
+                        boolean isGeneric = cU.isEmpty() || !cU.contains("-");
+                        boolean isExactMatch = baseUuid != null && cU.equals(baseUuid);
+                        
+                        // Merge logic: either it's an exact match, or the candidate is a legacy 'generic' row
+                        if (baseUuid == null || isExactMatch || isGeneric) {
+                            copyMissingProps(c, cosObj);
+                        }
+                    }
+                }
             }
-            
-            return profile;
+
+            if (statsObj != null) {
+                profile.add("stats", statsObj);
+                if (!profile.has("found_uuid") && statsObj.has("player_uuid")) 
+                    profile.addProperty("found_uuid", statsObj.get("player_uuid").getAsString());
+            }
+            if (cosObj != null && cosObj.entrySet().size() > 0) {
+                profile.add("cosmetics", cosObj);
+                if (!profile.has("found_uuid") && cosObj.has("player_uuid")) 
+                    profile.addProperty("found_uuid", cosObj.get("player_uuid").getAsString());
+            }
+
+            if (profile.has("found_uuid")) {
+                String fU = profile.get("found_uuid").getAsString();
+                if (fU.contains("-") && fU.length() > 20) {
+                    // CRITICAL: Only lock identity if this profile belongs to the LOCAL PLAYER
+                    String myN = net.minecraft.client.Minecraft.getMinecraft().getSession().getUsername();
+                    if (fallbackName != null && fallbackName.equalsIgnoreCase(myN)) {
+                        me.ethan.sceclient.Client.cachedUuid = fU;
+                        me.ethan.sceclient.Client.info("[Identity] Global Sync: Locked official ID for {} -> {}", fallbackName, fU);
+                        
+                        // 4. PURGE ZOMBIE ROWS: Only for yourself
+                        POOL.submit(() -> purgeLegacyRow(fallbackName, fU));
+                    }
+                }
+            }
+
+            return (profile.has("stats") || profile.has("cosmetics")) ? profile : null;
         } catch (Exception e) {
-            Client.warn("[SupabaseSync] fetchFullProfile error: {}", e.getMessage());
+            Client.warn("[SupabaseSync] fetchFullProfile critical error: {}", e.getMessage());
             return null;
+        }
+    }
+
+    /**
+     * Consolidates a legacy name-based row into a real dashed UUID row, then deletes the legacy row.
+     */
+    private static void purgeLegacyRow(String legacyName, String officialUuid) {
+        try {
+            // 1. Fetch any data from the generic name row
+            JsonArray lStats = SupabaseClient.getInstance().select("leaderboard", "elo,role&player_uuid=eq." + legacyName);
+            JsonArray lCos   = SupabaseClient.getInstance().select("cosmetics", "bio,banner_id,flag_id,cloth,vest,mask,backpack,animation&player_uuid=eq." + legacyName);
+            
+            if ((lStats != null && lStats.size() > 0) || (lCos != null && lCos.size() > 0)) {
+                Client.info("[Identity] Purging legacy row for {}...", legacyName);
+                
+                // 2. Push data to official row (Supabase upsert with conflict on player_uuid)
+                if (lStats != null && lStats.size() > 0) {
+                    JsonObject sObj = lStats.get(0).getAsJsonObject();
+                    sObj.addProperty("player_uuid", officialUuid);
+                    SupabaseClient.getInstance().upsert("leaderboard", sObj, "player_uuid");
+                }
+                if (lCos != null && lCos.size() > 0) {
+                    JsonObject cObj = lCos.get(0).getAsJsonObject();
+                    cObj.addProperty("player_uuid", officialUuid);
+                    SupabaseClient.getInstance().upsert("cosmetics", cObj, "player_uuid");
+                }
+                
+                // 3. DELETE the zombie row
+                SupabaseClient.getInstance().delete("leaderboard", "player_uuid=eq." + legacyName);
+                SupabaseClient.getInstance().delete("cosmetics", "player_uuid=eq." + legacyName);
+                Client.info("[Identity] Purge complete. {} is now fully verified.", legacyName);
+            }
+        } catch (Exception e) {
+            Client.warn("[Identity] Purge failed: {}", e.getMessage());
+        }
+    }
+
+    private static void copyMissingProps(JsonObject src, JsonObject dest) {
+        for (java.util.Map.Entry<String, com.google.gson.JsonElement> entry : src.entrySet()) {
+            boolean isMissing = !dest.has(entry.getKey()) || dest.get(entry.getKey()).isJsonNull();
+            
+            if (!isMissing && dest.get(entry.getKey()).isJsonPrimitive()) {
+                String val = dest.get(entry.getKey()).getAsString();
+                if (val == null || val.isEmpty() || val.equals("None")) {
+                    isMissing = true;
+                }
+            }
+
+            if (isMissing && src.has(entry.getKey()) && !src.get(entry.getKey()).isJsonNull()) {
+                dest.add(entry.getKey(), entry.getValue());
+            }
         }
     }
 
     /**
      * Update player profile (Bio + Banner selection) asynchronously.
      */
-    public static void pushProfileUpdate(String playerUuid, String playerName, String bio, String bannerId) {
+    public static void pushProfileUpdate(String playerUuid, String playerName, String bio, String bannerId, String flagId) {
         if (!SupabaseClient.getInstance().isReady()) return;
+        String nUuid = normalizeUuid(playerUuid);
         POOL.submit(() -> {
             try {
                 JsonObject body = new JsonObject();
-                body.addProperty("player_uuid", playerUuid);
+                body.addProperty("player_uuid", nUuid);
                 body.addProperty("player_name", playerName);
                 body.addProperty("bio", bio);
                 body.addProperty("banner_id", bannerId);
+                body.addProperty("flag_id", flagId);
                 SupabaseClient.getInstance().upsert("cosmetics", body, "player_uuid");
             } catch (Exception e) {
                 Client.warn("[SupabaseSync] pushProfileUpdate error: {}", e.getMessage());
@@ -203,20 +332,19 @@ public final class SupabaseSync {
     
     public static void updatePresence(String playerUuid, String playerName, String serverIp, int animMode) {
         if (!SupabaseClient.getInstance().isReady()) return;
+        String nUuid = normalizeUuid(playerUuid);
         POOL.submit(() -> {
             try {
                 java.util.TimeZone tz = java.util.TimeZone.getTimeZone("UTC");
                 java.text.DateFormat df = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
                 df.setTimeZone(tz);
                 String now = df.format(new java.util.Date());
-
                 JsonObject body = new JsonObject();
-                body.addProperty("player_uuid", playerUuid);
+                body.addProperty("player_uuid", nUuid);
                 body.addProperty("player_name", playerName);
                 body.addProperty("server_ip", serverIp);
                 body.addProperty("anim_mode", animMode);
                 body.addProperty("updated_at", now);
-                
                 SupabaseClient.getInstance().upsert("client_network", body, "player_uuid");
             } catch (Exception e) {}
         });
@@ -249,5 +377,14 @@ public final class SupabaseSync {
     public static int fetchTotalActivePlayers(String query) {
         if (!SupabaseClient.getInstance().isReady()) return -1;
         return SupabaseClient.getInstance().fetchCount("client_network", query);
+    }
+
+    public static String normalizeUuid(String uuid) {
+        if (uuid == null) return "unknown";
+        if (Client.cachedUuid != null && !uuid.contains("-")) {
+             return Client.cachedUuid;
+        }
+        if (uuid.length() == 32) return uuid.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+        return uuid;
     }
 }

@@ -25,6 +25,8 @@ public class GuiLeaderboard extends GuiScreen {
     private final List<String> remoteUuids   = new ArrayList<>();
     private boolean loading = false;
     private boolean loaded  = false;
+    private final List<String> filteredUuids = new ArrayList<>();
+    private final List<String> filteredNames = new ArrayList<>();
 
     private int scrollOffset = 0;
 
@@ -52,7 +54,7 @@ public class GuiLeaderboard extends GuiScreen {
         this.searchField.setFocused(true);
 
         updateMyRank();
-        startFetch();
+        if (!loaded) startFetch();
     }
 
     private void updateMyRank() {
@@ -90,23 +92,32 @@ public class GuiLeaderboard extends GuiScreen {
     private void startFetch() {
         if (loading) return;
         loading = true;
-        loaded  = false;
         new Thread(() -> {
-            // Fetch a longer list so the scrollbar is actually useful
             JsonArray rows = SupabaseSync.fetchTopKills(50);
-            remoteEntries.clear();
-            remoteNames.clear();
             if (rows != null) {
+                List<long[]> eB = new ArrayList<>();
+                List<String> nB = new ArrayList<>();
+                List<String> uB = new ArrayList<>();
                 for (int i = 0; i < rows.size(); i++) {
                     JsonObject row = rows.get(i).getAsJsonObject();
-                    remoteNames.add(row.has("player_name") ? row.get("player_name").getAsString() : "?");
-                    remoteUuids.add(row.has("player_uuid") ? row.get("player_uuid").getAsString() : "");
-                    remoteEntries.add(new long[]{ row.has("elo") ? row.get("elo").getAsLong() : 1000 });
+                    nB.add(row.has("player_name") ? row.get("player_name").getAsString() : "?");
+                    uB.add(row.has("player_uuid") ? row.get("player_uuid").getAsString() : "");
+                    eB.add(new long[]{ row.has("elo") ? row.get("elo").getAsLong() : 1000 });
+                }
+                
+                // Atomic Swap
+                synchronized(remoteNames) {
+                    remoteEntries.clear(); 
+                    remoteNames.clear(); 
+                    remoteUuids.clear();
+                    
+                    remoteEntries.addAll(eB);
+                    remoteNames.addAll(nB);
+                    remoteUuids.addAll(uB);
                 }
             }
             loading = false;
             loaded  = true;
-            
             Minecraft.getMinecraft().addScheduledTask(this::updateMyRank);
         }, "Leaderboard-Fetch").start();
     }
@@ -119,6 +130,7 @@ public class GuiLeaderboard extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        this.drawDefaultBackground();
         int totalH = 245;
         int startY = Math.max(5, this.height / 2 - totalH / 2);
         int panelX = this.width / 2 - 140;
@@ -158,32 +170,44 @@ public class GuiLeaderboard extends GuiScreen {
             List<String> names = new ArrayList<>();
             List<Long> kills = new ArrayList<>();
             List<Integer> originalRanks = new ArrayList<>();
+            filteredUuids.clear();
+            filteredNames.clear();
 
             String searchText = (this.searchField != null) ? this.searchField.getText() : "";
             java.util.regex.Pattern pattern = searchText.isEmpty() ? null : me.ethan.sceclient.Client.getSearchPattern(searchText);
 
-            if (loaded && !remoteNames.isEmpty()) {
+            if (loaded) {
+                // If we successfully fetched from Supabase, ONLY show those results (Strict Mode)
                 for (int i = 0; i < remoteNames.size(); i++) {
                     String name = remoteNames.get(i);
                     if (pattern == null || pattern.matcher(name).find()) {
                         names.add(name);
                         kills.add(remoteEntries.get(i)[0]);
                         originalRanks.add(i + 1);
+                        filteredUuids.add(remoteUuids.get(i));
+                        filteredNames.add(name);
                     }
                 }
             } else if (localEntries != null && !localEntries.isEmpty()) {
+                // Only show local fallback if we haven't successfully loaded from Cloud yet
                 for (int i = 0; i < localEntries.size(); i++) {
                     Map.Entry<String, Integer> e = localEntries.get(i);
                     if (pattern == null || pattern.matcher(e.getKey()).find()) {
                         names.add(e.getKey());
                         kills.add(e.getValue().longValue());
                         originalRanks.add(i + 1);
+                        if (e.getKey().equals(mc.getSession().getUsername())) {
+                            filteredUuids.add(mc.getSession().getPlayerID());
+                        } else {
+                            filteredUuids.add(e.getKey()); 
+                        }
+                        filteredNames.add(e.getKey());
                     }
                 }
             }
 
             if (names.isEmpty()) {
-                String msg = searchText.isEmpty() ? "No kills recorded yet." : "No matches found.";
+                String msg = searchText.isEmpty() ? (loaded ? "No ranks recorded yet." : "No kills recorded yet.") : "No matches found.";
                 int mx = this.width / 2 - (int) me.ethan.sceclient.Client.textRenderer.getWidth(msg) / 2;
                 me.ethan.sceclient.Client.textRenderer.drawString(msg, mx, contentTop, 0xFFAAAAAA);
                 super.drawScreen(mouseX, mouseY, partialTicks);
@@ -270,10 +294,11 @@ public class GuiLeaderboard extends GuiScreen {
             int relY = mouseY - (panelY + 8);
             if (relY >= 0) {
                 int clickedIndex = scrollOffset + (relY / rowH);
-                if (clickedIndex < remoteUuids.size()) {
-                    String uuid = remoteUuids.get(clickedIndex);
+                if (clickedIndex < filteredUuids.size()) {
+                    String uuid = filteredUuids.get(clickedIndex);
+                    String name = filteredNames.get(clickedIndex);
                     if (uuid != null && !uuid.isEmpty()) {
-                        this.mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, uuid));
+                        this.mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, uuid, name));
                     }
                 }
             }
@@ -286,6 +311,7 @@ public class GuiLeaderboard extends GuiScreen {
             this.mc.displayGuiScreen(new GuiTacticalMainMenu());
         } else if (button.id == BUTTON_RELOAD) {
             localEntries = KillTracker.getLeaderboard();
+            loaded = false; // Force reload
             startFetch();
         }
     }
