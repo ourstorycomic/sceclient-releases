@@ -15,7 +15,9 @@ public abstract class MixinFontRenderer {
 
     @Shadow public float posX;
     @Shadow public float posY;
-    @Shadow public int textColor;
+    @Shadow private float red;
+    @Shadow private float green;
+    @Shadow private float blue;
     @Shadow public float alpha;
 
     @Inject(method = "renderStringAtPos(Ljava/lang/String;Z)V", at = @At("HEAD"), cancellable = true)
@@ -34,16 +36,27 @@ public abstract class MixinFontRenderer {
         if (allDigits) return;
 
         if (Client.globalRenderer != null && SettingsManager.INSTANCE.improvedFontRenderer.getBoolean()) {
-            // Combine vanilla textColor and alpha into a single ARGB integer
-            int color = (this.textColor & 0x00FFFFFF) | ((int) (this.alpha * 255.0f) << 24);
+            // Calculate color from individual float fields as textColor is not always reliable in 1.8.9
+            int r = (int) (this.red * 255.0f);
+            int g = (int) (this.green * 255.0f);
+            int b = (int) (this.blue * 255.0f);
+            int a = (int) (this.alpha * 255.0f);
+            int color = (a << 24) | (r << 16) | (g << 8) | b;
             
+            // --- Single-Pass Rendering Strategy ---
+            // Antialiased custom fonts look "blurry" or "thick" when drawn twice (once for shadow, once for main).
+            // We skip the vanilla shadow pass entirely and let the custom renderer handle it during the main pass.
             if (shadow) {
-                Client.globalRenderer.drawStringWithShadow(text, this.posX, this.posY, color);
-            } else {
-                Client.globalRenderer.drawString(text, this.posX, this.posY, color);
+                // Shadow pass: Do nothing but update cursor position
+                this.posX += Client.globalRenderer.getWidth(text);
+                ci.cancel();
+                return;
             }
+
+            // Main pass: Draw both shadow and main text using the custom renderer's optimized logic
+            Client.globalRenderer.drawStringWithShadow(text, this.posX, this.posY, color);
             
-            // CRITICAL: Update posX to maintain cursor position/MOTD alignment
+            // Update posX to maintain cursor position/MOTD alignment
             this.posX += Client.globalRenderer.getWidth(text);
             ci.cancel();
         }

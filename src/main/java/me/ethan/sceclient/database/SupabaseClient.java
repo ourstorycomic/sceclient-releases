@@ -153,6 +153,39 @@ public class SupabaseClient {
         }
     }
 
+    /**
+     * Get the total row count of a table.
+     *
+     * @param table table name
+     * @param query filtering query (optional)
+     * @return total count, or -1 on failure
+     */
+    public int fetchCount(String table, String query) {
+        if (!ready) return -1;
+        try {
+            String endpoint = url + "/rest/v1/" + table + "?select=player_uuid&limit=1";
+            if (query != null && !query.isEmpty()) endpoint += "&" + query;
+            
+            HttpURLConnection conn = openConnection(endpoint, "GET");
+            conn.setRequestProperty("Prefer", "count=exact");
+            int code = conn.getResponseCode();
+            if (code == 200 || code == 206) {
+                String range = conn.getHeaderField("Content-Range");
+                if (range != null && range.contains("/")) {
+                    String countStr = range.substring(range.lastIndexOf("/") + 1).trim();
+                    try {
+                        return Integer.parseInt(countStr);
+                    } catch (NumberFormatException nfe) {
+                        return -1;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Client.warn("[Supabase] fetchCount error: {}", e.getMessage());
+        }
+        return -1;
+    }
+
     // ── HTTP helpers ──────────────────────────────────────────────────────────
 
     private String get(String endpoint) throws Exception {

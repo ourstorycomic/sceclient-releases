@@ -180,8 +180,17 @@ public class GuiPlayerTabOverlay extends Gui
             if (k4 < list.size())
             {
                 NetworkPlayerInfo networkplayerinfo1 = (NetworkPlayerInfo)list.get(k4);
-                String s1 = this.getPlayerName(networkplayerinfo1);
                 GameProfile gameprofile = networkplayerinfo1.getGameProfile();
+                java.util.UUID uuidToMatch = gameprofile.getId();
+                
+                // Fallback cho local player: Ưu tiên dùng ID của Session
+                if (this.mc.thePlayer != null && gameprofile.getId().equals(this.mc.thePlayer.getUniqueID()) && this.mc.getSession() != null) {
+                    uuidToMatch = this.mc.getSession().getProfile().getId();
+                }
+
+                String s1 = this.getPlayerName(networkplayerinfo1);
+                // Đã có logo Admin/Rank nên không cần hiện chữ [Admin 1053 ELO] đè lên nội dung Server nữa
+
 
                 // Always render player head
                 EntityPlayer entityplayer = this.mc.theWorld.getPlayerEntityByUUID(gameprofile.getId());
@@ -202,8 +211,8 @@ public class GuiPlayerTabOverlay extends Gui
                 int nameStartX = j2 + 9;
                 int textDrawX = nameStartX;
 
-                boolean isSceUser = SceClientDetector.INSTANCE.isDetected(gameprofile.getId()) || 
-                                    (this.mc.thePlayer != null && gameprofile.getId().equals(this.mc.thePlayer.getUniqueID()));
+                boolean isSceUser = uuidToMatch != null && (SceClientDetector.INSTANCE.isDetected(uuidToMatch) || 
+                                    (this.mc.thePlayer != null && uuidToMatch.equals(this.mc.getSession().getProfile().getId())));
                 
                 // Lọc khoảng trắng thừa do Server chèn vào (giữ nguyên màu sắc)
                 s1 = s1.replaceAll("^((?:§[0-9a-fk-orA-FK-OR])*)\\s+", "$1");
@@ -214,10 +223,10 @@ public class GuiPlayerTabOverlay extends Gui
                     GlStateManager.enableBlend();
                     GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
                     GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-                    this.mc.getTextureManager().bindTexture(Client.LOGO);
+                    this.mc.getTextureManager().bindTexture(me.ethan.sceclient.utils.RoleManager.INSTANCE.getLogo(uuidToMatch));
                     
-                    // Vẽ Logo ngay sát cạnh phải của Head
-                    Gui.drawScaledCustomSizeModalRect(textDrawX, k2 - 1, 0.0f, 0.0f, 350, 350, 10, 10, 350.0f, 350.0f);
+                    // Vẽ Logo ngay sát cạnh phải của Head (Dùng drawModalRectWithCustomSizedTexture để luôn fit toàn bộ texture thành 10x10)
+                    Gui.drawModalRectWithCustomSizedTexture(textDrawX, k2 - 1, 0.0f, 0.0f, 10, 10, 10.0f, 10.0f);
                     
                     // Đẩy toạ độ text dịch sang phải (10px kích thước logo + 1px khoảng cách)
                     textDrawX += 11;

@@ -55,12 +55,19 @@ public class PerspectiveModule extends Module
 
     // ── helpers ───────────────────────────────────────────────────────────
 
+    private boolean isHypixel() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.getCurrentServerData() == null) return false;
+        String ip = mc.getCurrentServerData().serverIP.toLowerCase();
+        return ip.contains("hypixel.net") || ip.equalsIgnoreCase("hypixel.net");
+    }
+
     /**
      * Apply a View-mode setting when a key is pressed.
      * 0=Behind (thirdPerson=1), 1=In Front (thirdPerson=1 + yaw+180), 2=Side (thirdPerson=1 + yaw+90)
      */
     private void applyView(Minecraft mc, int viewMode) {
-        if (mc.thePlayer == null) return;
+        if (mc.thePlayer == null || isHypixel()) return;
         switch (viewMode) {
             case 1: // In Front – camera in front of player (yaw + 180 flips camera forward)
                 mc.gameSettings.thirdPersonView = 1;
@@ -93,6 +100,19 @@ public class PerspectiveModule extends Module
     public void onTick() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null) return;
+
+        // --- HYPIXEL PROTECTION ---
+        if (isHypixel()) {
+            if (this.inFrontWasDown) {
+                mc.gameSettings.thirdPersonView = this.inFrontPrevView;
+                this.inFrontWasDown = false;
+            }
+            if (this.sideWasDown) {
+                mc.gameSettings.thirdPersonView = this.sidePrevView;
+                this.sideWasDown = false;
+            }
+            return; // Disallow any perspective changes on Hypixel
+        }
 
         // ── In Front key ─────────────────────────────────────────────────
         // Use direct LWJGL hardware poll so state can never get stuck from
@@ -129,6 +149,7 @@ public class PerspectiveModule extends Module
 
     /** Returns whether the freelook key is held; manages thirdPersonView accordingly. */
     public boolean isHeld() {
+        if (isHypixel()) return false;
         if (this.freelook == null || this.freelook.getObject() == null) return false;
         if (Minecraft.getMinecraft().thePlayer == null) return false;
         // Never activate freelook while any GUI (chat, inventory, etc.) is open.

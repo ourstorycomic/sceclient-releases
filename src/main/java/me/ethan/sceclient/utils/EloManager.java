@@ -40,7 +40,7 @@ public class EloManager {
         int finalVictimElo = currentVictimElo;
         if (!isVictimUsingClient) {
             finalVictimElo = 1000; // Gán ELO ảo
-            if (currentKillerElo >= RankTier.SPECIALIST.getMinElo()) {
+            if (currentKillerElo >= RankTier.DELTA.getMinElo()) {
                 System.out.println("[ELO] Killer capped. Killing Non-Client yields 0 ELO.");
                 return new EloResult(0, 0, "Cap reached for Non-Client");
             }

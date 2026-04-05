@@ -10,7 +10,6 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 import net.minecraft.util.Session;
-import me.ethan.sceclient.utils.KillTracker;
 import me.ethan.sceclient.utils.AccountStorage;
 import me.ethan.sceclient.utils.MicrosoftAuthService;
 import me.ethan.sceclient.updater.UpdateChecker;
@@ -48,6 +47,7 @@ public class GuiTacticalMainMenu extends GuiScreen {
     // ---- Caching for optimization ----
     private ResourceLocation cachedSkin = null;
     private String lastPlayerId = null;
+    private static int totalActivePlayers = -1;
     private final boolean suppressStartupUpdatePopup;
 
     public GuiTacticalMainMenu() {
@@ -128,6 +128,27 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 }
             });
         }
+
+        // Fetch total active players (Real-time: Filter by last 60 seconds)
+        Thread t = new Thread(() -> {
+            while (this.mc.currentScreen == this) {
+                try {
+                    java.util.TimeZone tz = java.util.TimeZone.getTimeZone("UTC");
+                    java.text.DateFormat df = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+                    df.setTimeZone(tz);
+                    String minuteAgo = df.format(new java.util.Date(System.currentTimeMillis() - 300000)); // 5 mins range
+                    
+                    int count = me.ethan.sceclient.database.SupabaseSync.fetchTotalActivePlayers("updated_at=gt." + minuteAgo);
+                    if (count >= 0) totalActivePlayers = count;
+                    
+                    Thread.sleep(15000); // Cập nhật lại sau 15 giây
+                } catch (Exception e) {
+                    break;
+                }
+            }
+        }, "SCE-Total-Players-Fetch");
+        t.setDaemon(true);
+        t.start();
     }
 
     @Override
@@ -196,14 +217,10 @@ public class GuiTacticalMainMenu extends GuiScreen {
 
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        // Custom profile display
         if (mc.getSession() != null) {
             Session session = mc.getSession();
             String username = session.getUsername();
-            String rank = KillTracker.getRank(username);
-
             int size = 24, endX = width - 20, avatarX = endX - size, avatarY = 20;
-
             ResourceLocation skin = DefaultPlayerSkin.getDefaultSkinLegacy();
             String playerId = (session.getProfile() != null && session.getProfile().getId() != null) ? session.getProfile().getId().toString() : "";
             
@@ -217,7 +234,31 @@ public class GuiTacticalMainMenu extends GuiScreen {
                 } catch (Exception ignored) {}
                 this.cachedSkin = skin;
                 this.lastPlayerId = playerId;
+                
+                // Fetch Role from Supabase whenever account changes
+                if (!playerId.isEmpty()) {
+                    final String puuidStr = playerId.contains("-") ? playerId : playerId.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+                    new Thread(() -> {
+                        com.google.gson.JsonArray rolesData = me.ethan.sceclient.database.SupabaseSync.fetchRolesAndElo(puuidStr);
+                        if (rolesData != null && rolesData.size() > 0) {
+                            try {
+                                com.google.gson.JsonObject rObj = rolesData.get(0).getAsJsonObject();
+                                int elo = rObj.has("elo") && !rObj.get("elo").isJsonNull() ? rObj.get("elo").getAsInt() : 1000;
+                                String role = rObj.has("role") && !rObj.get("role").isJsonNull() ? rObj.get("role").getAsString() : "Member";
+                                me.ethan.sceclient.utils.RoleManager.INSTANCE.updatePlayer(java.util.UUID.fromString(puuidStr), role, elo);
+                            } catch (Exception ignored) {}
+                        }
+                    }, "SCE-Rank-Fetch").start();
+                }
             }
+            
+            String rank = "Foxtrot";
+            try {
+                if (!playerId.isEmpty()) {
+                    String puuidStr = playerId.contains("-") ? playerId : playerId.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+                    rank = me.ethan.sceclient.utils.RoleManager.INSTANCE.getInfo(java.util.UUID.fromString(puuidStr)).getRankString();
+                }
+            } catch (Exception e) {}
             mc.getTextureManager().bindTexture(skin);
             Gui.drawScaledCustomSizeModalRect(avatarX, avatarY, 8, 8, 8, 8, size, size, 64, 64);
             Gui.drawScaledCustomSizeModalRect(avatarX, avatarY, 40, 8, 8, 8, size, size, 64, 64);
@@ -272,6 +313,11 @@ public class GuiTacticalMainMenu extends GuiScreen {
         
         String clientVer = "SCEClient " + me.ethan.sceclient.updater.UpdateChecker.getCurrentVersion();
         Client.menuTextRenderer.drawString(clientVer, 10, this.height - 20, 0x888888);
+
+        if (totalActivePlayers >= 0) {
+            String activeText = "\u00a7bActive SCE Users: \u00a7f" + totalActivePlayers;
+            Client.menuTextRenderer.drawString(activeText, this.width - (int)Client.menuTextRenderer.getWidth(activeText) - 10, this.height - 20, 0xFFFFFFFF);
+        }
     }
 
     private void drawAccountDropdown(int mx, int my, float deltaTime) {
@@ -351,9 +397,9 @@ public class GuiTacticalMainMenu extends GuiScreen {
             curY += rowH;
         }
         curY += sepH;
-        if (my >= curY && my < curY + rowH) { ddOpen = false; mc.displayGuiScreen(new GuiAccountManager(this, 0)); return true; }
+        if (my >= curY && my < curY + rowH) { ddOpen = false; mc.displayGuiScreen(new GuiProfile(this, mc.getSession().getPlayerID())); return true; }
         curY += rowH;
-        if (my >= curY && my < curY + rowH) { ddOpen = false; mc.displayGuiScreen(new GuiAccountManager(this, 1)); return true; }
+        if (my >= curY && my < curY + rowH) { ddOpen = false; mc.displayGuiScreen(new GuiProfile(this, mc.getSession().getPlayerID())); return true; }
         return true;
     }
 
@@ -393,7 +439,10 @@ public class GuiTacticalMainMenu extends GuiScreen {
             if (ddOpen) { if (!handleDropdownClick(mx, my)) ddOpen = false; return; }
             if (mc.getSession() != null) {
                 int size = 24, avatarX = width - 44, avatarY = 20;
-                if (mx >= avatarX && mx <= avatarX + size && my >= avatarY && my <= avatarY + size) { ddOpen = !ddOpen; return; }
+                if (mx >= avatarX && mx <= avatarX + size && my >= avatarY && my <= avatarY + size) {
+                    mc.displayGuiScreen(new GuiProfile(this, mc.getSession().getPlayerID()));
+                    return;
+                }
             }
         } else if (ddOpen) ddOpen = false;
         super.mouseClicked(mx, my, mb);

@@ -73,7 +73,7 @@ public class GuiModules extends GuiSceBase {
                             || Client.getSearchPattern(searchTxt).matcher(m.displayName).find()
                             || m.settings.stream().anyMatch(s -> s != null &&
                                     Client.getSearchPattern(searchTxt).matcher(s.getDescription()).find());
-                    return catOk && srchOk;
+                    return m.isVisible() && catOk && srchOk;
                 })
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 

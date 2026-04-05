@@ -61,6 +61,10 @@ public abstract class Module
         return new ResourceLocation("sceclient/icons/modules/" + this.iconName + ".png");
     }
 
+    public boolean isVisible() {
+        return true;
+    }
+
     public boolean hasIcon() {
         if (this.textureExists == null) {
             this.textureExists = false;

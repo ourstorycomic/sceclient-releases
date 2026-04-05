@@ -140,7 +140,39 @@ public class RenderPlayer extends RendererLivingEntity<AbstractClientPlayer>
             }
         }
 
-        super.renderOffsetLivingLabel(entityIn, x, y, z, str, p_177069_9_, p_177069_10_);
+        boolean isSceUser = me.ethan.sceclient.utils.SceClientDetector.INSTANCE.isDetected(entityIn.getUniqueID()) || entityIn == net.minecraft.client.Minecraft.getMinecraft().thePlayer;
+        String renderStr = str;
+        if (isSceUser && p_177069_10_ < 100.0D) {
+            renderStr = "   " + str; // Dành khoảng trống 3 space (~12px) cho logo
+        }
+
+        super.renderOffsetLivingLabel(entityIn, x, y, z, renderStr, p_177069_9_, p_177069_10_);
+
+        if (isSceUser && p_177069_10_ < 100.0D) {
+            net.minecraft.client.gui.FontRenderer fontrenderer = this.getFontRendererFromRenderManager();
+            float f = 1.6F;
+            float f1 = 0.016666668F * f;
+            GlStateManager.pushMatrix();
+            GlStateManager.translate((float)x + 0.0F, (float)y + entityIn.height + 0.5F, (float)z);
+            org.lwjgl.opengl.GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+            GlStateManager.scale(-f1, -f1, f1);
+            
+            GlStateManager.enableBlend();
+            GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.enableTexture2D();
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            net.minecraft.client.Minecraft.getMinecraft().getTextureManager().bindTexture(me.ethan.sceclient.utils.RoleManager.INSTANCE.getLogo(entityIn.getUniqueID()));
+            
+            int strW = fontrenderer.getStringWidth(renderStr);
+            int textXorig = -strW / 2;
+            
+            net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(textXorig + 1, -1, 0.0f, 0.0f, 9, 9, 9.0f, 9.0f);
+            
+            GlStateManager.disableBlend();
+            GlStateManager.popMatrix();
+        }
     }
 
     public void renderRightArm(AbstractClientPlayer clientPlayer)

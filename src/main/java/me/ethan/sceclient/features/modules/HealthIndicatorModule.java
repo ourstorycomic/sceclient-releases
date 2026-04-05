@@ -59,6 +59,10 @@ public class HealthIndicatorModule extends Module {
                                 double x, double y, double z,
                                 float hp, float maxHp, float absorb,
                                 RenderManager renderManager) {
+        // Only Admins can see health through blocks or for invisible players
+        boolean isAdmin = me.ethan.sceclient.utils.RoleManager.INSTANCE.isLocalAdmin();
+        if (player.isInvisible() && !isAdmin) return;
+
         int modeIdx = mode.getInt();
         float s     = size.getFloat();
         // f2 = world-units per pixel (same constant as vanilla nametags Ã— size setting)
@@ -71,8 +75,15 @@ public class HealthIndicatorModule extends Module {
         GlStateManager.rotate( renderManager.playerViewX, 1.0f, 0.0f, 0.0f);
         GlStateManager.scale(-f2, -f2, f2);
         GlStateManager.disableLighting();
-        GlStateManager.depthMask(false);
-        GlStateManager.disableDepth();
+
+        if (isAdmin) {
+            GlStateManager.depthMask(false);
+            GlStateManager.disableDepth();
+        } else {
+            GlStateManager.depthMask(true);
+            GlStateManager.enableDepth();
+        }
+
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 

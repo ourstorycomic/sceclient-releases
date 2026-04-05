@@ -139,13 +139,64 @@ public final class SupabaseSync {
     public static JsonArray fetchTopKills(int limit) {
         if (!SupabaseClient.getInstance().isReady()) return null;
         try {
+            // Bao gồm elo, kills và deaths để tính K/D Ratio
             return SupabaseClient.getInstance().select(
                     "leaderboard",
-                    "player_name,elo,deaths&order=elo.desc&limit=" + limit);
+                    "player_uuid,player_name,elo,kills,deaths,role&order=elo.desc&limit=" + limit);
         } catch (Exception e) {
             Client.warn("[SupabaseSync] fetchTopKills error: {}", e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * Fetch a full player profile (Stats + Cosmetics + Bio + Banner).
+     * Synchronous — call from a background thread.
+     */
+    public static JsonObject fetchFullProfile(String uuid) {
+        if (!SupabaseClient.getInstance().isReady()) return null;
+        try {
+            JsonObject profile = new JsonObject();
+            
+            // 1. Stats from leaderboard (elo, role, kills, deaths)
+            JsonArray stats = SupabaseClient.getInstance().select("leaderboard", 
+                    "player_name,elo,kills,deaths,role&player_uuid=eq." + uuid + "&limit=1");
+            if (stats != null && stats.size() > 0) {
+                JsonObject s = stats.get(0).getAsJsonObject();
+                profile.add("stats", s);
+            }
+            
+            // 2. Customization from cosmetics (bio, banner_id, accomplishments, cloth, etc.)
+            JsonArray cos = SupabaseClient.getInstance().select("cosmetics", 
+                    "bio,banner_id,accomplishments,cloth,vest,mask,backpack,animation&player_uuid=eq." + uuid + "&limit=1");
+            if (cos != null && cos.size() > 0) {
+                profile.add("cosmetics", cos.get(0).getAsJsonObject());
+            }
+            
+            return profile;
+        } catch (Exception e) {
+            Client.warn("[SupabaseSync] fetchFullProfile error: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Update player profile (Bio + Banner selection) asynchronously.
+     */
+    public static void pushProfileUpdate(String playerUuid, String playerName, String bio, String bannerId) {
+        if (!SupabaseClient.getInstance().isReady()) return;
+        POOL.submit(() -> {
+            try {
+                JsonObject body = new JsonObject();
+                body.addProperty("player_uuid", playerUuid);
+                body.addProperty("player_name", playerName);
+                body.addProperty("bio", bio);
+                body.addProperty("banner_id", bannerId);
+                SupabaseClient.getInstance().upsert("cosmetics", body, "player_uuid");
+            } catch (Exception e) {
+                Client.warn("[SupabaseSync] pushProfileUpdate error: {}", e.getMessage());
+            }
+        });
     }
 
     // ── Client Network (Global Sync) ──────────────────────────────────────────
@@ -154,12 +205,18 @@ public final class SupabaseSync {
         if (!SupabaseClient.getInstance().isReady()) return;
         POOL.submit(() -> {
             try {
+                java.util.TimeZone tz = java.util.TimeZone.getTimeZone("UTC");
+                java.text.DateFormat df = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+                df.setTimeZone(tz);
+                String now = df.format(new java.util.Date());
+
                 JsonObject body = new JsonObject();
                 body.addProperty("player_uuid", playerUuid);
                 body.addProperty("player_name", playerName);
                 body.addProperty("server_ip", serverIp);
                 body.addProperty("anim_mode", animMode);
-                // Cập nhật thông tin Server hiện tại của người chơi
+                body.addProperty("updated_at", now);
+                
                 SupabaseClient.getInstance().upsert("client_network", body, "player_uuid");
             } catch (Exception e) {}
         });
@@ -173,5 +230,24 @@ public final class SupabaseSync {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    public static JsonArray fetchRolesAndElo(String uuidListString) {
+        if (!SupabaseClient.getInstance().isReady()) return null;
+        try {
+            return SupabaseClient.getInstance().select("leaderboard", "player_uuid,elo,role&player_uuid=in.(" + uuidListString + ")");
+        } catch (Exception e) {
+            Client.warn("[SupabaseSync] fetchRolesAndElo error: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Fetch the total number of active players in the client network.
+     * Returns -1 on failure.
+     */
+    public static int fetchTotalActivePlayers(String query) {
+        if (!SupabaseClient.getInstance().isReady()) return -1;
+        return SupabaseClient.getInstance().fetchCount("client_network", query);
     }
 }

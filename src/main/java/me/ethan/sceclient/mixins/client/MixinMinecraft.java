@@ -8,7 +8,6 @@ import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.injection.callback.*;
 import me.ethan.sceclient.*;
 import me.ethan.sceclient.config.ModuleConfig;
-import me.ethan.sceclient.features.modules.EntityMarkerModule;
 import me.ethan.sceclient.features.modules.NoHitDelayModule;
 import me.ethan.sceclient.features.modules.ProjectileTrailModule;
 import me.ethan.sceclient.features.modules.TriggerSoundModule;
@@ -66,7 +65,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft
             me.ethan.sceclient.utils.MenuWorldHolder.world = null;
         }
 
-        if (NoHitDelayModule.INSTANCE != null && ModuleConfig.INSTANCE.isEnabled(NoHitDelayModule.INSTANCE)) {
+        if (NoHitDelayModule.INSTANCE != null && ModuleConfig.INSTANCE.isEnabled(NoHitDelayModule.INSTANCE) && me.ethan.sceclient.utils.RoleManager.INSTANCE.isLocalAdmin()) {
             this.leftClickCounter = 0;
         }
         if (ProjectileTrailModule.INSTANCE != null) {
@@ -74,9 +73,6 @@ public abstract class MixinMinecraft implements IMixinMinecraft
         }
         if (TriggerSoundModule.INSTANCE != null) {
             TriggerSoundModule.INSTANCE.onTick();
-        }
-        if (EntityMarkerModule.INSTANCE != null) {
-            EntityMarkerModule.INSTANCE.onTick();
         }
         if (HitDirectionModule.INSTANCE != null) {
             HitDirectionModule.INSTANCE.onTick();

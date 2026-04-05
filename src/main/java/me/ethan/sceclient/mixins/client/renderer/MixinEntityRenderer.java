@@ -101,14 +101,12 @@ public abstract class MixinEntityRenderer {
 
         if (this.mc.theWorld == null) {
             if (ProjectileTrailModule.INSTANCE != null) ProjectileTrailModule.INSTANCE.onWorldUnload();
-            if (EntityMarkerModule.INSTANCE    != null) EntityMarkerModule.INSTANCE.onWorldUnload();
             if (TeamHealthModule.INSTANCE      != null) TeamHealthModule.onWorldUnload();
             return;
         }
 
         // World renderers (ThrowPreview runs AFTER setupCameraTransform — see onRenderWorldPassAfterCamera)
         if (ProjectileTrailModule.INSTANCE != null) ProjectileTrailModule.INSTANCE.onRenderWorld(this.mc.theWorld, partialTicks);
-        if (EntityMarkerModule.INSTANCE != null) EntityMarkerModule.INSTANCE.onRenderWorld(partialTicks);
         
         KillAnimationHandler.INSTANCE.onRenderTick(partialTicks);
     }

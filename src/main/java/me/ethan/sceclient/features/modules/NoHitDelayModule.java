@@ -20,4 +20,9 @@ public class NoHitDelayModule extends Module {
         super("No Hit Delay", Module.Category.COMBAT);
         NoHitDelayModule.INSTANCE = this;
     }
+
+    @Override
+    public boolean isVisible() {
+        return me.ethan.sceclient.utils.RoleManager.INSTANCE.isLocalAdmin();
+    }
 }

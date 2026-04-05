@@ -4,13 +4,11 @@ import me.ethan.sceclient.features.modules.PracticeModule;
 import me.ethan.sceclient.gui.utils.TacticalBackgroundHelper;
 import me.ethan.sceclient.updater.UpdateChecker;
 import me.ethan.sceclient.utils.AccountStorage;
-import me.ethan.sceclient.utils.KillTracker;
 import me.ethan.sceclient.utils.MicrosoftAuthService;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.multiplayer.GuiConnecting;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
-import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.OldServerPinger;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -29,7 +27,6 @@ import java.net.UnknownHostException;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ThreadPoolExecutor;
 /**
  * Custom Multiplayer screen matching GuiTacticalMainMenu visual style.
  * Includes account dropdown (disabled when in-game) and live server pinging.
@@ -461,7 +458,30 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
         Gui.drawScaledCustomSizeModalRect(ax, ay, 8.0F, 8.0F, 8, 8, sz, sz, 64.0F, 64.0F);
         Gui.drawScaledCustomSizeModalRect(ax, ay, 40.0F, 8.0F, 8, 8, sz, sz, 64.0F, 64.0F);
 
-        String username=session.getUsername(), rank=KillTracker.getRank(username);
+        String username = session.getUsername();
+        String rank = "Foxtrot";
+        String playerId = (session.getProfile() != null && session.getProfile().getId() != null) ? session.getProfile().getId().toString() : "";
+        if (!playerId.isEmpty()) {
+            final String puuidStr = playerId.contains("-") ? playerId : playerId.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+            java.util.UUID u = java.util.UUID.fromString(puuidStr);
+            rank = me.ethan.sceclient.utils.RoleManager.INSTANCE.getInfo(u).getRankString();
+            
+            // Check if we need to fetch for this UI
+            if (me.ethan.sceclient.utils.RoleManager.INSTANCE.getInfo(u).role.equals("Member") && me.ethan.sceclient.utils.RoleManager.INSTANCE.getInfo(u).elo == 1000) {
+                 new Thread(() -> {
+                     com.google.gson.JsonArray rolesData = me.ethan.sceclient.database.SupabaseSync.fetchRolesAndElo(puuidStr);
+                     if (rolesData != null && rolesData.size() > 0) {
+                         try {
+                             com.google.gson.JsonObject rObj = rolesData.get(0).getAsJsonObject();
+                             int elo = rObj.has("elo") && !rObj.get("elo").isJsonNull() ? rObj.get("elo").getAsInt() : 1000;
+                             String role = rObj.has("role") && !rObj.get("role").isJsonNull() ? rObj.get("role").getAsString() : "Member";
+                             me.ethan.sceclient.utils.RoleManager.INSTANCE.updatePlayer(u, role, elo);
+                         } catch (Exception ignored) {}
+                     }
+                 }, "SCE-MP-Rank-Fetch").start();
+            }
+        }
+        
         fontRendererObj.drawStringWithShadow(username, ax-fontRendererObj.getStringWidth(username)-4, ay+2,  0xFFFFFF);
         fontRendererObj.drawStringWithShadow(rank,     ax-fontRendererObj.getStringWidth(rank)-4,     ay+13, 0xAAAAAA);
 
@@ -528,7 +548,10 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
         // Account avatar click (only when not in-game)
         if (mc.theWorld == null && mc.getSession() != null && mb == 0) {
             int sz=24, ax=width-44, ay=5;
-            if (mx>=ax&&mx<=ax+sz&&my>=ay&&my<=ay+sz) { ddOpen=!ddOpen; return; }
+            if (mx>=ax&&mx<=ax+sz&&my>=ay&&my<=ay+sz) {
+                mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, mc.getSession().getPlayerID()));
+                return;
+            }
             if (ddOpen) { if (!handleDropdownClick(mx,my)) ddOpen=false; return; }
         } else if (ddOpen) { ddOpen=false; }
 
@@ -563,9 +586,9 @@ public class GuiCustomMultiplayer extends net.minecraft.client.gui.GuiScreen {
             curY+=rowH;
         }
         curY+=sepH;
-        if (my>=curY&&my<curY+rowH) { ddOpen=false; mc.displayGuiScreen(new me.ethan.sceclient.gui.GuiAccountManager((net.minecraft.client.gui.GuiScreen)this,0)); return true; }
+        if (my>=curY&&my<curY+rowH) { ddOpen=false; mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, mc.getSession().getPlayerID())); return true; }
         curY+=rowH;
-        if (my>=curY&&my<curY+rowH) { ddOpen=false; mc.displayGuiScreen(new me.ethan.sceclient.gui.GuiAccountManager((net.minecraft.client.gui.GuiScreen)this,1)); return true; }
+        if (my>=curY&&my<curY+rowH) { ddOpen=false; mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, mc.getSession().getPlayerID())); return true; }
         return true;
     }
 

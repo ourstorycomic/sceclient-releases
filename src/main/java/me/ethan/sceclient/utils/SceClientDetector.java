@@ -41,42 +41,67 @@ public class SceClientDetector {
         Thread t = new Thread(() -> {
             while (true) {
                 try {
-                    Thread.sleep(10000); // Cứ 10 giây đồng bộ 1 lần
                     Minecraft mc = Minecraft.getMinecraft();
-                    
-                    if (mc.theWorld != null && mc.getCurrentServerData() != null && mc.getSession() != null) {
-                        String ip = mc.getCurrentServerData().serverIP.toLowerCase();
-                        
-                        // 1. Cập nhật trạng thái bản thân (hoạt động như 1 ping giữ kết nối)
+                    if (mc.getSession() != null) {
+                        // 1. Cập nhật trạng thái bản thân ngay lập tức
                         sendAnnounce(mc);
-                        
-                        // 2. Lấy danh sách những người cũng đang ở server này
-                        JsonArray players = SupabaseSync.fetchNetwork(ip);
-                        if (players != null) {
-                            for (JsonElement el : players) {
-                                try {
-                                    JsonObject obj = el.getAsJsonObject();
-                                    
-                                    // Parse Mode an toàn chống Crash (Nếu ai đó bị Null sẽ gán mặc định là 0)
-                                    int mode = 0;
-                                    if (obj.has("anim_mode") && !obj.get("anim_mode").isJsonNull()) {
-                                        mode = obj.get("anim_mode").getAsInt();
-                                    }
-                                    
-                                    if (obj.has("player_uuid") && !obj.get("player_uuid").isJsonNull()) {
-                                        String puuid = obj.get("player_uuid").getAsString();
-                                        if (!puuid.contains("-") && puuid.length() == 32) {
-                                            puuid = puuid.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+                    }
+                    
+                    Thread.sleep(15000); // Wait for next heartbeat
+                    
+                    if (mc.getSession() != null) {
+                        // 2. Chỉ lấy danh sách mạng lưới nếu đang ở trong một Server cụ thể
+                        if (mc.theWorld != null && mc.getCurrentServerData() != null) {
+                            String ip = mc.getCurrentServerData().serverIP.toLowerCase();
+                            JsonArray players = SupabaseSync.fetchNetwork(ip);
+                            if (players != null) {
+                                StringBuilder uuidsForRoles = new StringBuilder();
+                                int userCount = 0;
+                                
+                                for (JsonElement el : players) {
+                                    try {
+                                        JsonObject obj = el.getAsJsonObject();
+                                        int mode = 0;
+                                        if (obj.has("anim_mode") && !obj.get("anim_mode").isJsonNull()) {
+                                            mode = obj.get("anim_mode").getAsInt();
                                         }
-                                        try { markDetected(UUID.fromString(puuid), mode); } catch (Exception ignored) {}
+                                        
+                                        if (obj.has("player_uuid") && !obj.get("player_uuid").isJsonNull()) {
+                                            String puuid = obj.get("player_uuid").getAsString();
+                                            if (puuid.length() == 32 && !puuid.contains("-")) {
+                                                puuid = puuid.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+                                            }
+                                            try { 
+                                                UUID uuidObj = UUID.fromString(puuid);
+                                                markDetected(uuidObj, mode); 
+                                                if (userCount > 0) uuidsForRoles.append(",");
+                                                uuidsForRoles.append(puuid);
+                                                userCount++;
+                                            } catch (Exception ignored) {}
+                                        }
+                                        
+                                        if (obj.has("player_name") && !obj.get("player_name").isJsonNull()) {
+                                            markDetected(obj.get("player_name").getAsString(), mode);
+                                        }
+                                    } catch (Exception rowEx) {}
+                                }
+                                
+                                if (userCount > 0) {
+                                    JsonArray rolesData = SupabaseSync.fetchRolesAndElo(uuidsForRoles.toString());
+                                    if (rolesData != null) {
+                                        for (JsonElement rEl : rolesData) {
+                                            try {
+                                                JsonObject rObj = rEl.getAsJsonObject();
+                                                String rUuidStr = rObj.get("player_uuid").getAsString();
+                                                if (rUuidStr.length() == 32 && !rUuidStr.contains("-")) {
+                                                    rUuidStr = rUuidStr.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+                                                }
+                                                int elo = rObj.has("elo") && !rObj.get("elo").isJsonNull() ? rObj.get("elo").getAsInt() : 1000;
+                                                String role = rObj.has("role") && !rObj.get("role").isJsonNull() ? rObj.get("role").getAsString() : "Member";
+                                                RoleManager.INSTANCE.updatePlayer(UUID.fromString(rUuidStr), role, elo);
+                                            } catch (Exception ignored) {}
+                                        }
                                     }
-                                    
-                                    // FIX LỖI SERVER CRACK: Ánh xạ thêm bằng Tên hiển thị
-                                    if (obj.has("player_name") && !obj.get("player_name").isJsonNull()) {
-                                        markDetected(obj.get("player_name").getAsString(), mode);
-                                    }
-                                } catch (Exception rowEx) {
-                                    // Bỏ qua row bị lỗi để không làm hỏng toàn bộ vòng lặp của người khác
                                 }
                             }
                         }
@@ -101,6 +126,7 @@ public class SceClientDetector {
     }
 
     public boolean isDetected(UUID uuid) {
+        if (uuid == null) return false;
         return detectedUsers.containsKey(uuid);
     }
     
@@ -126,8 +152,8 @@ public class SceClientDetector {
     }
 
     public void sendAnnounce(Minecraft mc) {
-        if (mc.theWorld != null && mc.getCurrentServerData() != null && mc.getSession() != null) {
-            String ip = mc.getCurrentServerData().serverIP.toLowerCase();
+        if (mc.getSession() != null) {
+            String ip = (mc.theWorld != null && mc.getCurrentServerData() != null) ? mc.getCurrentServerData().serverIP.toLowerCase() : "Main Menu";
             String uuidStr = mc.getSession().getPlayerID();
             String name = mc.getSession().getUsername();
             
@@ -138,7 +164,6 @@ public class SceClientDetector {
                 }
             } catch (Exception e) {}
             
-            // Gửi dữ liệu Animation hiện tại lên Supabase thay vì gửi qua Packet C17
             SupabaseSync.updatePresence(uuidStr, name, ip, animMode);
         }
     }

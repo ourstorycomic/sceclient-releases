@@ -24,7 +24,6 @@ import me.ethan.sceclient.gui.GuiTextButton;
 import me.ethan.sceclient.gui.GuiMusicPlayer;
 import me.ethan.sceclient.gui.GuiAccountManager;
 import me.ethan.sceclient.gui.utils.TacticalBackgroundHelper;
-import me.ethan.sceclient.utils.KillTracker;
 import me.ethan.sceclient.utils.AccountStorage;
 import me.ethan.sceclient.utils.MicrosoftAuthService;
 import org.lwjgl.opengl.GL11;
@@ -291,7 +290,27 @@ public class GuiSelectWorld extends GuiScreen implements GuiYesNoCallback
         if (mc.getSession() != null) {
             Session session = mc.getSession();
             String username = session.getUsername();
-            String rank = KillTracker.getRank(username);
+            String rank = "Foxtrot";
+            String playerId = (session.getProfile() != null && session.getProfile().getId() != null) ? session.getProfile().getId().toString() : "";
+            if (!playerId.isEmpty()) {
+                final String puuidStr = playerId.contains("-") ? playerId : playerId.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+                java.util.UUID u = java.util.UUID.fromString(puuidStr);
+                rank = me.ethan.sceclient.utils.RoleManager.INSTANCE.getInfo(u).getRankString();
+                
+                if (me.ethan.sceclient.utils.RoleManager.INSTANCE.getInfo(u).role.equals("Member") && me.ethan.sceclient.utils.RoleManager.INSTANCE.getInfo(u).elo == 1000) {
+                     new Thread(() -> {
+                         com.google.gson.JsonArray rolesData = me.ethan.sceclient.database.SupabaseSync.fetchRolesAndElo(puuidStr);
+                         if (rolesData != null && rolesData.size() > 0) {
+                             try {
+                                 com.google.gson.JsonObject rObj = rolesData.get(0).getAsJsonObject();
+                                 int elo = rObj.has("elo") && !rObj.get("elo").isJsonNull() ? rObj.get("elo").getAsInt() : 1000;
+                                 String role = rObj.has("role") && !rObj.get("role").isJsonNull() ? rObj.get("role").getAsString() : "Member";
+                                 me.ethan.sceclient.utils.RoleManager.INSTANCE.updatePlayer(u, role, elo);
+                             } catch (Exception ignored) {}
+                         }
+                     }, "SCE-SP-Rank-Fetch").start();
+                }
+            }
 
             int size = 24;
             int endX = width - 20;

@@ -33,7 +33,7 @@ public abstract class MixinNetworkPlayerInfo {
                 current = new ChatComponentText(ScorePlayerTeam.formatPlayerName(this.getPlayerTeam(), this.getGameProfile().getName()));
             }
             if (SettingsManager.INSTANCE.showEloInTab.getBoolean()) {
-                int elo = KillTracker.getElo(this.getGameProfile().getName());
+                int elo = me.ethan.sceclient.utils.RoleManager.INSTANCE.getInfo(this.getGameProfile().getId()).elo;
                 // Loại bỏ 3 khoảng trắng vì Logo được vẽ thủ công trong GuiPlayerTabOverlay
                 // Việc thêm khoảng trắng vào IChatComponent làm hỏng prefix color detection của TeamHealthModule
                 IChatComponent newComponent = current.createCopy();

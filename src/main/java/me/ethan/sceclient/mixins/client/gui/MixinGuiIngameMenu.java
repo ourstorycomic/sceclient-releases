@@ -14,6 +14,7 @@ public class MixinGuiIngameMenu extends net.minecraft.client.gui.GuiScreen {
     private static final int BTN_PRACTICE_BLOCK_IN = 502;
     private static final int BTN_PRACTICE_PVP = 503;
     private static final int BTN_PRACTICE_CLUTCH = 504;
+    private static final int BTN_MULTIPLAYER = 505;
 
     @Inject(method = "initGui", at = @At("TAIL"))
     private void initGui(CallbackInfo ci) {
@@ -30,24 +31,47 @@ public class MixinGuiIngameMenu extends net.minecraft.client.gui.GuiScreen {
         this.buttonList.add(new GuiButton(BTN_PRACTICE_BLOCK_IN, rightX, row1Y, 98, 20, "Practice Block-In"));
         this.buttonList.add(new GuiButton(BTN_PRACTICE_PVP, leftX, row2Y, 98, 20, "Practice PvP"));
         this.buttonList.add(new GuiButton(BTN_PRACTICE_CLUTCH, rightX, row2Y, 98, 20, "Practice Clutch"));
+
+        // Thêm nút Multiplayer ở giữa Achievements và Options
+        int multiplayerY = this.height / 4 + 72 - 16;
+        this.buttonList.add(new GuiButton(BTN_MULTIPLAYER, this.width / 2 - 100, multiplayerY, 200, 20, "Multiplayer"));
     }
 
     @Inject(method = "actionPerformed", at = @At("HEAD"), cancellable = true)
     private void actionPerformed(GuiButton button, CallbackInfo ci) {
         PracticeModeType mode = getPracticeMode(button.id);
 
-        if (mode == null) {
+        if (mode != null) {
+            PracticeModule module = PracticeModule.INSTANCE;
+            if (module.startPracticeFromMenu(mode)) {
+                this.mc.displayGuiScreen((GuiScreen)null);
+                this.mc.setIngameFocus();
+                ci.cancel();
+                return;
+            }
+        }
+
+        if (button.id == 1) { // Disconnect button
+            boolean isIntegrated = this.mc.isIntegratedServerRunning();
+            boolean isDemo = this.mc.isDemo();
+            button.enabled = false;
+            this.mc.theWorld.sendQuittingDisconnectingPacket();
+            this.mc.loadWorld((net.minecraft.client.multiplayer.WorldClient)null);
+
+            if (isIntegrated || isDemo) {
+                this.mc.displayGuiScreen(new me.ethan.sceclient.gui.GuiTacticalMainMenu());
+            } else {
+                this.mc.displayGuiScreen(new me.ethan.sceclient.gui.GuiCustomMultiplayer(new me.ethan.sceclient.gui.GuiTacticalMainMenu()));
+            }
+            ci.cancel();
             return;
         }
 
-        PracticeModule module = PracticeModule.INSTANCE;
-
-        if (module != null && module.startPracticeFromMenu(mode)) {
-            this.mc.displayGuiScreen((GuiScreen)null);
-            this.mc.setIngameFocus();
+        if (button.id == BTN_MULTIPLAYER) {
+            this.mc.displayGuiScreen(new me.ethan.sceclient.gui.GuiCustomMultiplayer(this));
+            ci.cancel();
+            return;
         }
-
-        ci.cancel();
     }
 
     @Inject(method = "drawScreen", at = @At("TAIL"))

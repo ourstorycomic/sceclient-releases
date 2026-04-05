@@ -2,7 +2,6 @@ package me.ethan.sceclient.utils;
 
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.*;
-import me.ethan.sceclient.*;
 import me.ethan.sceclient.gui.utils.*;
 import org.lwjgl.opengl.GL11;
 
@@ -32,7 +31,15 @@ public class WatermarkRenderer
 
         GlStateManager.translate(drawX, drawY, 0.0f);
         GlStateManager.scale(scale, scale, 1.0f);
-        Minecraft.getMinecraft().getTextureManager().bindTexture(Client.LOGO);
+        
+        java.util.UUID uuid = Minecraft.getMinecraft().getSession().getProfile().getId();
+        net.minecraft.util.ResourceLocation logo = me.ethan.sceclient.utils.RoleManager.INSTANCE.getLogo(uuid);
+        
+        // Nếu là Member (không có rank đặc biệt), có thể giữ nguyên Logo SCE hoặc đổi sang logo mặc định
+        Minecraft.getMinecraft().getTextureManager().bindTexture(logo);
+        
+        // Kích thước texture thực tế của rank logo là bao nhiêu? RoleManager dùng những file nhỏ.
+        // Tuy nhiên hàm này sẽ tự động scale texture để lấp đầy vùng (LOGO_SIZE, LOGO_SIZE).
         GuiUtils.drawModalRectWithCustomSizedTexture(0, 0, 0.0f, 0.0f, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE);
 
         // Restore MC default state

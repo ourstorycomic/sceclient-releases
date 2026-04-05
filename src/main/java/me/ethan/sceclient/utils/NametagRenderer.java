@@ -10,36 +10,49 @@ import net.minecraft.client.gui.*;
 import net.minecraft.client.renderer.*;
 import net.minecraft.scoreboard.*;
 import me.ethan.sceclient.config.ModuleConfig;
-import me.ethan.sceclient.Client;
 
 public class NametagRenderer
 {
-    public static void renderTag(final String tag, final double x, final double y, final double z, boolean drawLogo) {
+    public static void renderTag(String tag, final double x, final double y, final double z, boolean isName, boolean drawLogo, java.util.UUID playerUuid) {
+        if (isName && SettingsManager.INSTANCE.showEloInTab.getBoolean() && playerUuid != null) {
+            // Avoid double appending if already has ELO (e.g. from mixin)
+            if (!tag.contains("[") || !tag.contains("ELO]")) {
+                RoleManager.PlayerRankInfo info = RoleManager.INSTANCE.getInfo(playerUuid);
+                tag = tag + " \u00a7b[" + info.elo + " ELO]";
+            }
+        }
+        
         final Minecraft mc = Minecraft.getMinecraft();
         final Entity entity = mc.getRenderManager().livingPlayer;
-        if (entity != null && entity.getDisplayName() != null) {
+        if (entity != null) {
             final FontRenderer fontrenderer = mc.fontRendererObj;
             final float f = 1.6f;
             final float f2 = 0.016666668f * f;
             GlStateManager.pushMatrix();
             GlStateManager.translate((float)x + 0.0f, (float)y + mc.thePlayer.height + 0.5f, (float)z);
             GL11.glNormal3f(0.0f, 1.0f, 0.0f);
+            
             final float viewX = PerspectiveModule.INSTANCE.isHeld() ? PerspectiveModule.INSTANCE.cameraPitch : mc.getRenderManager().playerViewX;
             final float viewY = PerspectiveModule.INSTANCE.isHeld() ? PerspectiveModule.INSTANCE.cameraYaw : mc.getRenderManager().playerViewY;
+            
             GlStateManager.rotate(-viewY, 0.0f, 1.0f, 0.0f);
             GlStateManager.rotate((SettingsManager.INSTANCE.fixNametagRot.getBoolean() && mc.gameSettings.thirdPersonView == 2) ? (-viewX) : viewX, 1.0f, 0.0f, 0.0f);
             GlStateManager.scale(-f2, -f2, f2);
-            if (entity.isSneaking()) {
+            
+            if (mc.thePlayer.isSneaking()) {
                 GlStateManager.translate(0.0f, 9.374999f, 0.0f);
             }
+            
             GlStateManager.disableLighting();
             GlStateManager.depthMask(false);
             GlStateManager.disableDepth();
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+            
             final Tessellator tessellator = Tessellator.getInstance();
             final WorldRenderer worldrenderer = tessellator.getWorldRenderer();
             final int i = fontrenderer.getStringWidth(tag) / 2;
+            
             if (!SettingsManager.INSTANCE.transparentNametags.getBoolean()) {
                 GlStateManager.disableTexture2D();
                 worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
@@ -50,34 +63,43 @@ public class NametagRenderer
                 tessellator.draw();
                 GlStateManager.enableTexture2D();
             }
+            
             fontrenderer.drawString(tag, -fontrenderer.getStringWidth(tag) / 2, 0, 553648127);
             GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
-            if (!entity.isSneaking()) {
+            
+            if (!mc.thePlayer.isSneaking()) {
                 fontrenderer.drawString(tag, -fontrenderer.getStringWidth(tag) / 2, 0, -1);
-            }
-            else {
+            } else {
                 fontrenderer.drawString(tag, -fontrenderer.getStringWidth(tag) / 2, 0, 553648127);
             }
+            
             // Draw SCE badge to the left of the name
-            if (drawLogo) {
-                float padding = 4f;  // Khoảng cách an toàn để Logo không dính vào Ingame Name
-                float size = 9f;     // Kích thước chuẩn của Logo
-                float lx2 = -i - padding;
-                float lx1 = lx2 - size;
-                float ly1 = 0f;
-                float ly2 = ly1 + size;
+            if (drawLogo && playerUuid != null) {
+                java.util.UUID u = playerUuid;
+                // Fallback for self
+                if (mc.thePlayer != null && u.equals(mc.thePlayer.getUniqueID()) && mc.getSession() != null) {
+                    u = mc.getSession().getProfile().getId();
+                }
 
-                GlStateManager.enableTexture2D();
-                GlStateManager.color(1f, 1f, 1f, 1f);
-                Minecraft.getMinecraft().getTextureManager().bindTexture(Client.LOGO);
-                worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX);
-                worldrenderer.pos(lx1, ly2, 0).tex(0.0, 1.0).endVertex();
-                worldrenderer.pos(lx2, ly2, 0).tex(1.0, 1.0).endVertex();
-                worldrenderer.pos(lx2, ly1, 0).tex(1.0, 0.0).endVertex();
-                worldrenderer.pos(lx1, ly1, 0).tex(0.0, 0.0).endVertex();
-                tessellator.draw();
+                if (SceClientDetector.INSTANCE.isDetected(u) || (mc.thePlayer != null && u.equals(mc.thePlayer.getUniqueID()))) {
+                    float padding = 4f;
+                    float size = 9f;
+                    float lx2 = -i - padding;
+                    float lx1 = lx2 - size;
+
+                    GlStateManager.enableTexture2D();
+                    GlStateManager.color(1f, 1f, 1f, 1f);
+                    mc.getTextureManager().bindTexture(RoleManager.INSTANCE.getLogo(u));
+                    worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX);
+                    worldrenderer.pos(lx1, size, 0).tex(0.0, 1.0).endVertex();
+                    worldrenderer.pos(lx2, size, 0).tex(1.0, 1.0).endVertex();
+                    worldrenderer.pos(lx2, 0, 0).tex(1.0, 0.0).endVertex();
+                    worldrenderer.pos(lx1, 0, 0).tex(0.0, 0.0).endVertex();
+                    tessellator.draw();
+                }
             }
+            
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
             GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -96,18 +118,13 @@ public class NametagRenderer
                         ? mc.thePlayer.getDisplayName().getFormattedText()
                         : mc.thePlayer.getCustomNameTag());
                         
-        if (SettingsManager.INSTANCE.showEloInTab.getBoolean()) {
-            int elo = KillTracker.getElo(mc.thePlayer.getName());
-            displayName = displayName + " \u00a7b[" + elo + " ELO]";
-        }
-        
         final Scoreboard scoreboard = mc.thePlayer.getWorldScoreboard();
         final ScoreObjective scoreobjective = scoreboard.getObjectiveInDisplaySlot(2);
         if (scoreobjective != null && !mc.thePlayer.isSneaking()) {
             final Score score = scoreboard.getValueFromObjective(mc.thePlayer.getName(), scoreobjective);
-            renderTag(score.getScorePoints() + " " + scoreobjective.getDisplayName(), x, y, z, false);
+            renderTag(score.getScorePoints() + " " + scoreobjective.getDisplayName(), x, y, z, false, false, mc.thePlayer.getUniqueID());
             y += mc.fontRendererObj.FONT_HEIGHT * 1.15f * 0.02666667;
         }
-        renderTag(displayName, x, y, z, true);
+        renderTag(displayName, x, y, z, true, true, mc.thePlayer.getUniqueID());
     }
 }

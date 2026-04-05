@@ -137,6 +137,10 @@ public class RadarModule extends IModuleRenderer {
                 if (!(obj instanceof EntityPlayer)) continue;
                 EntityPlayer target = (EntityPlayer) obj;
                 if (target == self) continue;
+                
+                // Chỉ Admin mới thấy thực thể Tàng hình trên Radar
+                if (target.isInvisible() && !me.ethan.sceclient.utils.RoleManager.INSTANCE.isLocalAdmin()) continue;
+
                 if (isTeammate(self, target)) continue;
 
                 double dx   = target.posX - self.posX;

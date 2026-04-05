@@ -22,6 +22,7 @@ public class GuiLeaderboard extends GuiScreen {
     /** Cached remote entries: [player_name, kills] */
     private final List<long[]> remoteEntries = new ArrayList<>();
     private final List<String> remoteNames   = new ArrayList<>();
+    private final List<String> remoteUuids   = new ArrayList<>();
     private boolean loading = false;
     private boolean loaded  = false;
 
@@ -99,6 +100,7 @@ public class GuiLeaderboard extends GuiScreen {
                 for (int i = 0; i < rows.size(); i++) {
                     JsonObject row = rows.get(i).getAsJsonObject();
                     remoteNames.add(row.has("player_name") ? row.get("player_name").getAsString() : "?");
+                    remoteUuids.add(row.has("player_uuid") ? row.get("player_uuid").getAsString() : "");
                     remoteEntries.add(new long[]{ row.has("elo") ? row.get("elo").getAsLong() : 1000 });
                 }
             }
@@ -255,6 +257,27 @@ public class GuiLeaderboard extends GuiScreen {
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         super.mouseClicked(mouseX, mouseY, mouseButton);
         if (this.searchField != null) this.searchField.mouseClicked(mouseX, mouseY, mouseButton);
+
+        int totalH = 245;
+        int startY = Math.max(5, this.height / 2 - totalH / 2);
+        int panelX = this.width / 2 - 140;
+        int panelY = startY + 36;
+        int panelW = 280;
+        int panelH = 150;
+
+        if (mouseX >= panelX && mouseX <= panelX + panelW && mouseY >= panelY && mouseY <= panelY + panelH) {
+            int rowH = me.ethan.sceclient.Client.textRenderer.FONT_HEIGHT + 4;
+            int relY = mouseY - (panelY + 8);
+            if (relY >= 0) {
+                int clickedIndex = scrollOffset + (relY / rowH);
+                if (clickedIndex < remoteUuids.size()) {
+                    String uuid = remoteUuids.get(clickedIndex);
+                    if (uuid != null && !uuid.isEmpty()) {
+                        this.mc.displayGuiScreen(new GuiProfile((net.minecraft.client.gui.GuiScreen)this, uuid));
+                    }
+                }
+            }
+        }
     }
 
     @Override

@@ -6,7 +6,7 @@ import me.ethan.sceclient.utils.Setting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemBow;
+import net.minecraft.item.*;
 import net.minecraft.util.ResourceLocation;
 
 public class ScopeGlintModule extends Module {
@@ -34,11 +34,28 @@ public class ScopeGlintModule extends Module {
      */
     public void renderGlint(EntityPlayer player, double x, double y, double z, float partialTicks) {
         if (!ModuleConfig.INSTANCE.isEnabled(this)) return;
-        if (player.getItemInUse() == null || !(player.getItemInUse().getItem() instanceof ItemBow)) return;
 
-        // Only show if they are actually pulling the bow
-        int useDuration = player.getItemInUseDuration();
-        if (useDuration <= 0) return;
+        ItemStack held = player.getHeldItem();
+        if (held == null) return;
+        Item item = held.getItem();
+
+        boolean shouldShow = false;
+
+        if (item instanceof ItemBow) {
+            // Only show if they are actually pulling the bow
+            if (player.getItemInUse() != null && player.getItemInUse().getItem() instanceof ItemBow && player.getItemInUseDuration() > 0) {
+                shouldShow = true;
+            }
+        } else if (item instanceof ItemSnowball || item instanceof ItemEgg || item instanceof ItemEnderPearl || 
+                   item instanceof ItemExpBottle || item instanceof ItemFireball) {
+            // Throwables always show when held
+            shouldShow = true;
+        } else if (item instanceof ItemPotion && ItemPotion.isSplash(held.getMetadata())) {
+            // Splash potions only
+            shouldShow = true;
+        }
+
+        if (!shouldShow) return;
 
         Minecraft mc = Minecraft.getMinecraft();
         

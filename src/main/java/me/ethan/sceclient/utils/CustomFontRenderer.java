@@ -291,10 +291,11 @@ public class CustomFontRenderer
     }
     
     public int drawStringWithShadow(final String text, final float x, final float y, final int color) {
-        // Shadow alpha should be half of the original alpha (or at least capped)
+        // Shadow alpha should be subtle for high-res fonts
         int alpha = (color >> 24 & 0xFF);
+        // Using a smaller offset (0.6f instead of 1.0f) to prevent ghosting on high-res displays
         int shadowColor = (color & 0xFCFCFC) >> 2 | (alpha / 2 << 24);
-        this.drawString(text, x + 1.0f, y + 1.0f, shadowColor);
+        this.drawString(text, x + 0.6f, y + 0.6f, shadowColor);
         return this.drawString(text, x, y, color);
     }
     
