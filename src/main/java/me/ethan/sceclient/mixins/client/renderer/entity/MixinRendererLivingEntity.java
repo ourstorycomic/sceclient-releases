@@ -12,6 +12,7 @@ import me.ethan.sceclient.gui.utils.*;
 import me.ethan.sceclient.features.modules.PracticeModule;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.client.entity.EntityPlayerSP;
+import me.ethan.sceclient.features.SettingsManager;
 
 @Mixin({ RendererLivingEntity.class })
 public class MixinRendererLivingEntity
@@ -50,6 +51,13 @@ public class MixinRendererLivingEntity
                     ci.cancel();
                 }
             }
+        }
+    }
+
+    @Inject(method = "canRenderName", at = @At("HEAD"), cancellable = true)
+    private void canRenderName(EntityLivingBase entity, CallbackInfoReturnable<Boolean> cir) {
+        if (entity instanceof EntityPlayerSP && SettingsManager.INSTANCE.showName.getBoolean()) {
+            cir.setReturnValue(true);
         }
     }
 }
